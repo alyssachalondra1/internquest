@@ -113,8 +113,23 @@ Folder repo ini juga dibuka sebagai vault Obsidian; `tasks/todo.md` dan `docs/` 
 
 1. **Plan-before-building:** sebelum mengubah **kode proyek apa pun**, susun rencana perbaikan (gunakan skill `planning-and-task-breakdown`) dan **minta persetujuan user dulu**. Jangan menulis/mengubah satu baris kode proyek tanpa approval.
 2. **Skill wajib** untuk pekerjaan software-development di repo ini: `planning-and-task-breakdown`, `security-and-hardening`, `frontend-ui-engineering`, `debugging-and-error-recovery`. Gunakan **hanya** empat ini; hindari skill debugging lama yang tumpang tindih.
+   - **`design-taste-frontend`** (tasteskill) = skill resmi tambahan, khusus pekerjaan **tampilan halaman publik** (landing, login, pricing): menyusun/meninjau ulang layout, tipografi, palet, kontras, dan gerak. Dipakai atas permintaan user; tetap wajib lewat plan-before-building + approval (§7.1). Untuk halaman di dalam aplikasi setelah login, tetap pakai empat skill di atas.
 3. **Analisis dulu** kode terkait sebelum mengubah; jaga fitur yang ada; perubahan terfokus, jangan menyentuh file yang tidak berkaitan.
 4. **Jalankan `npm run build` + `npm run lint`** setelah implementasi, dan laporkan file yang diubah + ringkasan + error/asumsi secara jujur.
 5. **Git:** kerja hanya di branch **`ai-development`**. Jangan commit/push/modifikasi `main` atau menjalankan perintah Git destruktif tanpa approval.
 6. **Database:** jangan ubah skema/tabel/RLS/migrasi, dan jangan pernah sentuh database produksi tanpa approval.
 7. **Secret:** jangan pernah membaca/menampilkan isi file `.env`, dan jangan mengekspos key/kredensial.
+
+## 8. Pedoman Desain Halaman Publik (landing, login, pricing)
+
+Hanya berlaku untuk tiga halaman publik. Halaman di dalam aplikasi setelah login **tidak** terikat aturan ini.
+
+1. **Satu sumber kebenaran per halaman.** Token tema hidup di satu blok scope per halaman (`.iq-lp`, `.iq-lg`, `.iq-pr`). Jangan menambah lapisan override baru di atas lapisan lama — ganti atau hapus yang lama. Dua sistem desain yang hidup bersamaan di satu file adalah akar dari hampir semua regresi visual di halaman ini.
+2. **Lingkupi ramp teks ke permukaannya, bukan ke halaman.** Kelas yang dipakai bersama antara landing (di atas panel ungu) dan pricing (di atas kertas netral) — nav, wordmark, eyebrow, fineprint — harus dilingkupi ke `.iq-lp__panel` / `.iq-pr__hero`, bukan ke `.iq-lp` / `.iq-pr`.
+3. **Jangan pakai `!important` untuk menambal.** Kalau sebuah aturan butuh `!important` agar menang, urutan atau spesifisitasnya yang salah; perbaiki di sana.
+4. **Panel hero ungu pekat, sisa halaman netral.** Satu aksen, satu display face, satu text face. Tidak ada gradasi bersusun atau kaca transparan di atas gradasi.
+5. **Dark mode tiga halaman publik ikut setelan tema yang sama dengan halaman aplikasi** (`data-theme` dari skrip tema root). Default terang; `System` mengikuti OS. Jangan memaku `color-scheme` di scope publik.
+6. **Syarat lulus sebelum tayang:** nol pelanggaran kontras WCAG (teks ≥4,5:1, teks besar ≥3:1) di terang **dan** gelap, nol overflow horizontal di 1440/1024/768/390, nol error konsol. Diukur dengan render nyata, bukan dibaca dari kode.
+7. **Kontras diukur terhadap latar sebenarnya.** Kalau latarnya gradasi, uji terhadap stop terburuk, bukan stop pertama.
+8. **Komponen bersama (`.iq-icard`, `.iq-btn--*`, `.iq-chip*`, `.iq-dl__*`, `.iq-match__*`) dipakai apa adanya.** Jangan ubah berkas atau tokennya demi halaman publik; kalau perlu berbeda, lingkupi perubahannya ke `.iq-lp` / `.iq-lg` / `.iq-pr`.
+9. **Tombol pratinjau di halaman publik tidak boleh jadi aksi mati** — jangan render tombol yang tidak melakukan apa pun; hilangkan atau jadikan tautan yang benar.

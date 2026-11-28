@@ -184,3 +184,25 @@ Yang dilindungi: tata letak & palet sidebar, isi kartu daftar lowongan (hanya te
 - [ ] **T10-C catatan** ekstraksi poster dijalankan TANPA menyimpan (tombol Save tidak diklik) — nol lamaran tertulis; terpakai 3 gems (1 aksi AI) dari kuota akun.
 - [ ] **T10-C temuan** logo perusahaan tidak tampil: `CompanyLogo.tsx` memakai `logo.clearbit.com`, dan DNS mesin ini menyinkronkan domain itu (`ERR_NAME_NOT_RESOLVED`).
 - [x] **T10-D — DITUTUP, bukan bug.** Label `ai/page.tsx:158` `"Generate · 3 gems"` **benar**: `GEMS_PER_ACTION = 3` di `src/lib/quota.ts` dan kuota bulanan memang dihitung dalam gems (Free 10 aksi = 30 gems). T3 hanya menghapus potongan gems terpisah di `/api/generate`, lalu diganti `consume_ai_credit` yang juga bernilai 3 gems. Klaim awal saya ("label basi") salah — dikoreksi setelah membaca `quota.ts`. Bukti empiris: satu aksi extract menurunkan angka topbar 17 → 14.
+
+## T11 — Revisi tiga halaman publik (v12, 27–28 Nov 2026)
+Rencana P1–P5: panel hero ungu pekat + sisa halaman netral, satu aksen, dark mode ikut
+setelan tema yang sama dengan halaman aplikasi. Halaman di dalam aplikasi tidak disentuh.
+
+Sesi 27 Nov 11:36 mati di tengah jalan: blok CSS v12 sempat masuk, tetapi gaya **7 kelas
+yang masih dipakai `page.tsx`** ikut terhapus bersama lapisan v11 (`.iq-lp__cards`,
+`__cardslot`, `__cardlabel`, `__usercount`, `__livedot`, `__stat--live`, `__cta-bandtext`),
+dan `todo.md` keliru menandai P1–P5 selesai. Landing sempat rusak: tiga kartu menumpuk
+selebar 1088px tanpa gaya, label dan kartu "live" nyaris tak terbaca.
+
+- [x] **P1** Satu blok token per halaman (`.iq-lp`/`.iq-lg`/`.iq-pr`). Ramp "di atas panel" dilingkupi ke `.iq-lp__panel`/`.iq-pr__hero` — akar 1,04:1 di `/pricing` yang memakai nav/wordmark/fineprint yang sama di atas kertas netral. Pasangan tombol `--pp-btn-bg`/`--pp-btn-ink`.
+- [x] **P2** Landing: tiga kartu pratinjau diganti pratinjau daftar lowongan (`.iq-lp__preview`/`.iq-lp__prow` + pil status) atas keputusan user; markup lama dibuang, import `CompanyLogo` ikut hilang.
+- [x] **P3** Login: kode rotasi mati (`ROTATION`, `rot`/`setRot`, interval 4 detik) dibuang; preload tinggal satu maskot; tagline statis.
+- [x] **P4** Pricing: bug urutan `.iq-pr__plan--featured` diperbaiki (`:not()`) — tombol kartu unggulan sempat jatuh ke 2,7:1 di dark mode; kontras tombol, toggle mata uang, dan catatan status pembayaran dinaikkan.
+- [x] **P5** Verifikasi render nyata (Playwright, 32 sel = 3 halaman × 2 tema × 4 lebar + step password): **kontras WCAG 314 → 0**, overflow horizontal **0** di 1440/1024/768/390, error konsol **0** (skrip Google Identity di-stub; `403` di dev murni karena origin `localhost` belum terdaftar di client ID OAuth).
+- [x] `npm run build` hijau (19 route, TypeScript 15,2s). `npm run lint` **90 → 86** masalah; dua temuan di berkas yang diubah keduanya pra-ada (diverifikasi dengan menjalankan eslint di worktree HEAD).
+- [x] `AGENTS.md` §7.2 mencatat `design-taste-frontend`; §8 baru = pedoman desain halaman publik.
+- [ ] **Sisa:** stack override lama di `globals.css` baris ~1514–1792 masih ada. Bukan konflik lagi (v12b menang), tapi berisi aturan mati — hapus sebagai perubahan terpisah, jangan digabung dengan perubahan perilaku.
+- [ ] **Sisa:** `/login` baru diukur sampai step password; step *magic link* dan *reset* belum dicek kontrasnya.
+- [ ] **Sisa:** belum ada tes otomatis — skrip audit kontras masih sekali pakai di luar repo (`cache/scratch/sloeshots/audit.mjs`). Kalau mau dijaga, pindahkan ke repo + jadikan perintah npm.
+- [ ] **Sisa:** belum di-push/deploy; masih kerja lokal di branch `ai-development`.

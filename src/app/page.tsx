@@ -1,7 +1,6 @@
 import Link from "next/link"
 import { createClient as createAdminClient } from "@supabase/supabase-js"
 import { Mascot } from "@/components/Mascot"
-import { CompanyLogo } from "@/components/CompanyLogo"
 import { Icon } from "@/components/Icons"
 import { TestimonialForm } from "@/components/TestimonialForm"
 import { createClient } from "@/lib/supabase/server"
@@ -41,29 +40,38 @@ const STEPS = [
   { t: "Send the draft", d: "Check the list, then apply." },
 ]
 
-/* Preview content for the three product cards on the landing page.
-   Every company, role, place and date here is invented on purpose: the brief
-   (25 Nov 2026) forbids real postings on the public page. */
+/* Preview content for the job list in the hero. Every company, role, place and
+   date here is invented on purpose: the brief (25 Nov 2026) forbids real
+   postings on the public page. */
 const DUMMY = {
-  job: {
-    when: "Rolling intake",
-    company: "Kiranawala Studio",
-    role: "Social Media Intern",
-    meta: "Bandung · Hybrid · 4 months",
-    done: 1,
-    total: 4,
-    chip: "To Do",
-  },
-  deadlines: [
-    { company: "Kiranawala Studio", until: "Registration until 4 Dec", chip: "5 days", cls: "iq-chip--blue" },
-    { company: "Arunika Labs", until: "Registration until 6 Dec", chip: "7 days", cls: "iq-chip--blue" },
-    { company: "Bayu Ventures", until: "Registration until 9 Dec", chip: "10 days", cls: "iq-chip--yellow" },
+  head: { title: "Applications", meta: "3 open · 1 closing this week" },
+  rows: [
+    {
+      company: "Kiranawala Studio",
+      role: "Social Media Intern",
+      meta: "Bandung · Hybrid · 4 months",
+      pct: 25,
+      status: "Draft next",
+      tone: "iq-lp__prow-status--warn",
+    },
+    {
+      company: "Arunika Labs",
+      role: "Data Analyst Intern",
+      meta: "Jakarta · On-site · 6 months",
+      pct: 75,
+      status: "Sent",
+      tone: "iq-lp__prow-status--accent",
+    },
+    {
+      company: "Bayu Ventures",
+      role: "Product Intern",
+      meta: "Remote · 3 months",
+      pct: 0,
+      status: "Saved",
+      tone: "iq-lp__prow-status--quiet",
+    },
   ],
-  match: {
-    score: 86,
-    note:
-      "The portfolio leans on social content, simple analytics dashboards and scheduling tools, which is what Kiranawala Studio asks for in this role. Nothing in the listing is missing from the CV, so the score stays high.",
-  },
+  foot: { left: "Synced just now", right: "Sorted by closing date" },
 }
 
 /* Exact number of people who have an account. Read with the service role
@@ -182,84 +190,38 @@ export default async function Landing() {
             <Mascot src="/mascot-hero.png" fluid priority className="iq-lp__sceneimg" />
           </div>
 
-          {/* Tiga kartu resmi Sloe. Bentuk, warna dan proporsinya sama dengan
-              yang dipakai di dalam aplikasi; isinya data dummy. */}
-          <div className="iq-lp__cards">
-            <div className="iq-lp__cardslot">
-              <div className="iq-lp__cardlabel">
-                <Icon name="ic-list" className="ic ic-16" /> Application card
+          {/* Pratinjau daftar lowongan: baris lowongan + status, isinya data
+              dummy. Tombol tidak ada di sini, jadi tidak ada aksi mati. */}
+          <div className="iq-lp__previewwrap">
+            <div className="iq-lp__preview">
+              <div className="iq-lp__preview-head">
+                <span>{DUMMY.head.title}</span>
+                <span className="iq-lp__mono">{DUMMY.head.meta}</span>
               </div>
-              <div className="iq-icard iq-icard--pink">
-                <span className="iq-timechip">
-                  <Icon name="ic-clock" className="ic ic-16" /> {DUMMY.job.when}
-                </span>
-                <div className="iq-icard__top">
-                  <CompanyLogo name={DUMMY.job.company} />
-                  <div>
-                    <div className="iq-icard__title">{DUMMY.job.company}</div>
-                    <div className="iq-icard__sub">{DUMMY.job.role}</div>
-                  </div>
-                </div>
-                <div className="iq-icard__meta">{DUMMY.job.meta}</div>
-                <div className="iq-progress">
-                  <div
-                    className="iq-progress__fill"
-                    style={csx("width:" + Math.round((DUMMY.job.done / DUMMY.job.total) * 100) + "%")}
-                  />
-                </div>
-                <div className="iq-icard__foot">
-                  <span>
-                    Checklist {DUMMY.job.done}/{DUMMY.job.total}
+              {DUMMY.rows.map((r) => (
+                <div key={r.company} className="iq-lp__prow">
+                  <span className="iq-lp__plogo" aria-hidden="true">
+                    {r.company
+                      .split(" ")
+                      .map((w) => w[0])
+                      .join("")
+                      .slice(0, 2)}
                   </span>
-                  <span className="iq-chip iq-chip--yellow">{DUMMY.job.chip}</span>
-                </div>
-                <span className="iq-apply-btn" aria-hidden="true">
-                  <Icon name="ic-link" className="ic ic-16" /> Apply
-                </span>
-              </div>
-            </div>
-
-            <div className="iq-lp__cardslot">
-              <div className="iq-lp__cardlabel">
-                <Icon name="ic-clock" className="ic ic-16" /> Deadlines
-              </div>
-              <div className="iq-card iq-card__pad">
-                <div className="iq-sec-title">
-                  <h3>Upcoming Deadlines</h3>
-                  <Link href="/login">Calendar</Link>
-                </div>
-                {DUMMY.deadlines.map((d) => (
-                  <div key={d.company} className="iq-dl">
-                    <span className="iq-tag-dot" style={csx("background:var(--blue)")} />
-                    <div style={csx("flex:1")}>
-                      <div className="iq-dl__t">{d.company}</div>
-                      <div className="iq-dl__s">{d.until}</div>
+                  <div>
+                    <div className="iq-lp__prow-role">{r.role}</div>
+                    <div className="iq-lp__prow-company">
+                      {r.company} · {r.meta}
                     </div>
-                    <span className={"iq-chip " + d.cls}>{d.chip}</span>
+                    <div className="iq-lp__prow-bar">
+                      <i style={csx("width:" + r.pct + "%")} />
+                    </div>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="iq-lp__cardslot">
-              <div className="iq-lp__cardlabel">
-                <Icon name="ic-target" className="ic ic-16" /> Match
-              </div>
-              <div className="iq-card iq-card__pad">
-                <div className="row mb-4">
-                  <Icon name="ic-target" className="ic ic-22" style={csx("color:var(--blue-text)")} />
-                  <h3>CV &amp; Company Match</h3>
+                  <span className={"iq-lp__prow-status " + r.tone}>{r.status}</span>
                 </div>
-                <div className="iq-match__score">{DUMMY.match.score}%</div>
-                <div className="iq-match__bar">
-                  <i style={csx("width:" + DUMMY.match.score + "%")} />
-                </div>
-                <p className="muted iq-justify" style={csx("font-size:13px")}>
-                  {DUMMY.match.note}
-                </p>
-                <button className="iq-btn iq-btn--blue iq-btn--block iq-btn--sm mt-4" disabled>
-                  <Icon name="ic-ai" className="ic ic-16" /> Recalculate
-                </button>
+              ))}
+              <div className="iq-lp__preview-foot">
+                <span>{DUMMY.foot.left}</span>
+                <span>{DUMMY.foot.right}</span>
               </div>
             </div>
           </div>

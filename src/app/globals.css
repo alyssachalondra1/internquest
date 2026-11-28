@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Instrument+Sans:wght@400;500;600&family=Baloo+2:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Instrument+Sans:wght@400;500;600&display=swap');
 
 /* ============================================================
    Sloe — Design Tokens (solid, no gradients)
@@ -1937,245 +1937,697 @@ html{background:var(--canvas)}
 .iq-upsell .iq-btn{flex:none}
 
 /* ============================================================================
-   v11 — Brief revisi 25 Nov 2026: Landing Page & Login kembali terang
-   (soft ambient gradient), font acuan Gambar 3, kartu asli dengan data dummy.
-   Blok ini sengaja di akhir file dan dicekoki `:root .iq-lp` / `:root .iq-lg`
-   supaya menang atas blok `[data-theme="dark"]` di atas — brief meminta kedua
-   halaman ini selalu terang, terlepas dari tema aplikasi.
-   ============================================================================ */
-:root .iq-lp,
-:root .iq-lg{
-  color-scheme:light;
-  /* Palet terang dipasang ulang di scope ini karena kartu iq-icard / iq-match /
-     iq-dl mengambil warnanya dari variabel tema yang sama. */
-  --canvas:#FFFFFF; --surface:#FFFFFF; --surface-2:#F6F4FB;
-  --ink:#211B33; --ink-2:#5C5473; --ink-3:#8B84A1;
-  --border:#E9E4F4; --border-2:#DAD2EE;
-  --blue:#2F6BFF; --blue-text:#2456D6; --blue-15:rgba(47,107,255,.12); --blue-40:rgba(47,107,255,.32);
-  --violet:#7C5CFF; --violet-text:#5B3FE0;
-  --pink:#FF6FA5; --pink-text:#E24C86; --pink-15:rgba(255,111,165,.14); --pink-50:rgba(255,111,165,.42);
-  --yellow:#FFC53D; --yellow-text:#A96F00; --yellow-15:rgba(255,197,61,.18); --yellow-50:rgba(255,197,61,.5);
-  --green:#2FCB7E; --green-text:#1E9E60; --green-15:rgba(47,203,126,.14); --green-40:rgba(47,203,126,.34);
-  --red:#FF6B6B; --red-text:#D64545; --red-15:rgba(255,107,107,.14); --red-40:rgba(255,107,107,.3);
-  /* Tipografi Gambar 3: judul bulat (Baloo 2), teks isi Poppins. */
-  --font:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --font-display:'Baloo 2','Poppins',system-ui,sans-serif;
-}
-
-/* Latar: putih bersih + biru lembut kiri atas, kuning lembut kanan atas,
-   sapuan pink dari bawah. */
-:root .iq-lp,
-:root .iq-lg{
-  background-color:#fff;
-  background-image:
-    radial-gradient(900px 540px at 6% -6%,rgba(174,206,255,.60),transparent 70%),
-    radial-gradient(780px 480px at 94% -4%,rgba(255,235,163,.66),transparent 70%),
-    radial-gradient(1200px 680px at 50% 110%,rgba(255,192,219,.58),transparent 72%);
-  background-repeat:no-repeat;
-  background-attachment:fixed;
-}
-
-/* --- Landing: panel atas jadi kaca putih, bukan gradien ungu --- */
-:root .iq-lp .iq-lp__panel{
-  background:rgba(255,255,255,.58);
-  border:1px solid rgba(255,255,255,.85);
-  box-shadow:0 24px 60px rgba(96,74,150,.10);
-  backdrop-filter:blur(14px);
-}
-:root .iq-lp .iq-lp__panel::after{background:none}
-:root .iq-lp .iq-lp__wordmark{color:var(--lp-ink);font-family:var(--font-display);font-weight:700}
-:root .iq-lp .iq-lp__navlinks a{color:var(--lp-ink-2)}
-:root .iq-lp .iq-lp__navlinks a:hover{color:var(--lp-ink)}
-:root .iq-lp .iq-lp__login{color:var(--lp-ink)}
-:root .iq-lp .iq-lp__panel .iq-btn--primary{background:linear-gradient(135deg,#7B5CFF 0%,#5B3BEA 100%);color:#fff;box-shadow:0 6px 16px rgba(91,59,234,.26)}
-:root .iq-lp .iq-lp__panel .iq-btn--primary:hover{background:linear-gradient(135deg,#6B4BF5 0%,#4B2CD6 100%)}
-:root .iq-lp .iq-lp__panel .iq-btn--ghost{color:var(--lp-ink);border-color:rgba(33,27,51,.22)}
-:root .iq-lp .iq-lp__panel .iq-btn--ghost:hover{background:rgba(33,27,51,.05)}
-:root .iq-lp .iq-lp__eyebrow{color:var(--lp-ink-2);background:rgba(255,255,255,.72);border-color:rgba(33,27,51,.10)}
-:root .iq-lp .iq-lp__eyebrow::before{background:var(--pink)}
-:root .iq-lp .iq-lp__title{color:var(--lp-ink)}
-:root .iq-lp .iq-lp__inline .ic{background:#fff;color:var(--lp-accent-ink);box-shadow:0 3px 10px rgba(33,27,51,.10)}
-:root .iq-lp .iq-lp__sub{color:var(--lp-ink-2)}
-:root .iq-lp .iq-lp__scene{background:none;box-shadow:none;border-radius:0;padding:0}
-/* CTA band gelap → kartu kaca putih */
-:root .iq-lp .iq-lp__cta-band{background:rgba(255,255,255,.70);border:1px solid rgba(255,255,255,.9);box-shadow:0 18px 44px rgba(96,74,150,.10);color:var(--lp-ink)}
-:root .iq-lp .iq-lp__cta-band h2{color:var(--lp-ink)}
-:root .iq-lp .iq-lp__cta-band p{color:var(--lp-ink-2)}
-:root .iq-lp .iq-lp__bandghost{color:var(--lp-ink);border-color:rgba(33,27,51,.22)}
-
-/* Bukti sosial: angka pengguna asli, bukan bintang ulasan. */
-:root .iq-lp .iq-lp__usercount{display:inline-flex;align-items:center;gap:9px;margin-top:10px;font-size:14px;color:var(--lp-ink-2)}
-:root .iq-lp .iq-lp__usercount b{font-family:var(--font-display);font-size:23px;font-weight:700;line-height:1;color:var(--lp-ink);font-variant-numeric:tabular-nums}
-:root .iq-lp .iq-lp__livedot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--green-15);flex:none}
-
-/* --- Tiga kartu resmi Sloe di hero (Gambar 4, 5, 6) --- */
-.iq-lp__cards{display:grid;grid-template-columns:1.08fr 1fr 1fr;gap:20px;align-items:start;
-  max-width:1060px;margin:34px auto 0;text-align:left}
-.iq-lp__cardslot{min-width:0}
-.iq-lp__cardlabel{display:flex;align-items:center;gap:7px;margin-bottom:10px;font-size:11.5px;font-weight:600;
-  letter-spacing:.04em;text-transform:uppercase;color:var(--lp-ink-3)}
-.iq-lp__cardlabel .ic{color:var(--lp-accent)}
-/* Pratinjau: bentuk dan warna kartu tidak diubah, hanya reaksi klik yang mati. */
-.iq-lp__cardslot .iq-icard{cursor:default;height:100%}
-.iq-lp__cardslot .iq-icard:hover{transform:none;box-shadow:var(--sh-1)}
-.iq-lp__cardslot .iq-card{height:100%}
-.iq-lp__cardslot .iq-icard__title,
-.iq-lp__cardslot .iq-apply-btn,
-.iq-lp__cardslot .iq-btn{pointer-events:none}
-:root .iq-lp .iq-lp__stat--live{background:linear-gradient(160deg,#FFFFFF 0%,#E8F0FF 100%);border:1px solid rgba(47,107,255,.18)}
-
-/* --- Login: latar gradien yang sama, kartu tetap putih --- */
-:root .iq-lg .iq-lg__brand{background:transparent;border-right-color:rgba(33,27,51,.08)}
-:root .iq-lg .iq-lg__brand::after{opacity:.35}
-:root .iq-lg .iq-lg__panel{background:transparent}
-:root .iq-lg .iq-lg__wm{font-family:var(--font-display);font-weight:700}
-:root .iq-lg .iq-lg__card{background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.9);
-  box-shadow:0 22px 50px rgba(96,74,150,.12);backdrop-filter:blur(12px)}
-
-@media(max-width:980px){
-  .iq-lp__cards{grid-template-columns:1fr;max-width:520px;margin-top:26px}
-  :root .iq-lp .iq-lp__panel{backdrop-filter:blur(10px)}
-}
-
-/* v11b — pengunci tema. Blok tema gelap di atas lebih spesifik (mis.
-   `:root[data-theme="dark"] .iq-lp` = 0,3,0 vs `.iq-lp__panel` = 0,1,0), jadi
-   token dan warna dikunci ulang di sini dengan !important. Brief meminta
-   Landing Page dan Login selalu terang, apa pun tema aplikasinya. */
-:root .iq-lp,
-:root .iq-lg{font-family:var(--font)}
-:root .iq-lp{
-  --lp-paper:#FFFFFF !important;
-  --lp-card:#FFFFFF !important;
-  --lp-ink:#211B33 !important;
-  --lp-ink-2:#544C6E !important;
-  --lp-ink-3:#6E6884 !important;
-  --lp-line:rgba(33,27,51,.12) !important;
-  --lp-line-2:rgba(33,27,51,.07) !important;
-  --lp-accent:#6B4BF5 !important;
-  --lp-accent-ink:#5533E0 !important;
-  --lp-accent-soft:#EDE7FF !important;
-  --lp-note:#FEE362 !important;
-  --lp-note-ink:#3E3210 !important;
-  background-color:#fff !important;
-  background-image:
-    radial-gradient(900px 540px at 6% -6%,rgba(174,206,255,.60),transparent 70%),
-    radial-gradient(780px 480px at 94% -4%,rgba(255,235,163,.66),transparent 70%),
-    radial-gradient(1200px 680px at 50% 110%,rgba(255,192,219,.58),transparent 72%) !important;
-  background-repeat:no-repeat !important;
-}
-:root .iq-lp .iq-lp__panel{
-  background:rgba(255,255,255,.58) !important;
-  border:1px solid rgba(255,255,255,.85) !important;
-  box-shadow:0 24px 60px rgba(96,74,150,.10) !important;
-}
-:root .iq-lp .iq-lp__panel::after{background:none !important}
-:root .iq-lp .iq-lp__panel .iq-btn--primary{background:linear-gradient(135deg,#7B5CFF 0%,#5B3BEA 100%) !important;color:#fff !important;box-shadow:0 6px 16px rgba(91,59,234,.26) !important}
-:root .iq-lp .iq-lp__panel .iq-btn--primary:hover{background:linear-gradient(135deg,#6B4BF5 0%,#4B2CD6 100%) !important}
-:root .iq-lp .iq-lp__panel .iq-btn--ghost{color:var(--lp-ink) !important;border-color:rgba(33,27,51,.22) !important}
-:root .iq-lp .iq-btn--ghost{border-color:rgba(33,27,51,.22) !important}
-:root .iq-lp .iq-lp__eyebrow{color:var(--lp-ink-2) !important;background:rgba(255,255,255,.72) !important;border-color:rgba(33,27,51,.10) !important}
-:root .iq-lp .iq-lp__eyebrow::before{background:var(--pink) !important}
-:root .iq-lp .iq-lp__inline .ic{background:#fff !important;color:var(--lp-accent-ink) !important}
-:root .iq-lp .iq-lp__cta-band{background:rgba(255,255,255,.72) !important;color:var(--lp-ink) !important;border:1px solid rgba(255,255,255,.9) !important;box-shadow:0 18px 44px rgba(96,74,150,.10) !important}
-:root .iq-lp .iq-lp__cta-band h2{color:var(--lp-ink) !important}
-:root .iq-lp .iq-lp__cta-band p{color:var(--lp-ink-2) !important}
-:root .iq-lp .iq-lp__stat--tint{background:rgba(124,92,255,.10) !important;border-color:rgba(124,92,255,.24) !important}
-:root .iq-lp label{color:var(--lp-ink-2) !important}
-:root .iq-lp .iq-input,
-:root .iq-lp .iq-select,
-:root .iq-lp .iq-textarea{background:#fff !important;border-color:var(--border-2) !important;color:var(--ink) !important}
-:root .iq-lp .iq-input::placeholder,
-:root .iq-lp .iq-textarea::placeholder{color:var(--ink-3) !important}
-:root .iq-lg{background-color:#fff !important;
-  background-image:
-    radial-gradient(900px 540px at 6% -6%,rgba(174,206,255,.60),transparent 70%),
-    radial-gradient(780px 480px at 94% -4%,rgba(255,235,163,.66),transparent 70%),
-    radial-gradient(1200px 680px at 50% 110%,rgba(255,192,219,.58),transparent 72%) !important;
-  background-repeat:no-repeat !important}
-:root .iq-lg .iq-lg__brand{background:transparent !important;border-right:0 !important}
-/* Grid dua kolom memberi kesan ada garis pemisah di tengah; titik-titik halus
-   dan garis 1px milik panel kiri dihilangkan supaya gradien terbaca menyatu. */
-:root .iq-lg .iq-lg__brand::after{display:none !important}
-:root .iq-lg .iq-lg__panel{background:transparent !important}
-:root .iq-lg .iq-lg__card{background:rgba(255,255,255,.90) !important;border:1px solid rgba(255,255,255,.9) !important}
-
-/* v11c — teks yang masih diwarnai putih oleh blok gelap: ulasan dan tombol
-   ghost. Tanpa ini, isi ulasan jadi putih di atas kartu putih (tak terbaca). */
-:root .iq-lp .iq-tm__body{color:var(--lp-ink-2) !important}
-:root .iq-lp .iq-tm__by{color:var(--lp-ink-3) !important}
-:root .iq-lp .iq-btn--ghost{background:transparent !important;color:var(--lp-ink) !important;border-color:rgba(33,27,51,.22) !important}
-:root .iq-lp .iq-btn--ghost:hover{background:rgba(33,27,51,.05) !important;border-color:rgba(33,27,51,.32) !important}
-:root .iq-lp .iq-tm__gate{background:var(--lp-card) !important;border:1px solid var(--lp-line) !important;color:var(--lp-ink) !important}
-
-/* ============================================================================
-   v11d — koreksi setelah review pemilik: gradien lebih tebal dan menyebar,
-   panel tengah bukan putih rata, sisa teks putih di atas kartu putih, dan
-   maskot login dibuat lebih besar dengan ruangnya.
+   v12 — Public pages: landing, login, pricing
+   Satu sistem untuk tiga halaman publik. Lapisan ini menggantikan v11–v11d
+   yang saling menimpa. Lingkupnya hanya .iq-lp / .iq-lg / .iq-pr; token global
+   dan halaman di dalam aplikasi tidak disentuh.
+   Arah: panel hero ungu pekat, sisa halaman netral, satu aksen, satu display
+   face (Bricolage Grotesque) dan satu text face (Instrument Sans).
    ============================================================================ */
 
-/* 1. Latar: lebih vibrant, menyebar sampai tepi, bukan pendaran tipis. */
 :root .iq-lp,
-:root .iq-lg{
-  background-color:#EDF6FF !important;
-  background-image:
-    radial-gradient(1400px 900px at 16% -14%,rgba(88,146,255,.98),transparent 78%),
-    radial-gradient(1300px 860px at 84% -12%,rgba(255,190,48,.94),transparent 78%),
-    radial-gradient(1700px 1000px at 50% 116%,rgba(255,96,168,.92),transparent 78%),
-    linear-gradient(120deg,#E2EFFF 0%,#F7F2FF 34%,#FFF4E4 62%,#FFE7F2 100%) !important;
-  background-repeat:no-repeat !important;
-  background-attachment:fixed !important;
+:root .iq-lg,
+:root .iq-pr {
+  /* permukaan */
+  --pp-bg: #FAF8FE;
+  --pp-surface: #FFFFFF;
+  --pp-surface-2: #F3EFFC;
+  --pp-ink: #171226;
+  --pp-ink-2: #4B4560;
+  --pp-ink-3: #6B6480;
+  --pp-line: rgba(23, 18, 38, 0.1);
+  --pp-line-2: rgba(23, 18, 38, 0.06);
+  /* aksen tunggal */
+  --pp-accent: #6B4BF5;
+  --pp-accent-ink: #4B2CD6;
+  --pp-accent-soft: #EFEAFE;
+  --pp-accent-line: rgba(107, 75, 245, 0.28);
+  /* panel ungu pekat */
+  --pp-panel-1: #2A1A6B;
+  --pp-panel-2: #5730D6;
+  --pp-on-panel: #F7F3FF;
+  --pp-on-panel-2: rgba(247, 243, 255, 0.78);
+  --pp-on-panel-line: rgba(247, 243, 255, 0.22);
+  /* Solid primary button: white on --pp-panel-2 clears 4.5:1 in both themes,
+     where the light accent used as a button ground does not. */
+  --pp-btn-bg: var(--pp-panel-2);
+  --pp-btn-ink: #FFFFFF;
+  /* tipografi */
+  --pp-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
+  --pp-r-sm: 10px;
+  --pp-r-md: 14px;
+  --pp-r-lg: 20px;
+  --pp-r-xl: 28px;
 }
 
-/* 2. Panel atas: gradien biru–kuning–pink lembut, bukan kaca putih rata. */
-:root .iq-lp .iq-lp__panel{
-  background:
-    radial-gradient(900px 520px at 14% -10%,rgba(112,166,255,.98),transparent 76%),
-    radial-gradient(820px 480px at 86% -6%,rgba(255,200,80,.94),transparent 76%),
-    radial-gradient(1000px 600px at 50% 112%,rgba(255,130,190,.92),transparent 78%),
-    linear-gradient(120deg,#DBEAFF 0%,#F0ECFF 40%,#FFF0DC 68%,#FFE4F0 100%) !important;
-  border:1px solid rgba(255,255,255,.72) !important;
-  box-shadow:0 30px 70px rgba(112,94,170,.16) !important;
-  backdrop-filter:none !important;
+:root[data-theme="dark"] .iq-lp,
+:root[data-theme="dark"] .iq-lg,
+:root[data-theme="dark"] .iq-pr {
+  --pp-bg: #0D0A17;
+  --pp-surface: #161122;
+  --pp-surface-2: #1D1730;
+  --pp-ink: #F2EEFC;
+  --pp-ink-2: #C6BDDD;
+  --pp-ink-3: #9C92B8;
+  --pp-line: rgba(242, 238, 252, 0.14);
+  --pp-line-2: rgba(242, 238, 252, 0.08);
+  --pp-accent: #A78BFF;
+  --pp-accent-ink: #C9B6FF;
+  --pp-accent-soft: rgba(139, 110, 255, 0.16);
+  --pp-accent-line: rgba(167, 139, 255, 0.34);
+  --pp-panel-1: #170F38;
+  --pp-panel-2: #3B2290;
+  --pp-on-panel: #F7F3FF;
+  --pp-on-panel-2: rgba(247, 243, 255, 0.8);
+  --pp-on-panel-line: rgba(247, 243, 255, 0.22);
 }
 
-/* 3. Sisa teks yang masih diwarnai putih oleh blok tema gelap. */
-:root .iq-lp{--blue-text:#1F49B8 !important; --yellow-text:#8A5A00 !important; --green-text:#178452 !important; --ink-3:#6E6884 !important}
-:root .iq-lp .iq-lp__foot{color:var(--lp-ink-3) !important}
-:root .iq-lp .iq-lp__foot a{color:var(--lp-ink-2) !important}
+/* ---- halaman: latar netral, bukan pelangi ---------------------------------- */
+:root .iq-lp,
+:root .iq-lg,
+:root .iq-pr {
+  background-color: var(--pp-bg) !important;
+  background-image: none !important;
+  background-attachment: scroll !important;
+  color: var(--pp-ink);
+  font-family: var(--font);
+}
+
+/* Token lama di dalam scope landing dipetakan ke palet baru. */
+:root .iq-lp {
+  --lp-paper: var(--pp-bg);
+  --lp-card: var(--pp-surface);
+  --lp-ink: var(--pp-ink);
+  --lp-ink-2: var(--pp-ink-2);
+  --lp-ink-3: var(--pp-ink-3);
+  --lp-line: var(--pp-line);
+  --lp-line-2: var(--pp-line-2);
+  --lp-accent: var(--pp-accent);
+  --lp-accent-ink: var(--pp-accent-ink);
+  --lp-accent-soft: var(--pp-accent-soft);
+  --lp-note: var(--pp-accent-soft);
+  --lp-note-ink: var(--pp-accent-ink);
+  --lp-mono: var(--pp-mono);
+}
+
+/* ---- tipografi: satu display face, satu text face -------------------------- */
+:root .iq-lp h1,
+:root .iq-lp h2,
+:root .iq-lp h3,
+:root .iq-lp .iq-lp__title,
+:root .iq-lp .iq-lp__h2,
+:root .iq-lp .iq-lp__statnum,
+:root .iq-lg h1,
+:root .iq-pr h1,
+:root .iq-pr h2,
+:root .iq-pr h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+:root .iq-lp .iq-lp__title {
+  font-size: clamp(34px, 4.4vw, 56px);
+  max-width: 20ch;
+  margin: 0 auto 20px;
+  color: var(--pp-on-panel);
+}
+:root .iq-lp .iq-lp__h2 {
+  font-size: clamp(26px, 2.8vw, 38px);
+  color: var(--pp-ink);
+}
 :root .iq-lp .iq-lp__lead,
 :root .iq-lp .iq-lp__group p,
 :root .iq-lp .iq-lp__step p,
-:root .iq-lp .iq-lp__statquote{color:var(--lp-ink-2) !important}
-:root .iq-lp .iq-lp__group-meta,
-:root .iq-lp .iq-lp__fineprint,
-:root .iq-lp .iq-lp__tmnote,
-:root .iq-lp .iq-lp__num,
-:root .iq-lp .iq-lp__statkicker{color:var(--lp-ink-3) !important}
-:root .iq-lp .iq-lp__statlabel{color:var(--lp-ink-2) !important}
-:root .iq-lp .iq-lp__statnum{color:var(--lp-ink) !important}
-:root .iq-lp .iq-lp__statpill{background:#fff !important;color:var(--lp-accent-ink) !important;border:1px solid var(--lp-line) !important}
-:root .iq-lp .iq-lp__statpill--dark{background:#fff !important;color:var(--lp-ink) !important;border-color:var(--lp-line) !important}
-/* Hanya kartu aksen ungu yang memang teksnya putih. */
-:root .iq-lp .iq-lp__stat--accent .iq-lp__statkicker,
-:root .iq-lp .iq-lp__stat--accent .iq-lp__statlabel,
-:root .iq-lp .iq-lp__stat--accent .iq-lp__statnum{color:#fff !important}
-:root .iq-lp .iq-lp__stat--accent .iq-lp__statpill{background:rgba(255,255,255,.94) !important;color:#4B2CD6 !important;border-color:transparent !important}
-:root .iq-lp .iq-lp__stat--tint .iq-lp__statnum{color:var(--lp-accent-ink) !important}
-:root .iq-lp .iq-lp__stat--tint .iq-lp__statkicker{color:#59527A !important}
-:root .iq-lp .iq-lp__stat--tint .iq-lp__statlabel{color:var(--lp-ink) !important}
+:root .iq-lp .iq-lp__statquote,
+:root .iq-pr p {
+  color: var(--pp-ink-2);
+}
 
-/* 4. Login: maskot lebih besar dan ruangnya ditambah. */
-:root .iq-lg .iq-lg__panel{padding:76px 24px 56px !important}
-:root .iq-lg .iq-lg__col{max-width:440px !important}
-:root .iq-lg .iq-lg__peek{width:248px !important;margin-bottom:-64px !important;filter:drop-shadow(0 20px 26px rgba(20,27,46,.18)) !important}
-:root .iq-lg .iq-lg__card{padding-top:84px !important}
-:root .iq-lg .iq-lg__brand{padding:64px 52px !important}
-:root .iq-lg .iq-lg__rot{width:250px !important;height:162px !important}
-:root .iq-lg .iq-lg__rot img{width:250px !important;height:162px !important}
+/* ---- panel hero: ungu pekat, satu arah gradasi ----------------------------- */
+:root .iq-lp .iq-lp__panel {
+  background: linear-gradient(152deg, var(--pp-panel-1) 0%, var(--pp-panel-2) 100%) !important;
+  border: 0 !important;
+  border-radius: var(--pp-r-xl) !important;
+  box-shadow: 0 24px 60px rgba(30, 16, 74, 0.28) !important;
+  backdrop-filter: none !important;
+  overflow: hidden;
+}
+:root .iq-lp .iq-lp__panel::after {
+  background: none !important;
+}
+/* The landing nav, wordmark and fine print sit on the purple panel, but
+   /pricing reuses the same classes on the neutral page. So the on-panel ramp is
+   scoped to the panel and the page keeps the ink ramp — one rule set, two
+   grounds, no per-page override. */
+:root .iq-lp .iq-lp__wordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+:root .iq-lp__panel .iq-lp__wordmark,
+:root .iq-lp__panel .iq-lp__login {
+  color: var(--pp-on-panel) !important;
+}
+:root .iq-lp__panel .iq-lp__navlinks a,
+:root .iq-lp__panel .iq-lp__navlinks {
+  color: var(--pp-on-panel-2) !important;
+}
+:root .iq-lp__panel .iq-lp__navlinks a:hover,
+:root .iq-lp__panel .iq-lp__login:hover {
+  color: var(--pp-on-panel) !important;
+}
+:root .iq-pr .iq-lp__wordmark,
+:root .iq-pr .iq-lp__login {
+  color: var(--pp-ink) !important;
+}
+:root .iq-pr .iq-lp__navlinks a,
+:root .iq-pr .iq-lp__navlinks {
+  color: var(--pp-ink-2) !important;
+}
+:root .iq-pr .iq-lp__navlinks a:hover {
+  color: var(--pp-ink) !important;
+}
+:root .iq-pr .iq-lp__fineprint,
+:root .iq-pr .iq-lp__foot {
+  color: var(--pp-ink-3) !important;
+}
+:root .iq-pr .iq-lp__foot a {
+  color: var(--pp-ink-2) !important;
+}
+:root .iq-lp__panel .iq-lp__eyebrow,
+:root .iq-pr__hero .iq-lp__eyebrow {
+  color: var(--pp-on-panel) !important;
+  background: rgba(247, 243, 255, 0.12) !important;
+  border: 1px solid var(--pp-on-panel-line) !important;
+  font-family: var(--font);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root .iq-lp__panel .iq-lp__eyebrow::before,
+:root .iq-pr__hero .iq-lp__eyebrow::before {
+  background: var(--pp-on-panel) !important;
+}
+:root .iq-lp__panel .iq-lp__sub,
+:root .iq-lp__panel .iq-lp__fineprint {
+  color: var(--pp-on-panel-2) !important;
+  max-width: 56ch;
+}
+:root .iq-lp__panel .iq-lp__fineprint {
+  max-width: none;
+}
+:root .iq-pr__hero .iq-lp__sub,
+:root .iq-pr__hero .iq-lp__fineprint,
+:root .iq-pr__hero .muted {
+  color: var(--pp-on-panel-2) !important;
+}
+:root .iq-lp .iq-lp__proof,
+:root .iq-lp .iq-lp__proof span {
+  color: var(--pp-on-panel-2) !important;
+}
 
-@media(max-width:980px){
-  :root .iq-lg .iq-lg__peek{width:186px !important;margin-bottom:-48px !important}
-  :root .iq-lg .iq-lg__card{padding-top:66px !important}
-  :root .iq-lg .iq-lg__rot{width:190px !important;height:124px !important}
-  :root .iq-lg .iq-lg__rot img{width:190px !important;height:124px !important}
+/* Tombol di dalam panel: putih solid, bukan gradasi. */
+:root .iq-lp .iq-lp__panel .iq-btn--primary,
+:root .iq-lp .iq-lp__panel .iq-btn--ghost {
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+:root .iq-lp .iq-lp__panel .iq-btn--primary {
+  background: #ffffff !important;
+  color: var(--pp-panel-1) !important;
+  border: 1px solid transparent !important;
+}
+:root .iq-lp .iq-lp__panel .iq-btn--primary:hover {
+  background: #f2ecff !important;
+}
+:root .iq-lp .iq-lp__panel .iq-btn--ghost {
+  background: transparent !important;
+  color: var(--pp-on-panel) !important;
+  border: 1px solid var(--pp-on-panel-line) !important;
+}
+:root .iq-lp .iq-lp__panel .iq-btn--ghost:hover {
+  background: rgba(247, 243, 255, 0.1) !important;
+  border-color: rgba(247, 243, 255, 0.42) !important;
+}
+
+/* Kartu mini di dalam panel: permukaan terang, kontras aman. */
+:root .iq-lp .iq-lp__panel .iq-lp__mini,
+:root .iq-lp .iq-lp__panel .iq-lp__preview,
+:root .iq-lp .iq-lp__panel .iq-lp__card {
+  background: var(--pp-surface) !important;
+  color: var(--pp-ink) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-r-md) !important;
+  box-shadow: 0 12px 30px rgba(12, 6, 32, 0.22) !important;
+}
+:root .iq-lp .iq-lp__panel .iq-lp__mini-row,
+:root .iq-lp .iq-lp__panel .iq-lp__prow {
+  border-color: var(--pp-line-2) !important;
+}
+:root .iq-lp .iq-lp__panel .iq-lp__note {
+  background: var(--pp-accent-soft) !important;
+  color: var(--pp-accent-ink) !important;
+  border: 1px solid var(--pp-accent-line) !important;
+  border-radius: var(--pp-r-sm) !important;
+  box-shadow: none !important;
+}
+:root .iq-lp .iq-lp__panel .iq-lp__note-num,
+:root .iq-lp .iq-lp__panel .iq-lp__note-label {
+  color: var(--pp-accent-ink) !important;
+}
+
+/* ---- section rhythm: satu section satu layar ------------------------------ */
+:root .iq-lp .iq-lp__sec {
+  border-top: 1px solid var(--pp-line) !important;
+  padding: 96px 0 !important;
+}
+:root .iq-lp .iq-lp__sec:first-of-type {
+  border-top: 0 !important;
+}
+:root .iq-lp .iq-lp__sechead {
+  margin-bottom: 40px !important;
+}
+:root .iq-lp .iq-lp__num {
+  font-family: var(--pp-mono);
+  font-size: 12px;
+  color: var(--pp-ink-3);
+  letter-spacing: 0.04em;
+}
+:root .iq-lp .iq-lp__group h3 {
+  font-size: 20px;
+  color: var(--pp-ink);
+}
+:root .iq-lp .iq-lp__group {
+  border-top: 1px solid var(--pp-line) !important;
+}
+:root .iq-lp .iq-lp__cta-band {
+  background: linear-gradient(152deg, var(--pp-panel-1) 0%, var(--pp-panel-2) 100%) !important;
+  border-radius: var(--pp-r-xl) !important;
+  color: var(--pp-on-panel);
+}
+:root .iq-lp .iq-lp__cta-band h2 {
+  color: var(--pp-on-panel) !important;
+}
+:root .iq-lp .iq-lp__cta-band p {
+  color: var(--pp-on-panel-2) !important;
+}
+:root .iq-lp .iq-lp__cta-band .iq-btn--primary {
+  background: #ffffff !important;
+  color: var(--pp-panel-1) !important;
+}
+:root .iq-lp .iq-lp__cta-band .iq-btn--ghost {
+  background: transparent !important;
+  color: var(--pp-on-panel) !important;
+  border: 1px solid var(--pp-on-panel-line) !important;
+}
+:root .iq-lp .iq-lp__foot {
+  color: var(--pp-ink-3) !important;
+  border-top: 1px solid var(--pp-line);
+}
+:root .iq-lp .iq-lp__foot a {
+  color: var(--pp-ink-2) !important;
+}
+
+/* Kartu review & form: permukaan bersih. */
+:root .iq-lp .iq-tm,
+:root .iq-lp .iq-tm__card {
+  background: var(--pp-surface) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-r-lg) !important;
+  box-shadow: none !important;
+}
+:root .iq-lp .iq-tm__body {
+  color: var(--pp-ink-2) !important;
+}
+:root .iq-lp .iq-tm__by {
+  color: var(--pp-ink-3) !important;
+}
+:root .iq-lp .iq-lp__review-form,
+:root .iq-lp .iq-card {
+  background: var(--pp-surface) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-r-lg) !important;
+}
+:root .iq-lp label {
+  color: var(--pp-ink-2) !important;
+}
+:root .iq-lp .iq-input,
+:root .iq-lp .iq-textarea,
+:root .iq-lp select {
+  background: var(--pp-surface) !important;
+  border: 1px solid var(--pp-line) !important;
+  color: var(--pp-ink) !important;
+  border-radius: var(--pp-r-sm) !important;
+}
+:root .iq-lp .iq-input::placeholder,
+:root .iq-lp .iq-textarea::placeholder {
+  color: var(--pp-ink-3) !important;
+}
+
+/* ---- LOGIN: kolom kiri ungu pekat, kolom kanan netral --------------------- */
+:root .iq-lg {
+  background: var(--pp-bg) !important;
+  color: var(--pp-ink);
+}
+:root .iq-lg .iq-lg__panel {
+  background: var(--pp-bg) !important;
+}
+:root .iq-lg .iq-lg__brand {
+  background: linear-gradient(160deg, var(--pp-panel-1) 0%, var(--pp-panel-2) 100%) !important;
+  border-right: 0 !important;
+  border-radius: 0 var(--pp-r-xl) var(--pp-r-xl) 0;
+  color: var(--pp-on-panel);
+}
+:root .iq-lg .iq-lg__brand::after {
+  display: none !important;
+}
+:root .iq-lg .iq-lg__wm {
+  color: var(--pp-on-panel) !important;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+:root .iq-lg .iq-lg__tag {
+  color: var(--pp-on-panel-2) !important;
+  font-size: 15px;
+  line-height: 1.6;
+}
+:root .iq-lg .iq-lg__dots {
+  display: none !important;
+}
+:root .iq-lg .iq-lg__card {
+  background: var(--pp-surface) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-r-xl) !important;
+  box-shadow: 0 20px 48px rgba(12, 6, 32, 0.12) !important;
+  color: var(--pp-ink);
+}
+:root .iq-lg .iq-lg__card h1,
+:root .iq-lg .iq-lg__card h2 {
+  color: var(--pp-ink);
+}
+:root .iq-lg .iq-lg__card .muted,
+:root .iq-lg .iq-lg__card p {
+  color: var(--pp-ink-2) !important;
+}
+:root .iq-lg .iq-authbtn {
+  background: var(--pp-surface) !important;
+  border: 1px solid var(--pp-line) !important;
+  color: var(--pp-ink) !important;
+  border-radius: var(--pp-r-md) !important;
+  box-shadow: none !important;
+}
+:root .iq-lg .iq-authbtn:hover {
+  background: var(--pp-surface-2) !important;
+  border-color: var(--pp-accent-line) !important;
+}
+:root .iq-lg .iq-authbtn--google {
+  background: var(--pp-surface) !important;
+  border-color: var(--pp-line) !important;
+}
+:root .iq-lg .iq-input {
+  background: var(--pp-surface) !important;
+  border: 1px solid var(--pp-line) !important;
+  color: var(--pp-ink) !important;
+  border-radius: var(--pp-r-sm) !important;
+}
+:root .iq-lg .iq-input::placeholder {
+  color: var(--pp-ink-3) !important;
+}
+:root .iq-lg label {
+  color: var(--pp-ink-2) !important;
+}
+:root .iq-lg .iq-btn--primary {
+  background: var(--pp-btn-bg) !important;
+  color: var(--pp-btn-ink) !important;
+  border-radius: var(--pp-r-md) !important;
+  box-shadow: none !important;
+}
+:root .iq-lg .iq-btn--primary:hover {
+  background: var(--pp-panel-1) !important;
+}
+:root .iq-lg .iq-divider-or {
+  color: var(--pp-ink-3) !important;
+}
+:root .iq-lg .iq-divider-or::before,
+:root .iq-lg .iq-divider-or::after {
+  background: var(--pp-line) !important;
+}
+:root .iq-lg .iq-link {
+  color: var(--pp-accent-ink) !important;
+}
+:root .iq-lg .iq-callout {
+  background: var(--pp-accent-soft) !important;
+  border: 1px solid var(--pp-accent-line) !important;
+  color: var(--pp-ink) !important;
+  border-radius: var(--pp-r-md) !important;
+}
+:root .iq-lg .iq-callout p {
+  color: var(--pp-ink-2) !important;
+}
+
+/* ---- PRICING: band ungu pekat + kartu netral ------------------------------ */
+:root .iq-pr .iq-pr__hero {
+  background: linear-gradient(152deg, var(--pp-panel-1) 0%, var(--pp-panel-2) 100%) !important;
+  border-radius: var(--pp-r-xl) !important;
+  color: var(--pp-on-panel);
+  margin: 20px 20px 0;
+  padding: 56px 48px;
+}
+:root .iq-pr .iq-pr__hero h1 {
+  color: var(--pp-on-panel) !important;
+}
+:root .iq-pr .iq-pr__hero p,
+:root .iq-pr .iq-pr__hero .iq-lp__sub {
+  color: var(--pp-on-panel-2) !important;
+}
+:root .iq-pr .iq-pr__tag {
+  background: rgba(247, 243, 255, 0.12) !important;
+  border: 1px solid var(--pp-on-panel-line) !important;
+  color: var(--pp-on-panel) !important;
+}
+:root .iq-pr .iq-pr__plan {
+  background: var(--pp-surface) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-r-lg) !important;
+  box-shadow: none !important;
+  color: var(--pp-ink);
+}
+:root .iq-pr .iq-pr__plan h2,
+:root .iq-pr .iq-pr__plan h3 {
+  color: var(--pp-ink);
+}
+:root .iq-pr .iq-pr__plan .iq-pr__blurb,
+:root .iq-pr .iq-pr__plan li,
+:root .iq-pr .iq-pr__plan p {
+  color: var(--pp-ink-2);
+}
+:root .iq-pr .iq-pr__plan--featured {
+  background: linear-gradient(152deg, var(--pp-panel-1) 0%, var(--pp-panel-2) 100%) !important;
+  border-color: transparent !important;
+  color: var(--pp-on-panel);
+}
+:root .iq-pr .iq-pr__plan--featured h2,
+:root .iq-pr .iq-pr__plan--featured h3,
+:root .iq-pr .iq-pr__plan--featured .iq-pr__amount,
+:root .iq-pr .iq-pr__plan--featured .iq-pr__cadence,
+:root .iq-pr .iq-pr__plan--featured .iq-pr__blurb,
+:root .iq-pr .iq-pr__plan--featured li,
+:root .iq-pr .iq-pr__plan--featured p {
+  color: var(--pp-on-panel) !important;
+}
+:root .iq-pr .iq-pr__plan--featured .iq-pr__blurb,
+:root .iq-pr .iq-pr__plan--featured li {
+  color: var(--pp-on-panel-2) !important;
+}
+:root .iq-pr .iq-pr__plan--featured .iq-btn--primary {
+  background: #ffffff !important;
+  color: var(--pp-panel-1) !important;
+}
+:root .iq-pr .iq-pr__plan--featured .iq-btn--ghost {
+  background: transparent !important;
+  color: var(--pp-on-panel) !important;
+  border: 1px solid var(--pp-on-panel-line) !important;
+}
+:root .iq-pr .iq-pr__plan .iq-btn--ghost {
+  background: transparent !important;
+  color: var(--pp-ink) !important;
+  border: 1px solid var(--pp-line) !important;
+}
+/* Scoped with :not() so the featured card keeps its white button — written
+   afterwards, the bare .iq-pr__plan rule used to win and the button lost its
+   contrast in dark mode. */
+:root .iq-pr .iq-pr__plan:not(.iq-pr__plan--featured) .iq-btn--primary {
+  background: var(--pp-btn-bg) !important;
+  color: var(--pp-btn-ink) !important;
+  box-shadow: none !important;
+}
+/* The currency toggle sits on the purple hero band, so it takes the on-panel
+   pair like the landing buttons do. */
+:root .iq-pr__hero .iq-btn--primary {
+  background: #ffffff !important;
+  color: var(--pp-panel-1) !important;
+}
+:root .iq-pr__hero .iq-btn--ghost {
+  background: transparent !important;
+  color: var(--pp-on-panel) !important;
+  border: 1px solid var(--pp-on-panel-line) !important;
+}
+:root .iq-pr .iq-pr__note {
+  color: var(--pp-ink-3) !important;
+}
+:root .iq-pr .iq-pr__faqitem {
+  border-top: 1px solid var(--pp-line);
+}
+:root .iq-pr .iq-pr__faqitem h3 {
+  color: var(--pp-ink);
+}
+:root .iq-pr .iq-pr__faqitem p {
+  color: var(--pp-ink-2);
+}
+:root .iq-pr .iq-pr__meter {
+  background: var(--pp-surface) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-r-md) !important;
+}
+:root .iq-pr .iq-pr__meter-bar {
+  background: var(--pp-accent) !important;
+}
+:root .iq-pr .iq-pr__topup {
+  background: var(--pp-surface-2) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-r-md) !important;
+}
+
+/* Fokus keyboard terlihat di semua halaman publik. */
+:root .iq-lp :focus-visible,
+:root .iq-lg :focus-visible,
+:root .iq-pr :focus-visible {
+  outline: 2px solid var(--pp-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 980px) {
+  :root .iq-lg .iq-lg__brand {
+    border-radius: 0 !important;
+  }
+  :root .iq-pr .iq-pr__hero {
+    margin: 12px 12px 0;
+    padding: 40px 24px;
+  }
+  :root .iq-lp .iq-lp__sec {
+    padding: 64px 0 !important;
+  }
+}
+
+/* ============================================================================
+   v12b — apa yang v12 belum pindahkan
+   Sisa warna literal dari blok "deep purple night desk" (baris ~1514–1792) yang
+   masih menulis teks terang untuk halaman yang sekarang bertema terang, plus
+   ramp teks untuk permukaan yang tinggal di dalam panel ungu. Semua di bawah ini
+   hanya menyentuh .iq-lp / .iq-lg / .iq-pr, jadi halaman di dalam aplikasi tidak
+   terpengaruh.
+   ============================================================================ */
+
+/* ---- Pratinjau daftar lowongan di hero ----------------------------------- */
+/* Permukaan pratinjau terang, jadi label kepala dan pil amber "draft next"
+   butuh ramp tinta — dunia gelap yang lama meninggalkan keduanya nyaris putih. */
+:root .iq-lp .iq-lp__panel .iq-lp__preview-head span:first-child {
+  color: var(--pp-ink) !important;
+}
+:root .iq-lp .iq-lp__panel .iq-lp__prow-status--warn {
+  color: #7a5100 !important;
+  background: rgba(255, 209, 102, 0.22) !important;
+  border-color: rgba(138, 91, 8, 0.28) !important;
+}
+:root[data-theme="dark"] .iq-lp .iq-lp__panel .iq-lp__prow-status--warn {
+  color: #f5c86b !important;
+  border-color: rgba(245, 200, 107, 0.3) !important;
+}
+/* Trek progress: dunia gelap membuatnya putih, hilang di kartu terang. */
+:root .iq-lp .iq-lp__panel .iq-lp__prow-bar,
+:root .iq-lp .iq-lp__panel .iq-lp__mini-bar {
+  background: var(--pp-line) !important;
+}
+:root .iq-lp__usercount {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--pp-on-panel-2) !important;
+}
+:root .iq-lp__usercount b {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--pp-on-panel) !important;
+  font-variant-numeric: tabular-nums;
+}
+:root .iq-lp__livedot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7BE3A8;
+  flex: none;
+}
+:root .iq-lp__stat--live {
+  background: var(--pp-surface) !important;
+  border: 1px solid var(--pp-line) !important;
+}
+
+/* ---- Teks yang lapisan lama masih taruh di ramp gelap --------------------- */
+:root .iq-lp__statkicker,
+:root .iq-lp__group-meta,
+:root .iq-lp__tmnote,
+:root .iq-lp .iq-tm__by {
+  color: var(--pp-ink-3) !important;
+}
+:root .iq-lp__statlabel,
+:root .iq-lp .iq-tm__body,
+:root .iq-lp .iq-tm__summary .muted {
+  color: var(--pp-ink-2) !important;
+}
+:root .iq-lp__statpill {
+  color: var(--pp-ink-2) !important;
+  background: var(--pp-surface-2) !important;
+  border: 1px solid var(--pp-line) !important;
+}
+:root .iq-lp__statpill--dark {
+  background: var(--pp-panel-1) !important;
+  border-color: var(--pp-panel-1) !important;
+  color: var(--pp-on-panel) !important;
+}
+/* Kartu aksen berlatar ungu: satu-satunya tempat teksnya harus terang. */
+:root .iq-lp__stat--accent .iq-lp__statkicker,
+:root .iq-lp__stat--accent .iq-lp__statlabel,
+:root .iq-lp__stat--accent .iq-lp__statquote {
+  color: #ffffff !important;
+}
+:root .iq-lp__stat--accent .iq-lp__statpill {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: var(--pp-panel-1) !important;
+}
+/* Tombol primer di luar panel dan band (form review): aksen pekat, bukan
+   gradasi terang yang hanya mencapai 4,36:1. */
+:root .iq-lp .iq-btn--primary {
+  background: var(--pp-btn-bg) !important;
+  color: var(--pp-btn-ink) !important;
+}
+:root .iq-lp .iq-btn--primary:hover {
+  background: var(--pp-panel-1) !important;
+}
+/* Ghost di section top-up /pricing duduk di kertas netral, bukan di panel. */
+:root .iq-pr .iq-pr__topup .iq-btn--ghost {
+  background: transparent !important;
+  color: var(--pp-ink) !important;
+  border: 1px solid var(--pp-line) !important;
+}
+:root .iq-lp {
+  overflow-x: clip;
 }

@@ -36,8 +36,6 @@ const REDIRECT_PATH = "/auth/callback?next=/dashboard"
 const TAGLINE = "Keep every application, deadline and draft in one place."
 // Maskot besar yang duduk di atas kartu login.
 const HERO_IMAGE = "/welcomee.png"
-// Sisi teks berganti maskot. Dekoratif, jadi dihormati prefers-reduced-motion.
-const ROTATION = ["/momoface1.png", "/momoface2.png", "/momoface3.png", "/momoface4.png"]
 
 export default function LoginPage() {
   const router = useRouter()
@@ -50,22 +48,13 @@ export default function LoginPage() {
   const [resetSent, setResetSent] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-    const [rot, setRot] = useState(0)
-    const gsiMountRef = useRef<HTMLDivElement>(null)
-    const gsiReadyRef = useRef(false)
+  const gsiMountRef = useRef<HTMLDivElement>(null)
+  const gsiReadyRef = useRef(false)
 
-    // Warm the images used on this screen so neither pops in late.
-    useEffect(() => {
-      preloadMascots([HERO_IMAGE, ...ROTATION])
-    }, [])
-
-    // Maskot sisi teks berganti tiap 4 detik.
-    useEffect(() => {
-      if (typeof window === "undefined") return
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-      const id = window.setInterval(() => setRot((r) => (r + 1) % ROTATION.length), 4000)
-      return () => window.clearInterval(id)
-    }, [])
+  // Warm the one image this screen uses so it does not pop in late.
+  useEffect(() => {
+    preloadMascots([HERO_IMAGE])
+  }, [])
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search)
@@ -225,22 +214,15 @@ export default function LoginPage() {
         <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={initGoogle} />
         <main className="iq-lg">
           <div className="iq-lg__brand">
-            <span className="iq-lg__wm">Sl<i>oe</i></span>
+            <span className="iq-lg__wm">Sloe</span>
             <p className="iq-lg__tag">{TAGLINE}</p>
             <div className="iq-lg__rot" aria-hidden="true">
-              {ROTATION.map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt="" className={i === rot ? "on" : ""} />
-              ))}
-            </div>
-            <div className="iq-lg__dots" aria-hidden="true">
-              {ROTATION.map((src, i) => <i key={src} className={i === rot ? "on" : ""} />)}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={HERO_IMAGE} alt="" className="on" />
             </div>
           </div>
           <div className="iq-lg__panel">
             <div className="iq-lg__col">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="iq-lg__peek" src={HERO_IMAGE} alt="" />
               <div className="iq-lg__card">
                 {step === "welcome" && (
                   <div className="iq-auth__step is-active">
