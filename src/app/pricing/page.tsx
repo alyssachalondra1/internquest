@@ -7,6 +7,7 @@ import { csx } from "@/lib/csx"
 import { createClient } from "@/lib/supabase/server"
 import { readQuota, planCredits } from "@/lib/quota"
 import { mayarConfigured } from "@/lib/mayar"
+import { syncMayarPayments } from "@/app/actions/payments"
 import { PLAN_PRICE_USD_TEXT } from "@/lib/plans"
 import { polarConfigured } from "@/lib/polar"
 
@@ -100,7 +101,7 @@ const QUESTIONS = [
   },
 ]
 
-export default async function Pricing({ searchParams }: { searchParams: Promise<{ currency?: string }> }) {
+export default async function Pricing({ searchParams }: { searchParams: Promise<{ currency?: string; paid?: string }> }) {
   const sp = await searchParams
   const h = await headers()
   // Vercel sets x-vercel-ip-country; ?currency= lets a VPN user override it.
@@ -123,6 +124,13 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
       ? Math.min(100, Math.max(0, Math.round(((totalAllowance - quota.credits) / totalAllowance) * 100)))
       : 0
   const checkoutLive = mayarConfigured()
+
+  /* Coming back from Mayar: re-check the invoices this user still has pending.
+     A 100% coupon pays Rp0 and Mayar does not always send a webhook for those,
+     so the return trip is what activates the plan in that case. */
+  const justPaid = sp.paid === "1"
+  const synced = justPaid && user ? await syncMayarPayments() : { checked: 0, activated: 0 }
+  const quotaNow = synced.activated > 0 && user ? await readQuota(supabase, user.id) : quota
 
   return (
     <main className="iq-lp iq-pr">
@@ -154,6 +162,25 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
       </nav>
 
       <div className="iq-lp__wrap">
+        {justPaid && user && (
+          <div className="iq-callout" style={csx("margin:18px 0 0;background:var(--green-15);border-color:var(--green-40)")}>
+            <div>
+              <b className="row" style={csx("gap:6px")}>
+                <Icon name="ic-check" className="ic ic-18" />
+                {synced.activated > 0 ? "Payment confirmed" : "Checking your payment"}
+              </b>
+              <p className="mt-2">
+                {synced.activated > 0
+                  ? `Your ${(quotaNow?.plan ?? "new").toUpperCase()} plan is active with ${
+                      quotaNow ? planCredits(quotaNow.plan) : 0
+                    } AI gems this month.`
+                  : synced.checked > 0
+                    ? "Mayar has not marked the invoice as paid yet. Refresh this page in a moment — it activates by itself as soon as the payment clears."
+                    : "No pending rupiah invoice was found for this account. If you were charged, contact support@sloe.my.id."}
+              </p>
+            </div>
+          </div>
+        )}
         <section className="iq-pr__hero">
           <div>
             <p className="iq-lp__eyebrow">Plans</p>

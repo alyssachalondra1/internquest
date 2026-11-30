@@ -3,7 +3,7 @@
 import { createClient as createAdmin } from "@supabase/supabase-js"
 import { createPolar } from "@polar-sh/sdk/2026-10"
 import { createClient } from "@/lib/supabase/server"
-import { createMayarInvoice, mayarConfigured, type MayarInvoiceItem } from "@/lib/mayar"
+import { createMayarInvoice, getMayarInvoice, mayarConfigured, type MayarInvoiceItem } from "@/lib/mayar"
 import { PLAN_LABEL, PLAN_PRICE, PLAN_PRICE_USD, type PlanId } from "@/lib/plans"
 import { POLAR_ENVIRONMENT, POLAR_PRODUCT_ID, polarConfigured } from "@/lib/polar"
 
@@ -25,9 +25,18 @@ function orderId(userId: string, plan: PlanId): string {
 /* Rupiah checkout through Mayar. The pass row is written first so a webhook
    that arrives before the browser returns still finds something to update; the
    invoice id is stored straight after, which is how the webhook matches the
-   payment back to this row. `shortcut: we do not collect a phone number yet, so
-   the invoice carries a placeholder — upgrade when the profile has one. */
-const PLACEHOLDER_MOBILE = "08000000000"
+   payment back to this row. */
+/* Mayar requires a phone number of at least 10 digits, and Sloe does not collect
+   one yet, so a valid Indonesian placeholder is sent. `shortcut: replace with the
+   real number once the profile stores one. */
+const PLACEHOLDER_MOBILE = "081234567890"
+
+/** Mayar rejects anything shorter than 10 digits, so keep the digits and fall
+ *  back to the placeholder when there are not enough of them. */
+function mayarMobile(phone: string | null | undefined): string {
+  const digits = (phone ?? "").replace(/\D/g, "")
+  return digits.length >= 10 ? digits : PLACEHOLDER_MOBILE
+}
 
 export async function createMayarCheckout(plan: PlanId): Promise<CheckoutResult> {
   if (!mayarConfigured()) {
@@ -84,13 +93,16 @@ export async function createMayarCheckout(plan: PlanId): Promise<CheckoutResult>
 
   try {
     const invoice = await createMayarInvoice({
-      name: profile?.full_name || "Sloe user",
-      email: profile?.email || user.email || "",
-      mobile: PLACEHOLDER_MOBILE,
+      name: profile?.full_name?.trim() || "Sloe user",
+      email: profile?.email?.trim() || user.email || "",
+      mobile: mayarMobile(null),
       description: plan === "topup" ? "Sloe top-up — 30 gems" : `Sloe ${PLAN_LABEL[plan]} — 1 month`,
       items,
       // Comes back on the webhook, and is read again from Mayar's own API.
       extraData: { order_id: id, user_id: user.id },
+      // Where Mayar sends the buyer after paying: the pricing page, which then
+      // re-checks the invoice and activates the plan on the spot.
+      redirectUrl: `${origin}/pricing?paid=1`,
       // One day to pay, the same window the rupiah flow always had.
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     })
@@ -110,6 +122,65 @@ export async function createMayarCheckout(plan: PlanId): Promise<CheckoutResult>
     // Leave the row as pending; an unpaid invoice simply expires.
     return { ok: false, error: "failed", message: err instanceof Error ? err.message : "unknown" }
   }
+}
+
+/* Called when the buyer lands back on /pricing?paid=1. Mayar does not reliably
+   deliver a webhook for a zero-value invoice (a 100% coupon pays Rp0), so the
+   return trip is a second chance: every pending rupiah pass of this user is
+   re-checked against Mayar, and any invoice Mayar reports as paid activates the
+   plan right here. Idempotent — the UPDATE only touches rows still pending. */
+export async function syncMayarPayments(): Promise<{ checked: number; activated: number }> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user || !mayarConfigured()) return { checked: 0, activated: 0 }
+
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!serviceKey) return { checked: 0, activated: 0 }
+  const admin = createAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+
+  const since = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
+  const { data: rows } = await admin
+    .from("passes")
+    .select("id, midtrans_id, order_id")
+    .eq("user_id", user.id)
+    .eq("status", "pending")
+    .eq("payment_type", "mayar")
+    .not("midtrans_id", "is", null)
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(5)
+
+  let activated = 0
+  const checked = rows?.length ?? 0
+  for (const row of rows ?? []) {
+    const invoice = await getMayarInvoice(row.midtrans_id as string)
+    if (!invoice || invoice.status !== "paid") continue
+
+    const { error: updateError } = await admin
+      .from("passes")
+      .update({
+        status: "paid",
+        payment_type: "mayar",
+        paid_at: new Date().toISOString(),
+        raw_status: "paid (checked on return)",
+      })
+      .eq("id", row.id)
+      .eq("status", "pending")
+    if (updateError) continue
+
+    const { error: applyError } = await admin.rpc("apply_paid_pass", { p_pass_id: row.id })
+    if (applyError) {
+      console.error("[mayar] apply_paid_pass failed on return", row.id, applyError.message)
+      continue
+    }
+    activated++
+  }
+
+  return { checked, activated }
 }
 
 export type PolarCheckoutResult =

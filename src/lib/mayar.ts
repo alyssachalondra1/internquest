@@ -37,6 +37,7 @@ export async function createMayarInvoice(args: {
   items: MayarInvoiceItem[]
   extraData: Record<string, string>
   expiresAt: Date
+  redirectUrl: string
 }): Promise<MayarInvoice> {
   const res = await fetch(`${BASE}/invoices/create`, {
     method: "POST",
@@ -50,6 +51,7 @@ export async function createMayarInvoice(args: {
       email: args.email,
       mobile: args.mobile,
       description: args.description,
+      redirectUrl: args.redirectUrl,
       expiredAt: args.expiresAt.toISOString(),
       items: args.items,
       extraData: args.extraData,
@@ -58,17 +60,33 @@ export async function createMayarInvoice(args: {
   })
 
   const json = (await res.json().catch(() => null)) as
-    | { data?: { id?: string; link?: string; transactionId?: string; expiredAt?: number }; messages?: string }
+    | {
+        data?: { id?: string; link?: string; transactionId?: string; expiredAt?: number }
+        | { field?: string; message?: string }[]
+        messages?: string
+        detail?: unknown
+      }
     | null
 
-  if (!res.ok || !json?.data?.id || !json.data.link) {
-    throw new Error(`MAYAR_${res.status}: ${json?.messages ?? "no payment link"}`)
+  const data = json?.data
+  const invoice = Array.isArray(data) ? undefined : data
+
+  if (!res.ok || !invoice?.id || !invoice.link) {
+    /* Mayar itemises a rejected request in `data` as [{ field, message }]; put
+       every field it complained about into the message so the button can show
+       the real reason instead of a bare "Validation Error". */
+    const fields = Array.isArray(json?.data)
+      ? json.data.map((e) => `${e.field ?? "?"}: ${e.message ?? ""}`).join("; ")
+      : typeof json?.detail === "string"
+        ? json.detail
+        : ""
+    throw new Error(`MAYAR_${res.status}: ${json?.messages ?? "no payment link"}${fields ? " — " + fields : ""}`)
   }
   return {
-    id: json.data.id,
-    link: json.data.link,
-    transactionId: json.data.transactionId ?? "",
-    expiresAt: json.data.expiredAt ?? 0,
+    id: invoice.id,
+    link: invoice.link,
+    transactionId: invoice.transactionId ?? "",
+    expiresAt: invoice.expiredAt ?? 0,
   }
 }
 
