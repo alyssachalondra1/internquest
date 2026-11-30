@@ -2,7 +2,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { AppShell, type ProfileStats } from "@/components/AppShell"
 import { getUnseenAchievements } from "@/app/actions/gamification"
-import { readQuota } from "@/lib/quota"
+import { readQuota, quotaLabel } from "@/lib/quota"
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -33,6 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     level: profile?.level ?? 1,
     xp: profile?.xp ?? 0,
     gems: quota.credits,
+    gemsLabel: quotaLabel(quota),
     streak_count: profile?.streak_count ?? 0,
     avatar_url: profile?.avatar_url ?? null,
   }

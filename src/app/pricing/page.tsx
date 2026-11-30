@@ -40,8 +40,8 @@ const PLANS: Plan[] = [
     cta: "Start free",
     href: "/login?mode=signup",
     features: [
-      "10 AI actions a month",
-      "5 screenshot reads a month",
+      "3 AI actions a day, refilled at midnight WIB",
+      "3 automatic poster reads a day",
       "2 groups, up to 10 members each",
       "Job list, calendar and checklists",
       "CV match score on every role",

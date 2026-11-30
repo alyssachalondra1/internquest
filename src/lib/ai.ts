@@ -73,6 +73,10 @@ export async function generateWithRetry(
     json?: boolean
     generationConfig?: { responseMimeType?: string }
     retries?: number
+    /* Turn on OpenRouter's live web search for this call, with a cap on the
+       sources fetched. Used by the job finder so results come from the open web
+       instead of the model's memory. */
+    web?: number
   },
 ): Promise<AiResult> {
   const apiKey = process.env.OPENROUTER_API_KEY
@@ -101,6 +105,7 @@ export async function generateWithRetry(
             messages,
             max_tokens: MAX_TOKENS,
             ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+            ...(opts?.web ? { plugins: [{ id: "web", max_results: opts.web }] } : {}),
           }),
         })
         if (!res.ok) {

@@ -183,7 +183,7 @@ export default async function Landing() {
                 <span>people already keep their applications on Sloe</span>
               </p>
             )}
-            <p className="iq-lp__fineprint">Free to start · 10 AI actions a month · No card needed</p>
+            <p className="iq-lp__fineprint">Free to start · 3 AI actions a day · No card needed</p>
           </div>
 
           <div className="iq-lp__desk">

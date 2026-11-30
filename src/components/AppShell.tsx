@@ -6,6 +6,7 @@ import { useState } from "react"
 import { Icon } from "@/components/Icons"
 import { StatIcon } from "@/components/StatIcon"
 import { AddInternshipModal } from "@/components/AddInternshipModal"
+import { JobFinderModal } from "@/components/JobFinderModal"
 import { LevelUpCelebration } from "@/components/LevelUpCelebration"
 import { AchievementPopup } from "@/components/AchievementPopup"
 import { ReviewPrompt } from "@/components/ReviewPrompt"
@@ -20,6 +21,7 @@ export type ProfileStats = {
   level: number
   xp: number
   gems: number
+  gemsLabel?: string
   streak_count: number
   avatar_url: string | null
 }
@@ -71,6 +73,7 @@ export function AppShell({
   const pathname = usePathname()
   const router = useRouter()
   const [addOpen, setAddOpen] = useState(false)
+  const [finderOpen, setFinderOpen] = useState(false)
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/")
@@ -157,8 +160,12 @@ export function AppShell({
           </span>
           <span className="iq-stat-pill" style={csx("color:var(--blue);background:var(--blue-15);border-color:transparent")}>
             <StatIcon name="gems" />
-            <span style={csx("color:var(--ink)")}>{profile.gems}</span>
+            <span style={csx("color:var(--ink)")}>{profile.gemsLabel ?? profile.gems}</span>
           </span>
+          <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setFinderOpen(true)} title="Find internships with AI">
+            <Icon name="ic-ai" className="ic ic-18" /> <span className="iq-btn__text">Job Finder</span>
+            <span className="iq-chip iq-chip--blue">BETA</span>
+          </button>
           <button className="iq-btn iq-btn--primary" onClick={() => setAddOpen(true)}>
             <Icon name="ic-plus" className="ic ic-18" /> <span className="iq-btn__text">Add job</span>
           </button>
@@ -196,6 +203,7 @@ export function AppShell({
       <AchievementPopup achievements={newAchievements} />
       <ReviewPrompt profileName={profile.full_name} />
       <AddInternshipModal open={addOpen} onClose={() => setAddOpen(false)} />
+      <JobFinderModal open={finderOpen} onClose={() => setFinderOpen(false)} />
     </div>
   )
 }

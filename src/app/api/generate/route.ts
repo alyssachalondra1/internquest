@@ -72,11 +72,20 @@ export async function POST(req: Request) {
     }
 
     const label = LABELS[answer_type] || "a professional writing"
+    const isEmail = /email|reference_request/.test(answer_type)
     const prompt =
       "Write " + label + " for an internship application.\n" +
       "Company: " + (company || "(unspecified)") + "\n" +
       "Role: " + (role || "(unspecified)") + "\n" +
       "Tone: " + tone + ". Length: " + length + ".\n" +
+      (context
+        ? /* The applicant's own instructions win over everything below. They are
+             also the language signal: instructions in Indonesian mean the whole
+             output is Indonesian unless they explicitly ask for another language. */
+          "APPLICANT'S OWN INSTRUCTIONS (binding, follow them fully, they override the defaults below):\n" +
+          context +
+          "\n"
+        : "") +
       (cvText
         ? "Base the content on the applicant's REAL CV below. Only use facts from it; do NOT invent experience.\nCV:\n" + cvText + "\n"
         : "") +
@@ -84,10 +93,24 @@ export async function POST(req: Request) {
         ? "The applicant also has this portfolio. Use relevant projects from it when helpful.\nPORTFOLIO:\n" + portfolioText + "\n"
         : "") +
       (interests ? "Applicant interests/goals: " + interests + "\n" : "") +
-      (context ? "Additional info from applicant: " + context + "\n" : "") +
-      "STYLE RULES: Write in natural, professional English. Do not use em dashes. " +
-      "Do NOT use the em dash or en dash character; use commas or full stops instead. Avoid overusing colons. " +
-      "Do not use the fire emoji or excessive emojis. Output only the final text, ready to copy."
+      /* Language mirroring: the app is Indonesian-first, so an Indonesian
+         request must never come back as English. */
+      "LANGUAGE: Write in Indonesian (Bahasa Indonesia) when the applicant's instructions are in Indonesian, or when no language is stated. " +
+      "Write in English only if the applicant asks for English, or the whole request is in English. " +
+      "Never mix two languages in one document; keep the register natural and human, not stiff or machine-translated.\n" +
+      "STRUCTURE (this is what HR expects, do not collapse it into one dense paragraph):\n" +
+      (isEmail
+        ? "- Start with a clear subject line on its own line, in the form \"Subjek: ...\" for Indonesian or \"Subject: ...\" for English.\n" +
+          "- Then a polite greeting naming the recipient and the role.\n" +
+          "- Then 1 to 2 short opening sentences saying what is being applied for and where it was seen.\n"
+        : "- An opening paragraph that says what is being applied for and why this company.\n") +
+      "- Then a short list of the applicant's 2 to 4 strongest, verifiable points (use \"- \" bullets), each one concrete and tied to the role.\n" +
+      "- Then one short paragraph on fit and availability.\n" +
+      "- Close professionally" +
+      (isEmail ? ": a thank-you line, a sign-off, and the applicant's full name on its own line." : ": no signature block needed.") +
+      "\n- Separate blocks with blank lines. Short paragraphs only, 1 to 3 sentences each. No wall of text.\n" +
+      "STYLE RULES: Do not use the em dash or en dash character; use commas or full stops instead. Avoid overusing colons. " +
+      "Do not use emojis. Output only the final text, ready to copy, with no commentary or notes."
 
     const ai = await generateWithRetry(prompt, { tier: quota.plan })
     const content = ai.text
