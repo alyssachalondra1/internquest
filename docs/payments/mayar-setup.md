@@ -56,11 +56,14 @@ tidak diisi, endpoint berjalan tanpa pemeriksaan URL (tidak disarankan).
 ## Kenapa webhook membaca ulang invoice ke Mayar
 
 Contoh payload resmi di dokumentasi Mayar memuat **`amount: 0`**, jadi jumlah di badan webhook tidak bisa
-dipercaya. Karena itu webhook hanya memakai badan itu untuk mencari baris `passes`, lalu:
+dipercaya. Karena itu webhook hanya memakai badan itu untuk mencari baris `passes`, lalu membaca ulang
+invoice lewat `GET /invoices/{id}` dan memberi akses **hanya** kalau Mayar sendiri menjawab
+`status: "paid"`.
 
-1. membaca ulang invoice lewat `GET /invoices/{id}`, dan
-2. memberi akses **hanya** kalau Mayar sendiri menjawab `status: "paid"` **dan** `amount` sama dengan
-   jumlah yang tersimpan di `passes`.
+**Jumlah uang sengaja tidak dibandingkan dengan harga daftar.** Kode diskon membuat nilai akhir lebih
+kecil — kode 100% membuatnya Rp0 — sementara pass yang dibuat tetap pass yang sama. Yang penting: tagihan
+itu milik kita (dicocokkan lewat ID invoice/`extraData`), dan Mayar yang menyatakan lunas. Kalau nilai
+bayarnya di bawah harga daftar, selisihnya dicatat di log supaya pass gratis tidak pernah tak terlihat.
 
 Baris `passes` lalu diubah ke `paid` dan RPC `apply_paid_pass` memberi paket beserta gems — jalur yang
 sama dengan Polar, jadi logika kuota tidak diduplikasi. Kalau invoice belum lunas, webhook menjawab 200

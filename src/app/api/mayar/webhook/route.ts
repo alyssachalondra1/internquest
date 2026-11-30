@@ -119,9 +119,14 @@ export async function POST(request: Request) {
     console.error("[mayar] invoice not paid", pass.midtrans_id, invoice.status)
     return NextResponse.json({ statusCode: 200, messages: "not paid yet" })
   }
+
+  /* The amount is deliberately NOT compared to the stored price: a discount
+     code makes the final amount smaller, and a 100% code makes it zero, while
+     the pass we created is still the same pass. Paid is paid — the invoice is
+     ours (matched above) and Mayar is the one confirming it. The difference is
+     logged so a free pass is never invisible. */
   if (invoice.amount !== pass.amount) {
-    console.error("[mayar] amount mismatch", pass.midtrans_id, invoice.amount, pass.amount)
-    return NextResponse.json({ statusCode: 409, messages: "amount mismatch" }, { status: 409 })
+    console.log("[mayar] paid below list price (discount)", pass.order_id, invoice.amount, pass.amount)
   }
 
   const { error: updateError } = await db
