@@ -58,7 +58,7 @@ export default function RefundPage() {
 
       <h2>6. Purchases in Indonesia</h2>
       <p>
-        Orders paid in Indonesian rupiah are processed through our payment gateway in Indonesia (QRIS or e-wallet).
+        Orders paid in Indonesian rupiah are processed through our payment gateway in Indonesia (QRIS, virtual account, e-wallet or Alfamart).
         Refunds are sent back through the same channel and to the same account that paid. Depending on your e-wallet
         provider, processing can take up to 10 business days.
       </p>

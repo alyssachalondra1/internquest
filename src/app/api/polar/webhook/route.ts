@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic"
 
 /* Polar calls this endpoint. It is the only place a USD pass becomes paid.
    Order of checks: signature first, then the stored amount, then the grant.
-   Same shape as the Midtrans route: a request that fails any step is rejected
+   Same shape as the Mayar route: a request that fails any step is rejected
    without touching data. */
 
 const WEBHOOK_SECRET = process.env.POLAR_WEBHOOK_SECRET ?? ""

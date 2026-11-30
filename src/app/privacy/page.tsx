@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         <li><b>Vercel</b> - application hosting and delivery.</li>
         <li><b>Resend</b> - sending account-related emails (such as sign-in confirmations).</li>
         <li><b>Polar</b> - merchant of record for orders paid in US dollars (cards, Apple Pay and Google Pay). Polar collects and stores the payment details and the billing information needed for tax; those details never reach our servers.</li>
-        <li><b>Payment gateway (Indonesia)</b> - processes orders paid in Indonesian rupiah by QRIS or e-wallet. We only receive the order result, never your payment credentials.</li>
+        <li><b>Payment gateway (Indonesia)</b> - processes orders paid in Indonesian rupiah by QRIS, virtual account, e-wallet or Alfamart. We only receive the order result, never your payment credentials.</li>
       </ul>
 
       <h2>5. Payments and billing data</h2>

@@ -6,7 +6,7 @@ import { UpgradeButton } from "@/components/UpgradeButton"
 import { csx } from "@/lib/csx"
 import { createClient } from "@/lib/supabase/server"
 import { readQuota, planCredits } from "@/lib/quota"
-import { isConfigured } from "@/lib/midtrans"
+import { mayarConfigured } from "@/lib/mayar"
 import { PLAN_PRICE_USD_TEXT } from "@/lib/plans"
 import { polarConfigured } from "@/lib/polar"
 
@@ -96,7 +96,7 @@ const QUESTIONS = [
   },
   {
     q: "How do I pay",
-    a: "In Indonesia, pay by QRIS or e-wallet (GoPay, ShopeePay). From outside Indonesia, pay in US dollars by card, Apple Pay or Google Pay. Your plan starts as soon as the payment clears, and the month runs from that moment. You can also top up 10 extra AI actions without changing your plan.",
+    a: "In Indonesia, pay by QRIS, virtual account (BNI, BRI, Mandiri, CIMB, Permata, BJB, BSI), e-wallet (GoPay, ShopeePay, DANA, LinkAja) or Alfamart. From outside Indonesia, pay in US dollars by card, Apple Pay or Google Pay. Your plan starts as soon as the payment clears, and the month runs from that moment. You can also top up 10 extra AI actions without changing your plan.",
   },
 ]
 
@@ -122,7 +122,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
     quota && totalAllowance > 0
       ? Math.min(100, Math.max(0, Math.round(((totalAllowance - quota.credits) / totalAllowance) * 100)))
       : 0
-  const checkoutLive = isConfigured()
+  const checkoutLive = mayarConfigured()
 
   return (
     <main className="iq-lp iq-pr">
@@ -288,7 +288,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
           {usd
             ? "Orders in US dollars are processed by Polar as Merchant of Record, including any applicable tax, receipts and refunds. Cards, Apple Pay and Google Pay accepted. Billing questions or refund requests: support@sloe.my.id."
             : checkoutLive
-              ? "Pay by QRIS or e-wallet. Your plan starts as soon as the payment clears, and the month runs from that moment. Billing questions or refund requests: support@sloe.my.id."
+              ? "Pay by QRIS, virtual account, e-wallet or Alfamart. Your plan starts as soon as the payment clears, and the month runs from that moment. Billing questions or refund requests: support@sloe.my.id."
               : "QRIS checkout opens soon. Start on Free and your account keeps your place when paid plans go live."}
         </p>
         <p className="iq-lp__fineprint">

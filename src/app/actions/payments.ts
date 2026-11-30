@@ -3,8 +3,8 @@
 import { createClient as createAdmin } from "@supabase/supabase-js"
 import { createPolar } from "@polar-sh/sdk/2026-10"
 import { createClient } from "@/lib/supabase/server"
-import { createSnapTransaction, isConfigured, PLAN_PRICE, type PlanId } from "@/lib/midtrans"
-import { PLAN_PRICE_USD } from "@/lib/plans"
+import { createMayarInvoice, mayarConfigured, type MayarInvoiceItem } from "@/lib/mayar"
+import { PLAN_LABEL, PLAN_PRICE, PLAN_PRICE_USD, type PlanId } from "@/lib/plans"
 import { POLAR_ENVIRONMENT, POLAR_PRODUCT_ID, polarConfigured } from "@/lib/polar"
 
 /* Checkout scaffolding.
@@ -22,8 +22,15 @@ function orderId(userId: string, plan: PlanId): string {
   return `SLOE-${plan.toUpperCase()}-${stamp}-${tail}`
 }
 
-export async function createCheckout(plan: PlanId): Promise<CheckoutResult> {
-  if (!isConfigured()) {
+/* Rupiah checkout through Mayar. The pass row is written first so a webhook
+   that arrives before the browser returns still finds something to update; the
+   invoice id is stored straight after, which is how the webhook matches the
+   payment back to this row. `shortcut: we do not collect a phone number yet, so
+   the invoice carries a placeholder — upgrade when the profile has one. */
+const PLACEHOLDER_MOBILE = "08000000000"
+
+export async function createMayarCheckout(plan: PlanId): Promise<CheckoutResult> {
+  if (!mayarConfigured()) {
     return { ok: false, error: "not_configured" }
   }
   if (plan !== "plus" && plan !== "pro" && plan !== "topup") {
@@ -44,6 +51,8 @@ export async function createCheckout(plan: PlanId): Promise<CheckoutResult> {
 
   const amount = PLAN_PRICE[plan]
   const id = orderId(user.id, plan)
+  const origin =
+    process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
 
   // `passes` has no insert policy: an authenticated client cannot create a row,
   // so a forged "paid" pass is impossible. Writes go through the service role.
@@ -53,35 +62,52 @@ export async function createCheckout(plan: PlanId): Promise<CheckoutResult> {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 
-  // Insert first so a webhook that arrives before the user returns still finds
-  // a row to update. Status starts as pending; only the webhook moves it.
   const { error: insertError } = await admin.from("passes").insert({
     user_id: user.id,
     plan,
     amount,
     order_id: id,
     status: "pending",
+    payment_type: "mayar",
   })
   if (insertError) {
     return { ok: false, error: "failed", message: insertError.message }
   }
 
-  const origin =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    "http://localhost:3000"
+  const items: MayarInvoiceItem[] = [
+    {
+      quantity: 1,
+      rate: amount,
+      description: plan === "topup" ? `${PLAN_LABEL.topup} (10 AI actions)` : `${PLAN_LABEL[plan]} — 1 month`,
+    },
+  ]
 
   try {
-    const snap = await createSnapTransaction({
-      orderId: id,
-      plan,
-      amount,
-      customer: { name: profile?.full_name ?? null, email: profile?.email ?? user.email ?? null },
-      appUrl: origin,
+    const invoice = await createMayarInvoice({
+      name: profile?.full_name || "Sloe user",
+      email: profile?.email || user.email || "",
+      mobile: PLACEHOLDER_MOBILE,
+      description: plan === "topup" ? "Sloe top-up — 30 gems" : `Sloe ${PLAN_LABEL[plan]} — 1 month`,
+      items,
+      // Comes back on the webhook, and is read again from Mayar's own API.
+      extraData: { order_id: id, user_id: user.id },
+      // One day to pay, the same window the rupiah flow always had.
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     })
-    return { ok: true, redirectUrl: snap.redirect_url }
+
+    // Store Mayar's invoice id: the webhook is matched against this, and the
+    // invoice is re-read from Mayar to confirm the payment before granting.
+    const { error: linkError } = await admin
+      .from("passes")
+      .update({ midtrans_id: invoice.id })
+      .eq("order_id", id)
+    if (linkError) {
+      return { ok: false, error: "failed", message: linkError.message }
+    }
+
+    return { ok: true, redirectUrl: invoice.link }
   } catch (err) {
-    // Leave the row as pending; the expiry job / webhook closes it later.
+    // Leave the row as pending; an unpaid invoice simply expires.
     return { ok: false, error: "failed", message: err instanceof Error ? err.message : "unknown" }
   }
 }
@@ -90,7 +116,7 @@ export type PolarCheckoutResult =
   | { ok: true; redirectUrl: string }
   | { ok: false; error: "not_configured" | "not_logged_in" | "bad_plan" | "failed"; message?: string }
 
-/* USD checkout through Polar. Same order-first rule as Midtrans above: the row
+/* USD checkout through Polar. Same order-first rule as Mayar above: the row
    is written before the Polar session exists, so the webhook always has
    something to match. The amount stored is in US cents, and payment_type says
    which provider the row belongs to. */
