@@ -232,8 +232,8 @@ export default async function Landing() {
         <div className="iq-lp__stats">
           <div className="iq-lp__stat iq-lp__stat--accent">
             <span className="iq-lp__statkicker">Free plan</span>
-            <span className="iq-lp__statnum">10</span>
-            <span className="iq-lp__statlabel">AI actions each month, free</span>
+            <span className="iq-lp__statnum">3</span>
+            <span className="iq-lp__statlabel">AI actions a day, free</span>
             <span className="iq-lp__statpill">No card needed</span>
           </div>
           {userCount === null ? (
@@ -346,8 +346,8 @@ export default async function Landing() {
             </div>
           </div>
           <div className="iq-lp__note iq-lp__note--band">
-            <span className="iq-lp__note-num">10</span>
-            <span className="iq-lp__note-label">AI actions a month, free</span>
+            <span className="iq-lp__note-num">3</span>
+            <span className="iq-lp__note-label">AI actions a day, free</span>
           </div>
         </section>
 
