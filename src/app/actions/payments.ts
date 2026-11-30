@@ -26,17 +26,11 @@ function orderId(userId: string, plan: PlanId): string {
    that arrives before the browser returns still finds something to update; the
    invoice id is stored straight after, which is how the webhook matches the
    payment back to this row. */
-/* Mayar requires a phone number of at least 10 digits, and Sloe does not collect
-   one yet, so a valid Indonesian placeholder is sent. `shortcut: replace with the
-   real number once the profile stores one. */
-const PLACEHOLDER_MOBILE = "081234567890"
-
-/** Mayar rejects anything shorter than 10 digits, so keep the digits and fall
- *  back to the placeholder when there are not enough of them. */
-function mayarMobile(phone: string | null | undefined): string {
-  const digits = (phone ?? "").replace(/\D/g, "")
-  return digits.length >= 10 ? digits : PLACEHOLDER_MOBILE
-}
+/* Mayar requires a phone number of at least 10 digits and a customer name of at
+   least 3 characters; @/lib/mayar repairs both (see mayarCustomerName and
+   mayarMobile). Sloe does not collect a phone number yet, so a valid Indonesian
+   placeholder is used — `shortcut: replace with the real number once the profile
+   stores one. */
 
 export async function createMayarCheckout(plan: PlanId): Promise<CheckoutResult> {
   if (!mayarConfigured()) {
@@ -93,9 +87,10 @@ export async function createMayarCheckout(plan: PlanId): Promise<CheckoutResult>
 
   try {
     const invoice = await createMayarInvoice({
-      name: profile?.full_name?.trim() || "Sloe user",
-      email: profile?.email?.trim() || user.email || "",
-      mobile: mayarMobile(null),
+      name: profile?.full_name ?? "",
+      email: profile?.email || user.email || "",
+      // No phone is collected yet; @/lib/mayar substitutes a valid one.
+      mobile: "",
       description: plan === "topup" ? "Sloe top-up — 30 gems" : `Sloe ${PLAN_LABEL[plan]} — 1 month`,
       items,
       // Comes back on the webhook, and is read again from Mayar's own API.

@@ -28,6 +28,26 @@ export type MayarInvoiceItem = { quantity: number; rate: number; description: st
 
 export type MayarInvoice = { id: string; link: string; transactionId: string; expiresAt: number }
 
+/** Mayar's own rules, learned from its rejection payloads:
+ *  - `name` must be at least 3 characters ("The 'name' field length must be
+ *    greater than or equal to 3 characters long.")
+ *  - `email` must not be empty ("The 'email' field must not be empty.")
+ *  - `mobile` must be at least 10 digits.
+ *  A profile with a two-letter name or no email used to reach Mayar as-is and
+ *  come back as a bare "Validation Error"; now it is repaired or refused here,
+ *  with the reason spelled out. */
+export function mayarCustomerName(name: string | null | undefined, email: string | null | undefined): string {
+  const trimmed = (name ?? "").trim()
+  if (trimmed.length >= 3) return trimmed
+  const local = (email ?? "").split("@")[0]?.trim() ?? ""
+  return local.length >= 3 ? local : "Sloe user"
+}
+
+export function mayarMobile(phone: string | null | undefined): string {
+  const digits = (phone ?? "").replace(/\D/g, "")
+  return digits.length >= 10 ? digits : "081234567890"
+}
+
 /** Creates an invoice and returns the hosted payment link. */
 export async function createMayarInvoice(args: {
   name: string
@@ -39,6 +59,13 @@ export async function createMayarInvoice(args: {
   expiresAt: Date
   redirectUrl: string
 }): Promise<MayarInvoice> {
+  const email = (args.email ?? "").trim()
+  if (!email) {
+    // Mayar will not create a customer without one, and a fake address would
+    // send the receipt nowhere. Say so instead of failing at Mayar.
+    throw new Error("MAYAR_NO_EMAIL: this account has no email address on file")
+  }
+
   const res = await fetch(`${BASE}/invoices/create`, {
     method: "POST",
     headers: {
@@ -47,9 +74,9 @@ export async function createMayarInvoice(args: {
       Accept: "application/json",
     },
     body: JSON.stringify({
-      name: args.name,
-      email: args.email,
-      mobile: args.mobile,
+      name: mayarCustomerName(args.name, email),
+      email,
+      mobile: mayarMobile(args.mobile),
       description: args.description,
       redirectUrl: args.redirectUrl,
       expiredAt: args.expiresAt.toISOString(),
