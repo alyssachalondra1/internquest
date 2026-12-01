@@ -12,6 +12,7 @@ import { COMPANY_TYPES, FIELDS, LEVELS, type CompanyType, type FoundJob } from "
 export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [types, setTypes] = useState<CompanyType[]>([])
   const [level, setLevel] = useState<string>("Magang")
+  const [major, setMajor] = useState("")
   const [field, setField] = useState<string>(FIELDS[0])
   const [placement, setPlacement] = useState("")
   const [limit, setLimit] = useState(5)
@@ -20,7 +21,8 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
   const [jobs, setJobs] = useState<FoundJob[]>([])
-  const [skipped, setSkipped] = useState(0)
+  const [dropped, setDropped] = useState({ dead: 0, unreputable: 0, malformed: 0 })
+  const [searching, setSearching] = useState(false)
   const [cap, setCap] = useState(5)
   const [picked, setPicked] = useState<string[]>([])
 
@@ -38,31 +40,45 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
 
   async function run() {
     setBusy(true)
+    setSearching(true)
     setError("")
     setNotice("")
     setJobs([])
     setPicked([])
+    setDropped({ dead: 0, unreputable: 0, malformed: 0 })
     try {
-      const res = await searchJobs({ companyTypes: types, level, field, placement, limit })
+      const res = await searchJobs({ companyTypes: types, level, major, field, placement, limit })
       if (!res.ok) {
         setError(res.error)
         return
       }
       setJobs(res.jobs)
-      setSkipped(res.skipped)
+      setDropped(res.dropped)
       setCap(res.limit)
       setLimit(res.limit)
       if (res.jobs.length === 0) {
+        // Honest empty state: say what was thrown away and that nothing was billed.
+        const parts: string[] = []
+        if (res.dropped.dead) parts.push(`${res.dropped.dead} tautan sudah mati atau lowongannya ditutup`)
+        if (res.dropped.unreputable) parts.push(`${res.dropped.unreputable} perusahaan tidak lolos daftar tervalidasi`)
+        if (res.dropped.malformed) parts.push(`${res.dropped.malformed} data tidak lengkap`)
         setNotice(
-          res.skipped > 0
-            ? `${res.skipped} opening(s) were dropped because the employer is not on Sloe's vetted list. Try another filter.`
-            : "No openings matched. Try wider filters or another placement.",
+          "Belum ditemukan lowongan aktif yang cocok." +
+            (parts.length ? ` Yang dibuang: ${parts.join(", ")}.` : "") +
+            " Kuota AI tidak dipotong karena tidak ada hasil. Coba perluas filter, atau isi Jurusan dan/atau Bidang lain.",
+        )
+      } else {
+        setNotice(
+          `${res.jobs.length} lowongan aktif ditemukan, tautannya sudah diperiksa.${
+            res.spent ? " 1 aksi AI terpakai untuk pencarian ini." : ""
+          }`,
         )
       }
     } catch {
       setError("The search could not run. Please try again.")
     } finally {
       setBusy(false)
+      setSearching(false)
     }
   }
 
@@ -127,6 +143,29 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
           </label>
 
           <div className="row" style={csx("gap:10px;flex-wrap:wrap;margin-bottom:10px")}>
+            <label style={csx("flex:1;min-width:170px")}>
+              <span className="muted" style={csx("font-size:12px;display:block;margin-bottom:6px")}>
+                Jurusan (opsional)
+              </span>
+              <input
+                className="iq-input"
+                placeholder="Ilmu Komunikasi, Teknik Industri..."
+                value={major}
+                onChange={(e) => setMajor(e.target.value)}
+              />
+            </label>
+            <label style={csx("flex:1;min-width:170px")}>
+              <span className="muted" style={csx("font-size:12px;display:block;margin-bottom:6px")}>
+                Bidang / Role (opsional)
+              </span>
+              <select className="iq-select" value={field} onChange={(e) => setField(e.target.value)}>
+                {FIELDS.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label style={csx("flex:1;min-width:150px")}>
               <span className="muted" style={csx("font-size:12px;display:block;margin-bottom:6px")}>
                 Tingkat jabatan
@@ -139,19 +178,11 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
                 ))}
               </select>
             </label>
-            <label style={csx("flex:1;min-width:180px")}>
-              <span className="muted" style={csx("font-size:12px;display:block;margin-bottom:6px")}>
-                Bidang
-              </span>
-              <select className="iq-select" value={field} onChange={(e) => setField(e.target.value)}>
-                {FIELDS.map((f) => (
-                  <option key={f} value={f}>
-                    {f}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
+          <p className="muted" style={csx("font-size:12px;margin:-4px 0 12px")}>
+            Isi salah satu atau keduanya. Kalau Jurusan diisi, Sloe mencari dua jenis sekaligus: lowongan yang
+            menyebut jurusan itu, dan posisi lain yang relevan untuk lulusannya.
+          </p>
 
           <div className="row" style={csx("gap:10px;flex-wrap:wrap;margin-bottom:14px")}>
             <label style={csx("flex:2;min-width:180px")}>
@@ -196,8 +227,9 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
             <div style={csx("margin-top:16px")}>
               <div className="row" style={csx("justify-content:space-between;align-items:center;margin-bottom:8px")}>
                 <b style={csx("font-size:13px")}>
-                  {jobs.length} opening(s) found
-                  {skipped > 0 ? ` · ${skipped} dropped (employer not vetted)` : ""}
+                  {jobs.length} lowongan aktif
+                  {dropped.dead > 0 ? ` · ${dropped.dead} tautan mati dibuang` : ""}
+                  {dropped.unreputable > 0 ? ` · ${dropped.unreputable} perusahaan tidak lolos` : ""}
                 </b>
                 <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setPicked(jobs.map(key))} disabled={importing}>
                   Select all
@@ -215,8 +247,17 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
                       <span className="row" style={csx("gap:6px;margin-top:6px;flex-wrap:wrap")}>
                         <span className="iq-chip">{j.level}</span>
                         <span className="iq-chip iq-chip--blue">{j.companyType}</span>
-                        <span className="iq-chip">{j.source}</span>
+                        {j.matchType === "jurusan" && <span className="iq-chip iq-chip--green">menyebut jurusan</span>}
+                        {j.matchType === "relevan" && <span className="iq-chip iq-chip--yellow">relevan jurusan</span>}
+                        <span className={"iq-chip " + (j.verified ? "iq-chip--green" : "")}>
+                          {j.verified ? `${j.source} · aktif` : `${j.source} · belum terverifikasi`}
+                        </span>
                       </span>
+                      {j.hrContact && (
+                        <span className="muted" style={csx("display:block;font-size:12px;margin-top:4px")}>
+                          Kontak HR: {j.hrContact}
+                        </span>
+                      )}
                     </span>
                     <a
                       href={j.url}
