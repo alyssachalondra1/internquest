@@ -6,8 +6,7 @@ import { UpgradeButton } from "@/components/UpgradeButton"
 import { csx } from "@/lib/csx"
 import { createClient } from "@/lib/supabase/server"
 import { readQuota, planCredits } from "@/lib/quota"
-import { mayarConfigured } from "@/lib/mayar"
-import { syncMayarPayments } from "@/app/actions/payments"
+import { isConfigured } from "@/lib/midtrans"
 import { PLAN_PRICE_USD_TEXT } from "@/lib/plans"
 import { polarConfigured } from "@/lib/polar"
 
@@ -97,7 +96,7 @@ const QUESTIONS = [
   },
   {
     q: "How do I pay",
-    a: "In Indonesia, pay by QRIS, virtual account (BNI, BRI, Mandiri, CIMB, Permata, BJB, BSI), e-wallet (GoPay, ShopeePay, DANA, LinkAja) or Alfamart. From outside Indonesia, pay in US dollars by card, Apple Pay or Google Pay. Your plan starts as soon as the payment clears, and the month runs from that moment. You can also top up 10 extra AI actions without changing your plan.",
+    a: "In Indonesia, pay by GoPay or virtual account (Mandiri, BNI, BRI, Permata, CIMB Niaga). From outside Indonesia, pay in US dollars by card, Apple Pay or Google Pay. Your plan starts as soon as the payment clears, and the month runs from that moment. You can also top up extra AI gems without changing your plan.",
   },
 ]
 
@@ -123,14 +122,13 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
     quota && totalAllowance > 0
       ? Math.min(100, Math.max(0, Math.round(((totalAllowance - quota.credits) / totalAllowance) * 100)))
       : 0
-  const checkoutLive = mayarConfigured()
+  const checkoutLive = isConfigured()
 
-  /* Coming back from Mayar: re-check the invoices this user still has pending.
-     A 100% coupon pays Rp0 and Mayar does not always send a webhook for those,
-     so the return trip is what activates the plan in that case. */
+  /* Coming back from Midtrans Snap. The webhook grants the plan the moment
+     Midtrans reports settlement; this page only reads the result, so it may
+     briefly still show Free while the notification is in flight. */
   const justPaid = sp.paid === "1"
-  const synced = justPaid && user ? await syncMayarPayments() : { checked: 0, activated: 0 }
-  const quotaNow = synced.activated > 0 && user ? await readQuota(supabase, user.id) : quota
+  const planActive = !!quota && quota.plan !== "free"
 
   return (
     <main className="iq-lp iq-pr">
@@ -167,16 +165,12 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
             <div>
               <b className="row" style={csx("gap:6px")}>
                 <Icon name="ic-check" className="ic ic-18" />
-                {synced.activated > 0 ? "Payment confirmed" : "Checking your payment"}
+                {planActive ? "Payment confirmed" : "Checking your payment"}
               </b>
               <p className="mt-2">
-                {synced.activated > 0
-                  ? `Your ${(quotaNow?.plan ?? "new").toUpperCase()} plan is active with ${
-                      quotaNow ? planCredits(quotaNow.plan) : 0
-                    } AI gems this month.`
-                  : synced.checked > 0
-                    ? "Mayar has not marked the invoice as paid yet. Refresh this page in a moment — it activates by itself as soon as the payment clears."
-                    : "No pending rupiah invoice was found for this account. If you were charged, contact support@sloe.my.id."}
+                {planActive
+                  ? `Your ${quota!.plan.toUpperCase()} plan is active with ${planCredits(quota!.plan)} AI gems this month.`
+                  : "Midtrans is still confirming the payment. Refresh this page in a moment — the plan activates by itself as soon as the payment clears."}
               </p>
             </div>
           </div>
@@ -315,8 +309,8 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
           {usd
             ? "Orders in US dollars are processed by Polar as Merchant of Record, including any applicable tax, receipts and refunds. Cards, Apple Pay and Google Pay accepted. Billing questions or refund requests: support@sloe.my.id."
             : checkoutLive
-              ? "Pay by QRIS, virtual account, e-wallet or Alfamart. Your plan starts as soon as the payment clears, and the month runs from that moment. Billing questions or refund requests: support@sloe.my.id."
-              : "QRIS checkout opens soon. Start on Free and your account keeps your place when paid plans go live."}
+              ? "Pay by GoPay or bank transfer (Mandiri, BNI, BRI, Permata, CIMB Niaga). Your plan starts as soon as the payment clears, and the month runs from that moment. Billing questions or refund requests: support@sloe.my.id."
+              : "Rupiah checkout opens soon. Start on Free and your account keeps your place when paid plans go live."}
         </p>
         <p className="iq-lp__fineprint">
           Prepaid access, no auto-renew ·{" "}
