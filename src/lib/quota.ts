@@ -1,11 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 /* Free plan: a daily allowance that refills at 00:00 WIB — 3 AI actions and 3
-   automatic poster reads a day. Paid plans keep a monthly allowance counted in
-   gems (Plus 300, Pro 900) with unlimited reads. Top-up gems sit on top of
-   either, and are spent only after the allowance is gone. */
-export const GEMS_PER_ACTION = 3
-export const PLAN_CREDITS: Record<string, number> = { free: 30, plus: 300, pro: 900 }
+   automatic poster reads a day. Paid plans keep a monthly allowance of AI
+   actions (Plus 100, Pro 300) with unlimited reads. Purchased top-up actions
+   sit on top of either, and are spent only after the allowance is gone. */
+export const PLAN_CREDITS: Record<string, number> = { free: 10, plus: 100, pro: 300 }
 export const FREE_SHOT_CREDITS = 5
 export const FREE_DAILY_ACTIONS = 3
 export const FREE_DAILY_READS = 3
@@ -28,25 +27,39 @@ export function planCredits(plan: string | null | undefined): number {
 // Reads the effective remaining quota, accounting for a due monthly reset and,
 // on Free, for the daily window.
 export async function readQuota(supabase: SupabaseClient, userId: string): Promise<Quota> {
-  const base = "plan, ai_credits, ai_shot_credits, credits_reset_at, gems"
-  // The daily columns arrive with migration 0008. Until it is applied the query
-  // would fail, so fall back to the monthly shape rather than reporting every
-  // paid account as Free.
+  const core = "plan, ai_credits, ai_shot_credits, credits_reset_at"
+  const daily = ", daily_ai_used, daily_read_used, daily_reset_at"
+  /* The top-up column is `topup_actions` from migration 0009 (it was `gems`
+     before) and the daily columns arrive with 0008. Try the newest shape first
+     and fall back one step at a time, so the app keeps working until each
+     migration is applied instead of reporting every account as Free. */
   let data: Record<string, unknown> | null = null
-  const withDaily = await supabase
-    .from("profiles")
-    .select(base + ", daily_ai_used, daily_read_used, daily_reset_at")
-    .eq("id", userId)
-    .single()
-  if (withDaily.error) {
-    const monthly = await supabase.from("profiles").select(base).eq("id", userId).single()
-    data = (monthly.data as unknown as Record<string, unknown> | null) ?? null
-  } else {
-    data = (withDaily.data as unknown as Record<string, unknown> | null) ?? null
+  let topupCol = "topup_actions"
+  const shapes: Array<[string, boolean]> = [
+    ["topup_actions", true],
+    ["topup_actions", false],
+    ["gems", true],
+    ["gems", false],
+  ]
+  for (const [col, withDaily] of shapes) {
+    const { data: row, error } = await supabase
+      .from("profiles")
+      .select(core + ", " + col + (withDaily ? daily : ""))
+      .eq("id", userId)
+      .single()
+    if (!error) {
+      data = (row as unknown as Record<string, unknown> | null) ?? null
+      topupCol = col
+      break
+    }
   }
 
   const plan = (data?.plan as string | null) ?? "free"
-  const topup = (data?.gems as number | null) ?? 0
+  /* Before migration 0009 the stored unit is gems (3 gems = 1 action), so a
+     balance read from the old column is converted: the number the UI shows is
+     actions either way, and a deploy that lands before the SQL is not wrong. */
+  const toActions = (n: number) => (topupCol === "gems" ? Math.floor(n / 3) : n)
+  const topup = toActions((data?.[topupCol] as number | null) ?? 0)
 
   if (plan === "free") {
     const dailyReset = (data?.daily_reset_at as string | null) ?? null
@@ -55,7 +68,7 @@ export async function readQuota(supabase: SupabaseClient, userId: string): Promi
     const usedRead = fresh ? 0 : ((data?.daily_read_used as number | null) ?? 0)
     return {
       plan,
-      // Free has no monthly allowance any more; only top-up gems are spendable.
+      // Free has no monthly allowance; only the daily window and top-up actions.
       credits: topup,
       topup,
       shotCredits: Math.max(0, FREE_DAILY_READS - usedRead),
@@ -67,7 +80,7 @@ export async function readQuota(supabase: SupabaseClient, userId: string): Promi
 
   const resetAt = data?.credits_reset_at as string | null
   const resetDue = !resetAt || new Date(resetAt).getTime() <= Date.now()
-  const monthly = resetDue ? planCredits(plan) : ((data?.ai_credits as number | null) ?? 0)
+  const monthly = resetDue ? planCredits(plan) : toActions((data?.ai_credits as number | null) ?? 0)
   const shotCredits = resetDue ? -1 : ((data?.ai_shot_credits as number | null) ?? -1)
 
   return {
@@ -88,9 +101,9 @@ export async function consumeAiCredit(supabase: SupabaseClient, kind: "ai" | "sh
 }
 
 /* How much is left, in the words the plan actually uses: Free talks in "today",
-   paid talk in gems. */
+   paid talk in AI actions. */
 export function quotaLabel(q: Quota): string {
-  if (q.dailyAiLeft === null) return `${q.credits} gems`
+  if (q.dailyAiLeft === null) return `${q.credits} AI actions`
   return `${q.dailyAiLeft}/${FREE_DAILY_ACTIONS} aksi hari ini`
 }
 
@@ -110,9 +123,9 @@ export function quotaBlocked(kind: "ai" | "shot", q: Quota): { error: string; ne
       needUpgrade: true,
     }
   }
-  // Free spends its daily allowance first; top-up gems only come after that.
+  // Free spends its daily allowance first; top-up actions only come after that.
   const outOfDaily = q.dailyAiLeft !== null && q.dailyAiLeft === 0
-  if ((outOfDaily || q.dailyAiLeft === null) && q.credits < GEMS_PER_ACTION) {
+  if ((outOfDaily || q.dailyAiLeft === null) && q.credits < 1) {
     return {
       error:
         q.plan === "free"

@@ -89,7 +89,7 @@ function AiInner() {
       const json = await res.json()
       if (json.ok) {
         setOutput(json.content)
-        router.refresh() // refresh the gem balance shown in the top bar
+        router.refresh() // refresh the AI actions balance shown in the top bar
       } else {
         setGenError(json.error || "We couldn't generate that just now. Please try again in a moment.")
         setGenUpsell(Boolean(json.needUpgrade))
@@ -155,7 +155,7 @@ function AiInner() {
           </div>
           {formErr && <p style={csx("color:var(--red-text);font-size:13px;margin-bottom:10px")}>{formErr}</p>}
           <button className="iq-btn iq-btn--primary iq-btn--block mb-6" onClick={generate} disabled={loading}>
-            <Icon name="ic-ai" className="ic ic-18" /> {loading ? "Generating…" : "Generate · 3 gems"}
+            <Icon name="ic-ai" className="ic ic-18" /> {loading ? "Generating…" : "Generate · 1 action"}
           </button>
           <div className="iq-card iq-card__pad" style={csx("background:var(--surface-2);border-style:dashed;overflow-wrap:anywhere;word-break:break-word")}>
             {genError ? (

@@ -16,7 +16,7 @@ import {
   externalHref,
   type Internship,
 } from "@/lib/helpers"
-import { touchStreak, syncAchievementGems } from "@/app/actions/gamification"
+import { touchStreak } from "@/app/actions/gamification"
 import { readQuota } from "@/lib/quota"
 
 export const dynamic = "force-dynamic"
@@ -29,18 +29,17 @@ export default async function DashboardPage() {
   // Layout and page render in parallel, so this page must guard too, not rely on AppLayout's redirect.
   if (!user) redirect("/login")
 
-  // Daily login streak + achievement gems (moved here from the app layout so
-  // they run once when the dashboard loads instead of on every navigation).
+  // Daily login streak (moved here from the app layout so it runs once when the
+  // dashboard loads instead of on every navigation). A streak grants no actions.
   await touchStreak()
-  await syncAchievementGems()
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, level, xp, gems, streak_count, avatar_url")
+    .select("full_name, level, xp, streak_count, avatar_url")
     .eq("id", user.id)
     .single()
 
-  // AI balance actually available: monthly allowance + top-up gems.
+  // AI actions actually available: monthly allowance + purchased top-up actions.
   const quota = await readQuota(supabase, user.id)
 
   const { data: internships } = await supabase
@@ -154,7 +153,7 @@ export default async function DashboardPage() {
             <div className="muted" style={csx("font-size:12px")}>{xp} / {target} XP to Level {level + 1}</div>
             <div className="iq-levelstats">
               <div><div className="big-num">{profile?.streak_count ?? 0}</div><small className="muted">Day Streak</small></div>
-              <div><div className="big-num">{quota.credits}</div><small className="muted">AI Gems</small></div>
+              <div><div className="big-num">{quota.credits}</div><small className="muted">AI Actions</small></div>
               <div><div className="big-num">{applied}</div><small className="muted">Applied</small></div>
             </div>
           </div>

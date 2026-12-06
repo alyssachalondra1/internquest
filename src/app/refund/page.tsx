@@ -24,7 +24,7 @@ export default function RefundPage() {
       <ul>
         <li>Paid plans (Plus and Pro) are <b>prepaid access passes for one month</b>, not automatic subscriptions.</li>
         <li>We never charge your payment method again on our own. There is no auto-renew: when a pass ends, your account returns to the Free plan unless you buy another pass.</li>
-        <li>Top-up packs add a fixed number of AI actions (gems) to your balance. They do not change your plan and do not expire with the month.</li>
+        <li>Top-up packs add a fixed number of AI actions to your balance. They do not change your plan and do not expire with the month.</li>
       </ul>
 
       <h2>2. Cancelling</h2>
@@ -37,7 +37,7 @@ export default function RefundPage() {
       <h2>3. Refund eligibility</h2>
       <ul>
         <li><b>Paid plans (Plus/Pro):</b> full refund if you ask within <b>14 days</b> of the purchase and you have used fewer than 10 AI actions in that period.</li>
-        <li><b>Top-up packs:</b> full refund if you ask within <b>14 days</b> and the gems from that pack are still unused.</li>
+        <li><b>Top-up packs:</b> full refund if you ask within <b>14 days</b> and the AI actions from that pack are still unused.</li>
         <li><b>Service failure:</b> if a payment succeeded but the paid features never became available, or the Service was unusable, you get a full refund regardless of usage.</li>
       </ul>
 

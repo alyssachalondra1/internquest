@@ -2,21 +2,28 @@
 
 import { useState } from "react"
 import { csx } from "@/lib/csx"
+import { Icon } from "@/components/Icons"
 
-// Small stat icon rendered from a custom uploaded PNG in /public.
-// Files needed (transparent PNG, ~64-128px square):
-//   /icon-streak.png (fire) . /icon-xp.png (star) . /icon-gems.png (diamond)
+// Small stat icon. Streak / XP are custom uploaded PNGs in /public
+// (/icon-streak.png, /icon-xp.png). The AI Action icon is the app's own line
+// icon (ic-bolt), so it inherits the current colour and matches the UI instead
+// of the old diamond PNG.
 //
-// FALLBACK: if a file is missing, a matching emoji is shown instead of a
-// broken image, so the streak / XP / gems number is always readable.
-const EMOJI: Record<"streak" | "xp" | "gems", string> = {
+// FALLBACK: if a PNG file is missing, a matching emoji is shown instead of a
+// broken image, so the streak / XP number is always readable.
+const EMOJI: Record<"streak" | "xp", string> = {
   streak: "\uD83D\uDD25", // fire
   xp: "\u2B50", // star
-  gems: "\uD83D\uDC8E", // gem
 }
 
-export function StatIcon({ name, size = 18 }: { name: "streak" | "xp" | "gems"; size?: number }) {
+export function StatIcon({ name, size = 18 }: { name: "streak" | "xp" | "actions"; size?: number }) {
   const [failed, setFailed] = useState(false)
+
+  if (name === "actions") {
+    return (
+      <Icon name="ic-bolt" className="ic iq-staticon" style={csx("width:" + size + "px;height:" + size + "px")} />
+    )
+  }
 
   if (failed) {
     return (

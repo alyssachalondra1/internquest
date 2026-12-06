@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <li><b>Job data:</b> the jobs, links, posters, deadlines, checklists, notes, and application status you save.</li>
         <li><b>Groups content:</b> the groups you create or join and the opportunities you share within them.</li>
         <li><b>AI inputs and outputs:</b> the prompts, details, and CV content you submit for AI writing, and the text the AI returns.</li>
-        <li><b>Gamification data:</b> your XP, level, gems, streaks, and achievements.</li>
+        <li><b>Gamification data:</b> your XP, level, streaks, and achievements.</li>
         <li><b>Technical data:</b> basic log and device information needed to operate and secure the Service.</li>
       </ul>
 
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         <li>To provide and maintain the Service, including your account and saved data.</li>
         <li>To read job postings you upload or paste and pre-fill their details for you.</li>
         <li>To generate AI writing tailored to the details and CV you provide.</li>
-        <li>To operate gamification features such as levels, streaks, gems, and achievements.</li>
+        <li>To operate gamification features such as levels, streaks, and achievements.</li>
         <li>To secure the Service, prevent abuse, and comply with legal obligations.</li>
       </ul>
 

@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { createClient as createAdminClient } from "@supabase/supabase-js"
-import { Mascot } from "@/components/Mascot"
+import { MascotLottie } from "@/components/MascotLottie"
 import { Icon } from "@/components/Icons"
 import { TestimonialForm } from "@/components/TestimonialForm"
 import { createClient } from "@/lib/supabase/server"
@@ -187,7 +187,15 @@ export default async function Landing() {
           </div>
 
           <div className="iq-lp__desk">
-            <Mascot src="/mascot-hero.png" fluid priority className="iq-lp__sceneimg" />
+            <MascotLottie
+              src="/sloth-beanbag.json"
+              fallback="/mascot-hero.png"
+              fluid
+              ratio={1.35}
+              size={620}
+              loop
+              className="iq-lp__sceneimg"
+            />
           </div>
 
           {/* Pratinjau daftar lowongan: baris lowongan + status, isinya data

@@ -42,7 +42,7 @@ export default function TermsPage() {
       <p>Job details read from posters, links, or text may be incomplete or inaccurate. Always confirm deadlines and requirements with the official source before applying. Sloe is not affiliated with the companies or programs you save.</p>
 
       <h2>8. Virtual items</h2>
-      <p>XP, levels, gems, streaks, and achievements exist for motivation and engagement only. They have no monetary value, cannot be exchanged for cash, and may be adjusted or reset as we improve the Service.</p>
+      <p>XP, levels, streaks, and achievements exist for motivation and engagement only. They have no monetary value, cannot be exchanged for cash, and may be adjusted or reset as we improve the Service.</p>
 
       <h2>9. Third-party services and links</h2>
       <p>The Service relies on third-party providers and may link to external sites. We are not responsible for the content or practices of those third parties.</p>

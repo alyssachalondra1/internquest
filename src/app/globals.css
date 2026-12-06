@@ -2631,3 +2631,33 @@ html{background:var(--canvas)}
 :root .iq-lp {
   overflow-x: clip;
 }
+
+/* ============================================================
+   Header fit — phone + narrowed laptop window (revisi)
+   The topbar renders as ONE non-wrapping row: the page title is the only
+   flexible child (shrinks with an ellipsis), every badge/button keeps its
+   width, and no badge label is allowed to wrap onto a second line. The
+   low-priority stat pills drop out before the row can reach the right edge,
+   so the XP badge, BETA button, + button and theme icon are never clipped.
+   ============================================================ */
+.iq-topbar{min-width:0;flex-wrap:nowrap}
+.iq-topbar>*{flex:none}
+.iq-topbar__title{min-width:0;flex:1 1 auto;margin-right:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iq-topbar .iq-chip,.iq-stat-pill,.iq-lvlmini__lv{white-space:nowrap}
+
+/* Between phone and the older tablet rule, keep only the XP badge. */
+@media(max-width:1180px){
+  .iq-topbar .iq-stat-pill:not(.iq-stat-pill--keep){display:none}
+}
+@media(max-width:860px){
+  .iq-topbar{gap:4px;padding:0 10px}
+  .iq-topbar__title{font-size:15px}
+  .iq-topbar .iq-btn{padding:0 9px}
+  .iq-stat-pill.iq-stat-pill--keep{padding:0 10px;font-size:12px}
+  .iq-topbar .iq-iconbtn{width:36px;height:36px}
+  .iq-topbar .iq-chip--blue{height:20px;padding:0 6px;font-size:10px}
+}
+/* Narrowest phones: drop the decorative BETA chip, keep the button itself. */
+@media(max-width:380px){
+  .iq-topbar .iq-chip--blue{display:none}
+}

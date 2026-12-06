@@ -18,12 +18,12 @@ export default async function AchievementsPage() {
   } = await supabase.auth.getUser()
   if (!user) redirect("/login")
   const { data: profile } = await supabase
-    .from("profiles").select("level, xp, gems, streak_count, avatar_url").eq("id", user.id).single()
+    .from("profiles").select("level, xp, streak_count, avatar_url").eq("id", user.id).single()
   const { data: internships } = await supabase
     .from("internships").select("status").eq("user_id", user.id)
   const { count: genCount } = await supabase
     .from("ai_generations").select("id", { count: "exact", head: true }).eq("user_id", user.id)
-  // AI balance actually available: monthly allowance + top-up gems.
+  // AI actions actually available: monthly allowance + purchased top-up actions.
   const quota = await readQuota(supabase, user.id)
 
   const items = (internships || []) as Pick<Internship, "status">[]
@@ -65,7 +65,7 @@ export default async function AchievementsPage() {
           <div className="muted mt-2" style={csx("font-size:12px")}>{xp} / {target} XP to Level {level + 1}</div>
           <div className="row mt-4 wrap" style={csx("gap:28px")}>
             <div className="center"><div className="big-num">{profile?.streak_count ?? 0}</div><small className="muted">Day streak</small></div>
-            <div className="center"><div className="big-num">{quota.credits}</div><small className="muted">AI Gems</small></div>
+            <div className="center"><div className="big-num">{quota.credits}</div><small className="muted">AI Actions</small></div>
             <div className="center"><div className="big-num">{xp}</div><small className="muted">Total XP</small></div>
           </div>
         </div>

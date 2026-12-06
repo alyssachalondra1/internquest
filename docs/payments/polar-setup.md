@@ -39,7 +39,7 @@ sandbox dan produksi bisa dibedakan tanpa mengubah kode).
    lebih dulu, lalu membuat checkout session Polar dan mengembalikan URL-nya.
 3. Browser diarahkan ke checkout Polar (kartu, Apple Pay, Google Pay).
 4. `order.paid` masuk ke webhook: tanda tangan diverifikasi, `metadata.order_id` dicocokkan ke baris
-   `passes`, jumlahnya dibandingkan, lalu `apply_paid_pass` memberi paket dan gems.
+   `passes`, jumlahnya dibandingkan, lalu `apply_paid_pass` memberi paket dan aksi AI.
 
 `order_id` memakai awalan `SLOE-POLAR-`, dan `payment_type='polar'`, sehingga baris Polar mudah
 dibedakan dari baris Midtrans saat rekonsiliasi.

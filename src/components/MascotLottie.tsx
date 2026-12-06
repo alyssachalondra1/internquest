@@ -7,9 +7,9 @@ import { Mascot, preloadMascots } from "@/components/Mascot"
 /* ============================================================
    ANIMATED MASCOT ("signature pose").
 
-   Behaviour (per revisi #2): show the PNG instantly, then play
-   the animation ONCE and freeze on the last frame. Never loops,
-   so it stays gentle and never eats battery/CPU on mobile.
+   Behaviour: show the PNG instantly, then play the animation. With `loop` it
+   runs continuously (loading spinner, idle landing scene); without it it plays
+   ONCE and freezes on the last frame (a popup, an error sigh).
 
    How it stays safe:
    - lottie-web is loaded from a CDN at runtime, so there is NO
@@ -49,11 +49,21 @@ export function MascotLottie({
   src = "/signature-pose.json",
   fallback = "/mascot-hero.png",
   size = 200,
+  loop = false,
+  fluid = false,
+  ratio,
+  delayMs = 1200,
   className = "",
 }: {
   src?: string
   fallback?: string
   size?: number
+  loop?: boolean
+  /** Fill the parent's width at `ratio` (w/h) instead of a fixed square. */
+  fluid?: boolean
+  ratio?: number
+  /** How long to wait before loading the animation (let first paint win). */
+  delayMs?: number
   className?: string
 }) {
   const boxRef = useRef<HTMLDivElement>(null)
@@ -83,7 +93,7 @@ export function MascotLottie({
           anim = lottie.loadAnimation({
             container: boxRef.current,
             renderer: "svg",
-            loop: false,
+            loop,
             autoplay: true,
             path: src,
           })
@@ -95,20 +105,21 @@ export function MascotLottie({
           })
         })
         .catch(() => {})
-    }, 1200)
+    }, delayMs)
 
     return () => {
       cancelled = true
       clearTimeout(t)
       if (anim) anim.destroy()
     }
-  }, [src])
+  }, [src, loop, delayMs])
+
+  const rootStyle = fluid
+    ? csx("width:100%;max-width:" + size + "px;aspect-ratio:" + (ratio ?? 1) + ";position:relative")
+    : csx("width:" + size + "px;height:" + size + "px;max-width:100%;position:relative")
 
   return (
-    <div
-      className={"iq-heromascot " + className}
-      style={csx("width:" + size + "px;height:" + size + "px;max-width:100%;position:relative")}
-    >
+    <div className={"iq-heromascot " + className} style={rootStyle}>
       {/* PNG poster (from the shared mascot system): shown instantly, fades
           out once the animation is ready. */}
       <div
@@ -116,7 +127,7 @@ export function MascotLottie({
           "position:absolute;inset:0;transition:opacity .35s ease;opacity:" + (animated ? "0" : "1"),
         )}
       >
-        <Mascot src={fallback} w={size} h={size} priority />
+        <Mascot src={fallback} fluid={fluid} w={fluid ? undefined : size} h={fluid ? undefined : size} priority />
       </div>
       <div ref={boxRef} style={csx("width:100%;height:100%")} />
     </div>

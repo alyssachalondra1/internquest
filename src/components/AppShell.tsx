@@ -20,8 +20,8 @@ export type ProfileStats = {
   full_name: string | null
   level: number
   xp: number
-  gems: number
-  gemsLabel?: string
+  aiActions: number
+  aiActionsLabel?: string
   streak_count: number
   avatar_url: string | null
 }
@@ -159,8 +159,8 @@ export function AppShell({
             <span style={csx("color:var(--ink)")}>{profile.xp} XP</span>
           </span>
           <span className="iq-stat-pill" style={csx("color:var(--blue);background:var(--blue-15);border-color:transparent")}>
-            <StatIcon name="gems" />
-            <span style={csx("color:var(--ink)")}>{profile.gemsLabel ?? profile.gems}</span>
+            <StatIcon name="actions" />
+            <span style={csx("color:var(--ink)")}>{profile.aiActionsLabel ?? profile.aiActions}</span>
           </span>
           <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setFinderOpen(true)} title="Find internships with AI">
             <Icon name="ic-ai" className="ic ic-18" /> <span className="iq-btn__text">Job Finder</span>

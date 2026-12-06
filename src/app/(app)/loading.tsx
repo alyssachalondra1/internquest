@@ -1,6 +1,17 @@
+import { MascotLottie } from "@/components/MascotLottie"
+
 export default function Loading() {
   return (
     <section className="iq-screen is-active">
+      <div style={{ display: "flex", justifyContent: "center", padding: "8px 0 2px" }}>
+        <MascotLottie
+          src="/sloth-loading.json"
+          fallback="/mascot-loading.png"
+          size={150}
+          loop
+          delayMs={0}
+        />
+      </div>
       <div className="iq-skel-head">
         <div className="iq-skel iq-skel--title" />
         <div className="iq-skel iq-skel--pill" />

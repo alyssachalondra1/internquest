@@ -34,10 +34,10 @@ export default async function ProfilePage() {
   if (!user) redirect("/login")
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, email, level, xp, gems, streak_count, avatar_url")
+    .select("full_name, email, level, xp, streak_count, avatar_url")
     .eq("id", user.id)
     .single()
-  // AI balance actually available: monthly allowance + top-up gems.
+  // AI actions actually available: monthly allowance + purchased top-up actions.
   const quota = await readQuota(supabase, user.id)
   const { count: applied } = await supabase
     .from("internships").select("id", { count: "exact", head: true }).eq("user_id", user.id)
@@ -92,7 +92,7 @@ export default async function ProfilePage() {
         <div className="muted" style={csx("font-size:12px")}>{xp} / {target} XP</div>
         <div className="iq-levelstats">
           <div><span className="big-num">{profile?.streak_count ?? 0}</span><small>Day Streak</small></div>
-          <div><span className="big-num">{quota.credits}</span><small>AI Gems</small></div>
+          <div><span className="big-num">{quota.credits}</span><small>AI Actions</small></div>
           <div><span className="big-num">{applied ?? 0}</span><small>Saved jobs</small></div>
         </div>
       </div>
@@ -111,7 +111,7 @@ export default async function ProfilePage() {
           </div>
           <div className="iq-card iq-card__pad">
             <h3 className="mb-4">Danger Zone</h3>
-            <p className="muted mb-4" style={csx("font-size:13px")}>Deleting your account removes everything permanently: saved roles, CV, progress and gems. It cannot be undone.</p>
+            <p className="muted mb-4" style={csx("font-size:13px")}>Deleting your account removes everything permanently: saved roles, CV, progress and AI actions. It cannot be undone.</p>
             <DeleteAccountButton />
           </div>
         </div>

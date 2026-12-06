@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { HeroMascot } from "@/components/HeroMascot"
+import { MascotLottie } from "@/components/MascotLottie"
 import { playLevelUp } from "@/lib/sound"
 
 /**
@@ -40,7 +40,13 @@ export function LevelUpCelebration({ level }: { level: number }) {
   return (
     <div className="iq-streakpop-scrim" onClick={() => setPopupLevel(null)}>
       <div className="iq-streakpop" onClick={(e) => e.stopPropagation()}>
-        <HeroMascot src="/mascot-levelup.png" size={150} className="iq-streakpop__mascot" />
+        <MascotLottie
+          src="/sloth-levelup.json"
+          fallback="/mascot-levelup.png"
+          size={150}
+          loop
+          className="iq-streakpop__mascot"
+        />
         <b>Level {popupLevel}!</b>
         <p>You reached Level {popupLevel}. Great progress on your job hunt, keep it going!</p>
         <button className="iq-btn iq-btn--primary iq-btn--block mt-6" onClick={() => setPopupLevel(null)}>

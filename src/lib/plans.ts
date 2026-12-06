@@ -10,7 +10,8 @@ export const PLAN_PRICE_TEXT: Record<PlanId, string> = { plus: "Rp19.900", pro: 
 export const PLAN_LABEL: Record<PlanId, string> = {
   plus: "Sloe Plus",
   pro: "Sloe Pro",
-  topup: "30 AI actions top-up",
+  // The name the payment provider shows the buyer (Midtrans item name).
+  topup: "Sloe Top-Up - 10 AI Actions",
 }
 
 /* USD list prices for international buyers. LOCKED 22 Nov 2026: with Polar's

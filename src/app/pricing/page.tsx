@@ -97,7 +97,7 @@ const QUESTIONS = [
   },
   {
     q: "How do I pay",
-    a: "In Indonesia, pay by GoPay or virtual account (Mandiri, BNI, BRI, Permata, CIMB Niaga). From outside Indonesia, pay in US dollars by card, Apple Pay or Google Pay. Your plan starts as soon as the payment clears, and the month runs from that moment. You can also top up extra AI gems without changing your plan.",
+    a: "In Indonesia, pay by GoPay or virtual account (Mandiri, BNI, BRI, Permata, CIMB Niaga). From outside Indonesia, pay in US dollars by card, Apple Pay or Google Pay. Your plan starts as soon as the payment clears, and the month runs from that moment. You can also top up extra AI actions without changing your plan.",
   },
 ]
 
@@ -172,7 +172,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
               </b>
               <p className="mt-2">
                 {planActive
-                  ? `Your ${quota!.plan.toUpperCase()} plan is active with ${planCredits(quota!.plan)} AI gems this month.`
+                  ? `Your ${quota!.plan.toUpperCase()} plan is active with ${planCredits(quota!.plan)} AI actions this month.`
                   : "Midtrans is still confirming the payment. Refresh this page in a moment — the plan activates by itself as soon as the payment clears."}
               </p>
             </div>
@@ -212,8 +212,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
               <div className="iq-pr__meter">
                 <div className="iq-pr__meter-head">
                   <span className="iq-pr__meter-label">
-                    Gems left this month · {quota.plan === "free" ? "Free" : quota.plan === "plus" ? "Plus" : "Pro"} ·
-                    3 gems per AI action
+                    AI actions left this month · {quota.plan === "free" ? "Free" : quota.plan === "plus" ? "Plus" : "Pro"}
                   </span>
                   <span className="iq-pr__meter-num">
                     {quota.credits} / {totalAllowance}
@@ -280,9 +279,9 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
         <section className="iq-pr__topup mb-4" aria-label="Top-up">
           <div className="row" style={csx("gap:12px;align-items:center;flex-wrap:wrap")}>
             <div style={csx("flex:1;min-width:220px")}>
-              <h3 style={csx("margin:0")}>Need a few more actions this month?</h3>
+              <h3 style={csx("margin:0")}>10 AI Actions Top-Up</h3>
               <p className="muted" style={csx("margin:4px 0 0;font-size:13px")}>
-                Top up 10 AI actions for {usd ? PLAN_PRICE_USD_TEXT.topup : "Rp10.000"}. It adds 30 gems to your balance
+                Top up 10 AI actions for {usd ? PLAN_PRICE_USD_TEXT.topup : "Rp10.000"}. It adds 10 AI actions to your balance
                 and never changes your plan.
               </p>
             </div>
