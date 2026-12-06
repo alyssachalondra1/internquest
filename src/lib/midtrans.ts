@@ -12,7 +12,10 @@ import { PLAN_LABEL, PLAN_PRICE, type PlanId } from "@/lib/plans"
 export { PLAN_LABEL, PLAN_PRICE }
 export type { PlanId }
 
-const SERVER_KEY = process.env.MIDTRANS_SERVER_KEY ?? ""
+const RAW_KEY = process.env.MIDTRANS_SERVER_KEY ?? ""
+/* A pasted key often carries a trailing newline or space; it hashes differently
+   and reads exactly like a wrong key, so trim before signing or verifying. */
+const SERVER_KEY = RAW_KEY.trim()
 /* Midtrans signs every notification with the server key of the environment it
    came from, so only the one configured key can sign one. */
 const SIGN_KEYS = [SERVER_KEY].filter((k) => k.length > 0)
@@ -119,12 +122,14 @@ export function signatureKeyCount(): number {
  * A Midtrans key announces its environment in its first four characters
  * ("SB-M..." for sandbox, "Mid-..." for production).
  */
-export function keyFingerprint(): { count: number; prefixes: string[]; lengths: number[]; production: boolean } {
+export function keyFingerprint(): { count: number; prefixes: string[]; lengths: number[]; production: boolean; whitespace: boolean } {
   return {
     count: SIGN_KEYS.length,
     prefixes: SIGN_KEYS.map((key) => key.slice(0, 4)),
     lengths: SIGN_KEYS.map((key) => key.length),
     production: SIGN_KEYS.some((key) => key.startsWith("Mid-")),
+    // True when the raw env value carries whitespace the trim above removed.
+    whitespace: /\s/.test(RAW_KEY),
   }
 }
 
