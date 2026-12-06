@@ -1,6 +1,6 @@
-import { createClient } from "@supabase/supabase-js"
 import { NextResponse } from "next/server"
-import { isPaidStatus, isDeadStatus, verifySignature, signatureKeyCount, keyFingerprint } from "@/lib/midtrans"
+import { isSettled, isDeadStatus, verifySignature, signatureKeyCount, keyFingerprint } from "@/lib/midtrans"
+import { adminClient, settlePass } from "@/lib/pass-settle"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -53,14 +53,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "bad signature", keys: signatureKeyCount() }, { status: 401 })
   }
 
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!serviceKey) {
+  const admin = adminClient()
+  if (!admin) {
     console.error("[midtrans] SUPABASE_SERVICE_ROLE_KEY is not configured")
     return NextResponse.json({ error: "not configured" }, { status: 503 })
   }
-  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  })
 
   const { data: pass, error: readError } = await admin
     .from("passes")
@@ -82,35 +79,20 @@ export async function POST(request: Request) {
   const status = body.transaction_status ?? ""
   const fraud = body.fraud_status ?? ""
 
-  // Already settled: acknowledge so Midtrans stops retrying.
-  if (pass.status === "paid") {
-    return NextResponse.json({ ok: true, already: true })
-  }
-
-  const paid = isPaidStatus(status) && (fraud === "" || fraud === "accept")
-
-  if (paid) {
-    const { error: updateError } = await admin
-      .from("passes")
-      .update({
-        status: "paid",
-        midtrans_id: body.transaction_id ?? null,
-        payment_type: body.payment_type ?? null,
-        paid_at: new Date().toISOString(),
-        raw_status: status,
+  if (isSettled(status, fraud)) {
+    try {
+      // Same routine the buyer's return trip uses. granted=false means the row
+      // was already paid — still a 200, so Midtrans stops retrying.
+      const granted = await settlePass(admin, pass.id, {
+        midtransId: body.transaction_id ?? null,
+        paymentType: body.payment_type ?? null,
+        rawStatus: status,
       })
-      .eq("id", pass.id)
-      .eq("status", "pending")
-
-    if (updateError) return NextResponse.json({ error: "update failed" }, { status: 500 })
-
-    // Grants the plan and tops up credits. Idempotent in SQL.
-    const { error: applyError } = await admin.rpc("apply_paid_pass", { p_pass_id: pass.id })
-    if (applyError) {
-      console.error("[midtrans] apply_paid_pass failed", pass.id, applyError.message)
+      return NextResponse.json({ ok: true, granted })
+    } catch (err) {
+      console.error("[midtrans] settle failed", pass.id, err instanceof Error ? err.message : err)
       return NextResponse.json({ error: "apply failed" }, { status: 500 })
     }
-    return NextResponse.json({ ok: true })
   }
 
   if (isDeadStatus(status)) {

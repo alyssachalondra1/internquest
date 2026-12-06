@@ -142,3 +142,41 @@ export function isPaidStatus(status: string): boolean {
 export function isDeadStatus(status: string): boolean {
   return status === "expire" || status === "cancel" || status === "deny" || status === "failure"
 }
+
+/** A status means the money arrived and is not held for review. */
+export function isSettled(status: string, fraud: string): boolean {
+  return isPaidStatus(status) && (fraud === "" || fraud === "accept")
+}
+
+export type MidtransStatus = {
+  transaction_status: string
+  fraud_status?: string
+  transaction_id?: string
+  payment_type?: string
+  gross_amount?: string
+}
+
+/**
+ * Reads a transaction back from Midtrans by our order id. This is the
+ * provider-side truth the buyer's return trip relies on when the notification
+ * has not landed yet. Returns null when Midtrans does not know the order, the
+ * key is not configured, or the call fails — callers then simply wait.
+ */
+export async function fetchTransactionStatus(orderId: string): Promise<MidtransStatus | null> {
+  if (!isConfigured()) return null
+  const base = IS_PRODUCTION ? "https://api.midtrans.com/v2" : "https://api.sandbox.midtrans.com/v2"
+  try {
+    const res = await fetch(`${base}/${encodeURIComponent(orderId)}/status`, {
+      headers: {
+        Accept: "application/json",
+        Authorization: "Basic " + Buffer.from(`${SERVER_KEY}:`).toString("base64"),
+      },
+      cache: "no-store",
+    })
+    if (!res.ok) return null
+    const json = (await res.json()) as MidtransStatus
+    return json?.transaction_status ? json : null
+  } catch {
+    return null
+  }
+}

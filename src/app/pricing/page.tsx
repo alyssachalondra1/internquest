@@ -7,6 +7,7 @@ import { csx } from "@/lib/csx"
 import { createClient } from "@/lib/supabase/server"
 import { readQuota, planCredits } from "@/lib/quota"
 import { isConfigured } from "@/lib/midtrans"
+import { syncPendingMidtransPasses } from "@/lib/pass-settle"
 import { PLAN_PRICE_USD_TEXT } from "@/lib/plans"
 import { polarConfigured } from "@/lib/polar"
 
@@ -115,6 +116,12 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
     data: { user },
   } = await supabase.auth.getUser()
 
+  /* Coming back from Midtrans Snap. Sync any settled-but-unnotified order
+     against Midtrans before reading the quota, so the plan is already active on
+     this render instead of waiting for the notification to land. */
+  const justPaid = sp.paid === "1"
+  if (justPaid && user) await syncPendingMidtransPasses(user.id)
+
   const quota = user ? await readQuota(supabase, user.id) : null
   const allowance = quota ? planCredits(quota.plan) : 0
   const totalAllowance = allowance + (quota?.topup ?? 0)
@@ -124,10 +131,6 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
       : 0
   const checkoutLive = isConfigured()
 
-  /* Coming back from Midtrans Snap. The webhook grants the plan the moment
-     Midtrans reports settlement; this page only reads the result, so it may
-     briefly still show Free while the notification is in flight. */
-  const justPaid = sp.paid === "1"
   const planActive = !!quota && quota.plan !== "free"
 
   return (
