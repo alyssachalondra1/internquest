@@ -57,6 +57,12 @@ Urutan dikunci. Jangan acak. AGENTS.md = mutlak; plan-before-building + approval
 - [ ] **Wajib:** jalankan `0007_paddle_customer.sql` di Supabase.
 - [ ] Kirim satu notifikasi uji dari dashboard Paddle dan pastikan balasannya 200 (dari IP Paddle; dari IP lain route sengaja menjawab 403).
 
+### T6-F — 401 webhook & 30 Gems (6 Des 2026)
+- [x] **T6-F1** Webhook balas 401 → top-up 30 Gems tak masuk. Akar: `src/lib/midtrans.ts` membaca `MIDTRANS_SERVER_KEY` **tanpa `.trim()`**; satu-satunya jalur 401 di route = `!verifySignature(...)`. Diperbaiki: `RAW_KEY.trim()` + flag non-rahasia `whitespace` di `keyFingerprint()`. Commit `c9bc5ac`, di-push ke `main` + `ai-development`, tayang di sloe.my.id.
+- [x] **T6-F1 bukti live** `GET /api/midtrans/webhook` → `{"count":1,"prefixes":["Mid-"],"lengths":[35],"production":true,"whitespace":false}`. POST signature palsu → 401 `bad signature`; body cacat → 400.
+- [ ] **T6-F2 (koreksi temuan)** `whitespace:false` → key produksi yang tayang **bersih**; 401 lama **bukan** karena spasi tersembunyi. Kemungkinan: env key berbeda/keliru saat pembayaran (sandbox/typo), lalu diperbaiki. Uji putus: kirim ulang notifikasi Midtrans (Opsi A) untuk order top-up yang sudah dibayar → harus 200 & +30 Gems; kalau masih 401, nilai key produksi salah → ganti key.
+- [ ] **T6-F3** `apply_paid_pass` cabang `topup` tidak idempoten sendiri (selalu +30). Aman hari ini karena webhook menutup lewat cek `status='paid'`, tetapi flip-status dan grant tidak atomik: grant gagal setelah flip → retry di-swallow `already`. Perbaikan terpisah, bukan bagian fix ini.
+
 ## T7 — UI
 - [x] Meter kuota: saldo "AI Gems" tampil di topbar, dashboard, profil, achievements, dan meter `/pricing`.
 - [x] CTA "See plans" saat 402 `needUpgrade` — `UpgradeNotice` dipakai di Groups + gate portfolio.
