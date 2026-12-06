@@ -73,6 +73,9 @@ export async function generateWithRetry(
     json?: boolean
     generationConfig?: { responseMimeType?: string }
     retries?: number
+    /* Output token cap for this call. Defaults to MAX_TOKENS; the job finder
+       raises it because a list of openings is long and used to truncate. */
+    maxTokens?: number
     /* Turn on OpenRouter's live web search for this call, with a cap on the
        sources fetched. Used by the job finder so results come from the open web
        instead of the model's memory. */
@@ -103,7 +106,7 @@ export async function generateWithRetry(
           body: JSON.stringify({
             model: name,
             messages,
-            max_tokens: MAX_TOKENS,
+            max_tokens: opts?.maxTokens ?? MAX_TOKENS,
             ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
             ...(opts?.web ? { plugins: [{ id: "web", max_results: opts.web }] } : {}),
           }),

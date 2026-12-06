@@ -60,12 +60,12 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
         // Honest empty state: say what was thrown away and that nothing was billed.
         const parts: string[] = []
         if (res.dropped.dead) parts.push(`${res.dropped.dead} tautan sudah mati atau lowongannya ditutup`)
-        if (res.dropped.unreputable) parts.push(`${res.dropped.unreputable} perusahaan tidak lolos daftar tervalidasi`)
+        if (res.dropped.unreputable) parts.push(`${res.dropped.unreputable} hasil dari sumber yang tidak tepercaya`)
         if (res.dropped.malformed) parts.push(`${res.dropped.malformed} data tidak lengkap`)
         setNotice(
           "Belum ditemukan lowongan aktif yang cocok." +
             (parts.length ? ` Yang dibuang: ${parts.join(", ")}.` : "") +
-            " Kuota AI tidak dipotong karena tidak ada hasil. Coba perluas filter, atau isi Jurusan dan/atau Bidang lain.",
+            " Kuota AI tidak dipotong karena tidak ada hasil. Coba perluas filter: tambah Tipe perusahaan, ubah Tingkat jabatan, atau kosongkan Penempatan.",
         )
       } else {
         setNotice(
@@ -118,8 +118,8 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
         </div>
         <div className="iq-modal__body">
           <p className="muted" style={csx("font-size:13px;margin-bottom:14px")}>
-            Sloe searches the live web for openings that are still accepting applications, then keeps only employers on
-            its vetted list. One AI action per search, and one more for each job you add.
+            Sloe searches the live web for openings that are still accepting applications, across official company
+            career pages, job portals and LinkedIn. One AI action per search, and one more for each job you add.
           </p>
 
           <label className="iq-form-row" style={csx("display:block;margin-bottom:10px")}>
@@ -180,8 +180,9 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
             </label>
           </div>
           <p className="muted" style={csx("font-size:12px;margin:-4px 0 12px")}>
-            Isi salah satu atau keduanya. Kalau Jurusan diisi, Sloe mencari dua jenis sekaligus: lowongan yang
-            menyebut jurusan itu, dan posisi lain yang relevan untuk lulusannya.
+            Jurusan dan Bidang opsional. Cukup pilih Tipe perusahaan dan Tingkat jabatan untuk mulai. Kalau Jurusan
+            diisi, Sloe mencari dua jenis sekaligus: lowongan yang menyebut jurusan itu, dan posisi lain yang relevan
+            untuk lulusannya.
           </p>
 
           <div className="row" style={csx("gap:10px;flex-wrap:wrap;margin-bottom:14px")}>
@@ -229,7 +230,7 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
                 <b style={csx("font-size:13px")}>
                   {jobs.length} lowongan aktif
                   {dropped.dead > 0 ? ` · ${dropped.dead} tautan mati dibuang` : ""}
-                  {dropped.unreputable > 0 ? ` · ${dropped.unreputable} perusahaan tidak lolos` : ""}
+                  {dropped.unreputable > 0 ? ` · ${dropped.unreputable} sumber tidak tepercaya` : ""}
                 </b>
                 <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setPicked(jobs.map(key))} disabled={importing}>
                   Select all

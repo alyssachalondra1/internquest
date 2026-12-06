@@ -2,10 +2,11 @@ import { generateWithRetry } from "@/lib/ai"
 
 /* AI Job Finder (BETA).
    Real listings only: the model is asked to search the live web (OpenRouter's
-   web plugin) and every result is then checked against a curated list of
-   reputable companies. Anything whose company is not on that list is dropped
-   rather than shown, which is what keeps junk out of the dashboard. Jobs the
-   model reports without an official link are dropped too. */
+   web plugin) and every result is then checked for a trusted source and a live
+   link before it is shown. A result is accepted when it sits on a trusted job
+   portal / ATS, on the employer's own domain, or when the employer is on the
+   curated list; anything else is dropped so junk stays out of the dashboard.
+   Jobs reported without an official https link are dropped too. */
 
 export const COMPANY_TYPES = [
   "Multinational",
@@ -39,9 +40,28 @@ export const FIELDS = [
   "Lainnya",
 ] as const
 
-/* Places the user asked to see first. Not an allowlist: other official sources
-   are still accepted, they only rank below these. */
+/* Places the user asked to see first. Not an allowlist: other sources are still
+   accepted, they only rank below these. */
 const PREFERRED_HOSTS = ["jobstreet.co.id", "id.jobstreet.com", "linkedin.com"]
+
+/* Trusted listing platforms and ATS-hosted career pages. A job on one of these
+   is accepted even when the employer is not on the curated list, because the
+   platform or the ATS vouches for the employer. This is what widens the search
+   past the curated names. */
+const JOB_PORTALS = [
+  "jobstreet.co.id", "id.jobstreet.com", "jobsdb.com", "linkedin.com", "glints.com",
+  "kalibrr.com", "dealls.com", "indeed.com", "techinasia.com", "topkarir.com",
+  "joblike.com", "karir.com", "loker.id", "jobdesk.id", "jobplanet.com", "glassdoor.com",
+  "workable.com", "greenhouse.io", "lever.co", "smartrecruiters.com", "ashbyhq.com",
+  "bamboohr.com", "recruitee.com", "workday.com", "myworkdayjobs.com", "icims.com",
+  "successfactors.com", "taleo.net",
+]
+
+/* Words that are never a company's distinctive name, so they never match a host. */
+const COMPANY_STOP_WORDS = new Set([
+  "pt", "tbk", "group", "indonesia", "corp", "inc", "ltd", "limited", "company",
+  "international", "national", "persero", "perseroda",
+])
 
 /* Curated so "reputable company" is a check the code makes, not a promise the
    model makes about itself. Names are matched case-insensitively as substrings,
@@ -98,6 +118,66 @@ export const REPUTABLE: Record<CompanyType, string[]> = {
   ],
 }
 
+/* Reads the model's JSON even when it is wrapped in prose or CUT OFF by the
+   output-token cap. Truncation used to drop a whole search: the parse threw and
+   everything became empty. Now the complete objects are recovered. */
+function parseJobs(text: string): Record<string, unknown>[] {
+  let obj: unknown
+  try {
+    obj = JSON.parse(text)
+  } catch {
+    const brace = text.match(/\{[\s\S]*\}/)
+    if (brace) {
+      try {
+        obj = JSON.parse(brace[0])
+      } catch {
+        obj = undefined
+      }
+    }
+  }
+  const jobs = (obj as { jobs?: unknown } | undefined)?.jobs
+  if (Array.isArray(jobs)) return jobs as Record<string, unknown>[]
+  return salvageJobObjects(text)
+}
+
+/* Pulls every complete {...} object out of the "jobs" array, so a response cut
+   off mid-object still yields the objects that finished. */
+function salvageJobObjects(text: string): Record<string, unknown>[] {
+  const start = text.indexOf('"jobs"')
+  const open = text.indexOf("[", start === -1 ? 0 : start)
+  if (start === -1 || open === -1) return []
+  const out: Record<string, unknown>[] = []
+  let depth = 0
+  let inStr = false
+  let esc = false
+  let objStart = -1
+  for (let i = open + 1; i < text.length; i++) {
+    const c = text[i]
+    if (inStr) {
+      if (esc) esc = false
+      else if (c === "\\") esc = true
+      else if (c === '"') inStr = false
+      continue
+    }
+    if (c === '"') inStr = true
+    else if (c === "{") {
+      if (depth === 0) objStart = i
+      depth++
+    } else if (c === "}") {
+      depth--
+      if (depth === 0 && objStart !== -1) {
+        try {
+          out.push(JSON.parse(text.slice(objStart, i + 1)))
+        } catch {
+          // skip a malformed object, keep the rest
+        }
+        objStart = -1
+      }
+    } else if (c === "]" && depth === 0) break
+  }
+  return out
+}
+
 export type FindFilters = {
   companyTypes: CompanyType[]
   level: string
@@ -148,8 +228,44 @@ function hostOf(url: string): string {
   }
 }
 
+function hostMatches(host: string, list: string[]): boolean {
+  return list.some((h) => host === h || host.endsWith("." + h))
+}
+
+/* A trusted listing platform or ATS page: the source vouches for the employer. */
+function isTrustedPortal(host: string): boolean {
+  return hostMatches(host, JOB_PORTALS)
+}
+
+/* A page on the employer's own domain (careers.tokopedia.com, tokopedia.com/jobs)
+   is accepted even when the company is not on the curated list: the domain is
+   the employer's own identity. */
+function hostLooksLikeCompany(host: string, company: string): boolean {
+  if (!host || !company) return false
+  const bareHost = host.replace(/[^a-z0-9]/g, "")
+  const words =
+    company
+      .toLowerCase()
+      .match(/[a-z0-9]{3,}/g)
+      ?.filter((w) => !COMPANY_STOP_WORDS.has(w)) ?? []
+  return words.some((w) => bareHost.includes(w))
+}
+
+/* Accept when the source vouches for the employer (trusted portal / ATS), the
+   link sits on the employer's own domain, or the employer is on the curated
+   list. Everything else is dropped instead of shown. */
+function isAcceptedSource(url: string, company: string, types: CompanyType[]): boolean {
+  const host = hostOf(url)
+  if (!host) return false
+  if (isTrustedPortal(host)) return true
+  if (hostLooksLikeCompany(host, company)) return true
+  return isReputable(company, types)
+}
+
 function preferredRank(host: string): number {
-  return PREFERRED_HOSTS.some((h) => host === h || host.endsWith("." + h)) ? 0 : 1
+  if (hostMatches(host, PREFERRED_HOSTS)) return 0
+  if (hostMatches(host, JOB_PORTALS)) return 1
+  return 2
 }
 
 /* Wording that means the ad is over. Checked against the fetched page. */
@@ -212,23 +328,12 @@ export async function findJobs(filters: FindFilters, tier: string): Promise<Find
   const major = filters.major.trim()
   const field = filters.field === "Semua bidang" ? "" : filters.field.trim()
 
-  // Nothing to search on: refuse rather than ask the model to guess.
-  if (!major && !field) {
-    return {
-      jobs: [],
-      dropped: { dead: 0, unreputable: 0, malformed: 0 },
-      model: "",
-      promptTokens: 0,
-      completionTokens: 0,
-    }
-  }
-
   const prompt =
     "You are a job-search assistant for an Indonesian internship tracker. Search the web NOW and list openings that are OPEN AND ACCEPTING APPLICATIONS today.\n" +
-    "SOURCES: prefer JobStreet (jobstreet.co.id) and LinkedIn (linkedin.com: either a LinkedIn Jobs listing, or an HR/recruiter's own hiring post). Use the employer's own careers page when neither has it. Never invent a listing or a link.\n" +
+    "SOURCES: search all of these and return whatever matches, not just the first one you find: LinkedIn (a LinkedIn Jobs listing, or an HR / recruiter's own hiring post); JobStreet (jobstreet.co.id / id.jobstreet.com); other reputable portals (Glints, Kalibrr, Dealls, Indeed, Tech in Asia, Jobplanet, Karir.com, Loker.id, TopKarir); and the employer's own career page or ATS page (Greenhouse, Lever, Workday, Workable). Never invent a listing or a link.\n" +
     "RULES:\n" +
     "- The link must be the real page for this specific opening and must start with https://.\n" +
-    "- Only well-known, reputable employers (listed companies, multinationals, state-owned enterprises, established startups, established consultancies). Skip staffing agencies, blogs and aggregator spam.\n" +
+    "- Include every real, currently-open opening that matches the criteria: well-known employers AND mid-size or smaller companies that publish an official opening. Skip staffing-agency spam, blog round-ups, and aggregator pages that do not point to one specific opening.\n" +
     "- Company types wanted: " + types.join(", ") + ".\n" +
     "- Level: " + filters.level + ".\n" +
     (major
@@ -243,24 +348,16 @@ export async function findJobs(filters: FindFilters, tier: string): Promise<Find
     "Return ONLY a JSON object, no commentary, in exactly this shape:\n" +
     '{"jobs":[{"company":"legal company name","role":"position title","level":"Magang|Entry|Mid|Senior","location":"City, country","companyType":"one of the requested types","matchType":"jurusan|relevan|","url":"https://...","description":"...","qualifications":"...","hrContact":""}]}'
 
-  const ai = await generateWithRetry(prompt, { tier, json: true, web: Math.max(filters.limit, 5) })
+  const ai = await generateWithRetry(prompt, {
+    tier,
+    json: true,
+    web: Math.max(filters.limit, 5),
+    // A list of openings is long; the old 1600-token cap cut the JSON off and
+    // threw the whole search away.
+    maxTokens: Math.min(8000, 1400 + filters.limit * 380),
+  })
 
-  let parsed: { jobs?: unknown } = {}
-  try {
-    parsed = JSON.parse(ai.text)
-  } catch {
-    // Some models wrap the JSON in prose or code fences; take the outer object.
-    const match = ai.text.match(/\{[\s\S]*\}/)
-    if (match) {
-      try {
-        parsed = JSON.parse(match[0])
-      } catch {
-        parsed = {}
-      }
-    }
-  }
-
-  const raw = Array.isArray(parsed?.jobs) ? (parsed.jobs as Record<string, unknown>[]) : []
+  const raw = parseJobs(ai.text)
   const dropped = { dead: 0, unreputable: 0, malformed: 0 }
   const candidates: FoundJob[] = []
 
@@ -272,7 +369,7 @@ export async function findJobs(filters: FindFilters, tier: string): Promise<Find
       dropped.malformed++
       continue
     }
-    if (!isReputable(company, types)) {
+    if (!isAcceptedSource(url, company, types)) {
       dropped.unreputable++
       continue
     }
