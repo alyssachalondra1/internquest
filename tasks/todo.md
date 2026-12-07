@@ -224,9 +224,23 @@ Rencana: `tasks/plan.md` (Plan — Sistem Langganan).
 - [x] **T12-7** `UpgradeButton`: pesan blokir/upgrade ditampilkan apa adanya.
 - [x] Verifikasi: `npm run build` hijau (19 route, TS OK); `npm run lint` 85 masalah, **nol** di file yang diubah; smoke `/pricing` + `/` = 200.
 - [ ] **Wajib (user):** jalankan `supabase/migrations/0010_subscription.sql` di Supabase (SQL Editor). Sebelum ini dijalankan, perilaku lama masih jalan (tanpa error, tapi fitur baru dorman).
-- [ ] Push ke `main` + `ai-development`.
+- [x] Push ke `main` + `ai-development` — commit `a3735ba`; Vercel tayang; `sloe.my.id/pricing` = 200 dengan FAQ baru.
 
 ### Verifikasi T12 (bukti)
 - Build: `✓ Compiled successfully`, `Finished TypeScript`, 19/19 static pages.
 - Lint: 85 masalah (81 error, 4 warning) — semua pra-ada (`ai.ts`, `sound.ts`, `StatusActions`, `StreakCelebration`, `privacy`, `profile` 3× `any`) ; 0 di `plans.ts`/`quota.ts`/`payments.ts`/`midtrans.ts`/`SubscriptionCard`/`UpgradeButton`/`pricing/page`.
 - Runtime: `GET /pricing` 200, `GET /` 200; HTML memuat harga + FAQ "Sudah langganan".
+
+## T13 — Midtrans settlement → aktivasi otomatis (7 Des 2026)
+Fokus: jalur Midtrans, sinkron status, aktivasi paket. Temuan sistemik lintas akun:
+1. **Grant tak atomik & retry ditelan**: `settlePass` flip status lalu `apply_paid_pass`; bila grant gagal pasca-flip, percobaan ulang berhenti di "already paid" → hak paket **hilang permanen** untuk akun mana pun.
+2. **Sync hanya di `?paid=1`**: pembeli yang menutup layar GoPay/QRIS tak pernah menyentuh callback → tak pernah sync → paket tak aktif.
+3. Webhook adalah jalur opsional (bergantung notification URL Midtrans); jika URL belum di-set, webhook tak pernah datang untuk semua transaksi.
+- [x] `0011_pass_grant.sql`: `passes.applied_at` + `apply_paid_pass` idempoten & bisa diulang (guard `applied_at`, stamp di akhir, satu transaksi) + aturan periode T12.
+- [x] `pass-settle.ts`: `settlePass` **selalu** panggil `apply_paid_pass` (tak hanya saat flip) dan tak menulis null menimpa field; `syncUserPasses` = (1) pending → cek Midtrans → settle, (2) paid tanpa `applied_at` → re-apply. Semua idempoten.
+- [x] Sync dipanggil di **Pricing, Profile, Dashboard** tiap buka (bukan hanya `?paid=1`), sebelum baca kuota.
+- [x] `fetchTransactionStatus`: `AbortSignal.timeout(4000)` — render tak menggantung bila Midtrans lambat.
+- [x] Webhook tetap verifikasi signature SHA-512 + cek jumlah + guard status; kini aman notifikasi ganda & bisa diulang.
+- [x] Build hijau (19 route), lint 85 masalah (0 di file yang diubah).
+- [ ] **Wajib (user):** jalankan `supabase/migrations/0010_subscription.sql` lalu `0011_pass_grant.sql` di Supabase SQL Editor.
+- [ ] Proses `SLOE-PLUS-MXD6H5N3-8DEF8A`: setelah deploy, buka Profile/Dashboard dengan akun itu (auto-settle), atau "Resend notification" di dashboard Midtrans. (Tak ada kredensial DB/service-role di mesin ini untuk menjalankannya langsung.)

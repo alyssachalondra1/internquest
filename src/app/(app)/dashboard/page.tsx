@@ -18,6 +18,7 @@ import {
 } from "@/lib/helpers"
 import { touchStreak } from "@/app/actions/gamification"
 import { readQuota } from "@/lib/quota"
+import { syncUserPasses } from "@/lib/pass-settle"
 
 export const dynamic = "force-dynamic"
 
@@ -28,6 +29,9 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser()
   // Layout and page render in parallel, so this page must guard too, not rely on AppLayout's redirect.
   if (!user) redirect("/login")
+
+  // Settle any paid-but-unnotified Midtrans order before reading the quota.
+  await syncUserPasses(user.id)
 
   // Daily login streak (moved here from the app layout so it runs once when the
   // dashboard loads instead of on every navigation). A streak grants no actions.

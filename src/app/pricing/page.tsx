@@ -7,7 +7,7 @@ import { csx } from "@/lib/csx"
 import { createClient } from "@/lib/supabase/server"
 import { readQuota, planCredits } from "@/lib/quota"
 import { isConfigured } from "@/lib/midtrans"
-import { syncPendingMidtransPasses } from "@/lib/pass-settle"
+import { syncUserPasses } from "@/lib/pass-settle"
 import { PLAN_PRICE, PLAN_PRICE_USD_TEXT, prorataCharge, discountPrice, rupiah, fmtDate, daysLeft, type SubPlanId } from "@/lib/plans"
 import { polarConfigured } from "@/lib/polar"
 
@@ -120,11 +120,11 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
     data: { user },
   } = await supabase.auth.getUser()
 
-  /* Coming back from Midtrans Snap. Sync any settled-but-unnotified order
-     against Midtrans before reading the quota, so the plan is already active on
-     this render instead of waiting for the notification to land. */
+  /* Coming back from Midtrans, or just opening the page: bring any pending order
+     up to date against Midtrans before reading the quota, so a plan bought while
+     the GoPay/QRIS screen was closed activates on this render. Idempotent. */
   const justPaid = sp.paid === "1"
-  if (justPaid && user) await syncPendingMidtransPasses(user.id)
+  if (user) await syncUserPasses(user.id)
 
   const quota = user ? await readQuota(supabase, user.id) : null
   const allowance = quota ? planCredits(quota.plan) : 0

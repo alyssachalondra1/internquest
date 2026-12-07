@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 import { fetchTransactionStatus, isSettled } from "@/lib/midtrans"
 
 /* The `passes` table has no insert/update policy on purpose: only the service
-   role writes it. Both the Midtrans webhook and the buyer's return trip run
+   role writes it. The Midtrans webhook and the buyer's page-load sync both run
    through this one routine, so a plan is granted in exactly one place. */
 
 /** Service-role client. Null when the key is missing, so callers refuse cleanly. */
@@ -15,66 +15,93 @@ export function adminClient(): SupabaseClient | null {
 }
 
 /**
- * Marks a still-pending pass paid and runs the idempotent grant. The update is
- * guarded on `status = pending`, so a second call (webhook retry, page revisit)
- * flips nothing and returns false — a pass is never granted twice.
+ * Marks a still-pending pass paid and grants its entitlement. Two steps, but
+ * both are safe to repeat:
+ *   - the status flip is guarded on `status = 'pending'`, so a second call
+ *     changes nothing;
+ *   - `apply_paid_pass` is idempotent (guarded on `applied_at`), and it is
+ *     called every time — not only when the flip took effect — so a grant that
+ *     failed after the flip is completed on the next call instead of being lost.
+ * Returns true when the entitlement is in place (now or already).
  */
 export async function settlePass(
   admin: SupabaseClient,
   passId: string,
   info: { midtransId?: string | null; paymentType?: string | null; rawStatus?: string | null },
 ): Promise<boolean> {
-  const { data, error } = await admin
-    .from("passes")
-    .update({
-      status: "paid",
-      midtrans_id: info.midtransId ?? null,
-      payment_type: info.paymentType ?? null,
-      paid_at: new Date().toISOString(),
-      raw_status: info.rawStatus ?? null,
-    })
-    .eq("id", passId)
-    .eq("status", "pending")
-    .select("id")
-  if (error) throw new Error(error.message)
-  if (!data || data.length === 0) return false
+  // Only set fields we actually have, so a re-apply never blanks a stored value.
+  const patch: Record<string, unknown> = { status: "paid", paid_at: new Date().toISOString() }
+  if (info.midtransId) patch.midtrans_id = info.midtransId
+  if (info.paymentType) patch.payment_type = info.paymentType
+  if (info.rawStatus) patch.raw_status = info.rawStatus
 
-  const { error: applyError } = await admin.rpc("apply_paid_pass", { p_pass_id: passId })
-  if (applyError) throw new Error(applyError.message)
-  return true
+  const { error: flipError } = await admin.from("passes").update(patch).eq("id", passId).eq("status", "pending")
+  if (flipError) throw new Error(flipError.message)
+
+  const { data, error } = await admin.rpc("apply_paid_pass", { p_pass_id: passId })
+  if (error) throw new Error(error.message)
+  return data === true
 }
 
 /**
- * The buyer's return trip: checkout sends the browser to /pricing?paid=1. For
- * every still-pending Midtrans order of this user, read the truth from Midtrans
- * and grant when it says paid — so a plan activates without waiting for the
- * notification. Idempotent: revisiting the page costs one read per pending row
- * and grants nothing twice.
+ * Brings a user's passes up to date against Midtrans. Runs on every visit to
+ * Pricing, Profile and Dashboard, not just the `?paid=1` return trip, so a buyer
+ * who closes the GoPay/QRIS screen (and never comes back to the callback URL)
+ * still activates their plan the next time they open the app.
+ *
+ * Part 1: pending orders — ask Midtrans for the truth; if settled, settle.
+ * Part 2: paid but never granted (a flip that outran a failed grant) — re-apply.
+ * Both are idempotent, so running this on every page load grants nothing twice.
  */
-export async function syncPendingMidtransPasses(userId: string): Promise<void> {
+export async function syncUserPasses(userId: string): Promise<number> {
   const admin = adminClient()
-  if (!admin) return
+  if (!admin) return 0
+  let granted = 0
 
   const { data: pending } = await admin
     .from("passes")
-    .select("id, order_id")
+    .select("id, order_id, payment_type")
     .eq("user_id", userId)
     .eq("status", "pending")
     .order("created_at", { ascending: false })
-    .limit(5)
+    .limit(3)
 
   for (const pass of pending ?? []) {
+    // Polar rows are fulfilled by their own webhook; only Midtrans is polled here.
+    if (pass.payment_type === "polar") continue
     const tx = await fetchTransactionStatus(pass.order_id)
     if (!tx || !isSettled(tx.transaction_status, tx.fraud_status ?? "")) continue
     try {
-      await settlePass(admin, pass.id, {
-        midtransId: tx.transaction_id ?? null,
-        paymentType: tx.payment_type ?? null,
-        rawStatus: tx.transaction_status,
-      })
+      if (
+        await settlePass(admin, pass.id, {
+          midtransId: tx.transaction_id ?? null,
+          paymentType: tx.payment_type ?? null,
+          rawStatus: tx.transaction_status,
+        })
+      ) {
+        granted++
+      }
     } catch (err) {
-      // Never break the pricing page over one order; the webhook is the retry path.
-      console.error("[midtrans] return-trip settle failed", pass.id, err instanceof Error ? err.message : err)
+      // Never break the page over one order; the webhook is the other retry path.
+      console.error("[midtrans] sync settle failed", pass.id, err instanceof Error ? err.message : err)
     }
   }
+
+  const { data: ungranted } = await admin
+    .from("passes")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("status", "paid")
+    .is("applied_at", null)
+    .limit(10)
+
+  for (const pass of ungranted ?? []) {
+    try {
+      if (await settlePass(admin, pass.id, {})) granted++
+    } catch (err) {
+      console.error("[midtrans] re-grant failed", pass.id, err instanceof Error ? err.message : err)
+    }
+  }
+
+  return granted
 }

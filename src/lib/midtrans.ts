@@ -175,6 +175,8 @@ export async function fetchTransactionStatus(orderId: string): Promise<MidtransS
         Authorization: "Basic " + Buffer.from(`${SERVER_KEY}:`).toString("base64"),
       },
       cache: "no-store",
+      // A page render waits on this; never let a slow Midtrans hang the request.
+      signal: AbortSignal.timeout(4000),
     })
     if (!res.ok) return null
     const json = (await res.json()) as MidtransStatus

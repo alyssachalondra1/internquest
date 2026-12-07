@@ -10,6 +10,7 @@ import { LogoutButton } from "@/components/LogoutButton"
 import { StreakCelebration } from "@/components/StreakCelebration"
 import { csx } from "@/lib/csx"
 import { readQuota } from "@/lib/quota"
+import { syncUserPasses } from "@/lib/pass-settle"
 
 export const dynamic = "force-dynamic"
 
@@ -33,6 +34,8 @@ export default async function ProfilePage() {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) redirect("/login")
+  // Activate any settled-but-unnotified Midtrans order before reading the plan.
+  await syncUserPasses(user.id)
   const { data: profile } = await supabase
     .from("profiles")
     .select("full_name, email, level, xp, streak_count, avatar_url")
