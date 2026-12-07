@@ -19,10 +19,16 @@ export function adminClient(): SupabaseClient | null {
  * both are safe to repeat:
  *   - the status flip is guarded on `status = 'pending'`, so a second call
  *     changes nothing;
- *   - `apply_paid_pass` is idempotent (guarded on `applied_at`), and it is
- *     called every time — not only when the flip took effect — so a grant that
- *     failed after the flip is completed on the next call instead of being lost.
+ *   - the grant is re-run when this call flipped the row, or when the row was
+ *     paid but never applied — so a grant that failed right after the flip is
+ *     completed on the next call instead of being lost, and a top-up is never
+ *     granted twice.
  * Returns true when the entitlement is in place (now or already).
+ *
+ * Safety: the grant is re-run ONLY when the row just flipped to paid, or when a
+ * paid row was never applied (`applied_at` null, from migration 0011). On a row
+ * that is already granted we stop — so a duplicated webhook can never double-fire
+ * a top-up, even before 0011 is applied (when the column is absent we stop too).
  */
 export async function settlePass(
   admin: SupabaseClient,
@@ -35,8 +41,25 @@ export async function settlePass(
   if (info.paymentType) patch.payment_type = info.paymentType
   if (info.rawStatus) patch.raw_status = info.rawStatus
 
-  const { error: flipError } = await admin.from("passes").update(patch).eq("id", passId).eq("status", "pending")
+  const { data: flipped, error: flipError } = await admin
+    .from("passes")
+    .update(patch)
+    .eq("id", passId)
+    .eq("status", "pending")
+    .select("id")
   if (flipError) throw new Error(flipError.message)
+  const flipsNow = (flipped?.length ?? 0) > 0
+
+  if (!flipsNow) {
+    // Already paid. Re-run the grant only if it was never applied. Before 0011
+    // the column is absent, so we stop rather than risk a double grant.
+    const { data: row, error: readError } = await admin
+      .from("passes")
+      .select("applied_at")
+      .eq("id", passId)
+      .single()
+    if (readError || !row || row.applied_at != null) return false
+  }
 
   const { data, error } = await admin.rpc("apply_paid_pass", { p_pass_id: passId })
   if (error) throw new Error(error.message)
