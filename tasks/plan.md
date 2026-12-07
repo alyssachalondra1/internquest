@@ -195,3 +195,56 @@ C jalan, D menunggu keputusan.**
 - Boleh akun demo itu diisi data uji (1 lamaran) dan dipakai 1 aksi AI untuk demo poster reader?
 - Label `"Generate · 3 gems"` diperbaiki sekarang atau nanti?
 
+---
+
+# Plan — Sistem Langganan (T12, 7 Des 2026)
+
+Sumber: instruksi user 7 Des 2026 (blokir beli paket sama + upgrade prorata; kolom langganan di Profile + pop-up; audit SQL; harga coret per akun; push ke `main`). Status: **menunggu approval**.
+Skill: `planning-and-task-breakdown`, `security-and-hardening`, `frontend-ui-engineering`, `debugging-and-error-recovery` + `marketing/pricing` & `productivity/subscription-pricing-design`.
+
+## Temuan audit (read-only, 7 Des 2026)
+| Cek | Hasil |
+|---|---|
+| Periode langganan | **Tidak tersimpan.** `apply_paid_pass` hanya menimpa `plan`/`ai_credits`/`credits_reset_at`; tak ada awal periode. |
+| Basis reset tak konsisten | `apply_paid_pass` = `now()+1 month`; `consume_ai_credit` (0009) = `date_trunc('month',now())+1 month` → periode bergeser diam-diam. |
+| **Paket tak pernah lapse** | `consume_ai_credit` 0009 baris 132–147 mengisi ulang allowance plan saat `now()>=credits_reset_at` **tanpa pembayaran**. Bayar sekali = Plus/Pro selamanya. (Kebalikan dari "tidak terbarui"; yang benar-benar tidak ada = batas masa berlaku.) |
+| Beli paket sama 2× | Tak diblokir. Beli Plus 2× sebulan hanya menimpa `ai_credits`; uang kedua hangus. |
+| Upgrade | Tak ada prorata. Beli Pro saat masih Plus → plan ditimpa, sisa nilai Plus hangus, bayar penuh. |
+| Profile | Hanya baca kolom `plan`; tak ada masa berlaku / status upgrade. |
+| Diskon | Tak ada mekanisme harga coret. |
+
+## Keputusan model
+- **Periode** = `[plan_started_at, credits_reset_at]` (1 bulan). Tambah kolom `plan_started_at`; `credits_reset_at` = akhir periode (dipakai ulang, tanpa kolom baru).
+- **Plan efektif** = plan berbayar bila `credits_reset_at > now()`, else `free` — dihitung di `readQuota` (TS) dan `consume_ai_credit` (SQL). Periode habis → lapse ke Free (tutup kebocoran). Free tetap 3 aksi/hari.
+- **Blokir**: tak bisa beli plan yang sedang aktif; hanya boleh **upgrade** (plus→pro). Ditegakkan di `createCheckout` (server) + UI.
+- **Prorata upgrade**: `charge = round100( sisa_hari/total_hari × (harga_baru − harga_lama) )`; **akhir periode tidak berubah** (cukup bayar selisih untuk sisa bulan); allowance naik ke plan baru.
+- **Diskon per akun**: kolom `profiles.discount_percent` (default 0). `createCheckout` hitung & simpan `amount` setelah diskon (server-authoritative); UI tampil harga coret. Hanya berlaku akun itu.
+
+## Task List
+### Phase 1 — SQL
+- [ ] T12-1 `supabase/migrations/0010_subscription.sql`: kolom `plan_started_at`, `discount_percent`; `apply_paid_pass` (upgrade = pertahankan akhir periode + allowance baru; new/expired = periode penuh 1 bulan; topup tetap); `consume_ai_credit` (lapse plan kedaluwarsa ke free + buang blok refill; basis reset konsisten).
+### Phase 2 — Server
+- [ ] T12-2 `src/lib/plans.ts`: helper `prorataCharge`, `discountPrice`, tipe status langganan.
+- [ ] T12-3 `src/lib/quota.ts`: `readQuota` terapkan plan efektif (lapse) + ekspos `planEndsAt`/`planStartedAt`.
+- [ ] T12-4 `src/app/actions/payments.ts`: `createCheckout` tolak same-plan (`already_subscribed`), hitung prorata upgrade + diskon, simpan `amount`.
+### Phase 3 — UI
+- [ ] T12-5 `/pricing`: kartu upgrade vs perpanjang, harga coret, sisa bulan.
+- [ ] T12-6 Profile: kartu **Langganan** (plan aktif, masa berlaku, status upgrade, AI actions) + pop-up edukasi (native `<dialog>`).
+- [ ] T12-7 `UpgradeButton`: pesan blokir/upgrade + konfirmasi.
+### Checkpoint
+- [ ] `npm run build` + `npm run lint` hijau (lint pra-ada merah, dilaporkan).
+- [ ] SQL 0010 dijalankan user di produksi.
+- [ ] Commit + push ke `main` (approval user).
+
+## Risks and Mitigations
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Lapse mengagetkan user bayar lama | Med | Periode aktif dihormati; hanya habis yang lapse |
+| Migrasi salah jalan | High | `0010` idempoten (`add column if not exists`), dijalankan user di SQL Editor |
+| Prorata salah hitung | Med | Fungsi murni + self-check `assert` di `plans.ts` |
+| Diskon bocor ke user lain | High | Dihitung server-side dari kolom `profiles` milik user itu; UI tak dipercaya |
+
+## Open Questions
+- Boleh push ke `main` (override §7.5) — dikonfirmasi user di instruksi; tetap minta approval final sebelum push.
+- Angka `discount_percent` untuk akun mana — user isi manual di DB, atau ada daftar? (default: user set sendiri).
+

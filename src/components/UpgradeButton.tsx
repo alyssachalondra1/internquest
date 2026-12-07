@@ -36,6 +36,11 @@ export function UpgradeButton({
         window.location.href = "/login?mode=signup"
         return
       }
+      if (res.error === "already_subscribed" || res.error === "not_upgrade") {
+        // A business rule, not a failure: show the server's sentence as it is.
+        setMsg(res.message ?? "This purchase is not available right now.")
+        return
+      }
       // Show what the server actually said. A generic message hides the reason
       // (wrong key, sandbox vs live, account not approved) and costs a round trip.
       setMsg(

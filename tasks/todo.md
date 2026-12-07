@@ -212,3 +212,21 @@ selebar 1088px tanpa gaya, label dan kartu "live" nyaris tak terbaca.
 - [ ] **Sisa:** `/login` baru diukur sampai step password; step *magic link* dan *reset* belum dicek kontrasnya.
 - [ ] **Sisa:** belum ada tes otomatis — skrip audit kontras masih sekali pakai di luar repo (`cache/scratch/sloeshots/audit.mjs`). Kalau mau dijaga, pindahkan ke repo + jadikan perintah npm.
 - [ ] **Sisa:** belum di-push/deploy; masih kerja lokal di branch `ai-development`.
+
+## T12 — Sistem langganan (7 Des 2026)
+Rencana: `tasks/plan.md` (Plan — Sistem Langganan).
+- [x] **T12-1** Migrasi `0010_subscription.sql`: `discount_percent`; `apply_paid_pass` (upgrade pertahankan akhir periode, renewal extend, new/lapsed = bulan baru, topup tetap); `consume_ai_credit` (lapse plan kedaluwarsa → free, blok refill tanpa bayar dihapus, basis reset konsisten).
+- [x] **T12-2** `plans.ts`: `remainingRatio`/`prorataCharge`/`discountPrice`/`rupiah`/`fmtDate`/`daysLeft` + self-check dev-only.
+- [x] **T12-3** `quota.ts`: plan efektif (lapse) + `planEndsAt`.
+- [x] **T12-4** `payments.ts`: blokir same-plan + downgrade (`already_subscribed`/`not_upgrade`), prorata upgrade, diskon per akun (server-side).
+- [x] **T12-5** `/pricing`: kartu aktif vs upgrade, harga coret, catatan sisa bulan + FAQ aturan.
+- [x] **T12-6** Profile: kartu **Subscription** + pop-up edukasi (`SubscriptionCard`, modal `iq-modal`).
+- [x] **T12-7** `UpgradeButton`: pesan blokir/upgrade ditampilkan apa adanya.
+- [x] Verifikasi: `npm run build` hijau (19 route, TS OK); `npm run lint` 85 masalah, **nol** di file yang diubah; smoke `/pricing` + `/` = 200.
+- [ ] **Wajib (user):** jalankan `supabase/migrations/0010_subscription.sql` di Supabase (SQL Editor). Sebelum ini dijalankan, perilaku lama masih jalan (tanpa error, tapi fitur baru dorman).
+- [ ] Push ke `main` + `ai-development`.
+
+### Verifikasi T12 (bukti)
+- Build: `✓ Compiled successfully`, `Finished TypeScript`, 19/19 static pages.
+- Lint: 85 masalah (81 error, 4 warning) — semua pra-ada (`ai.ts`, `sound.ts`, `StatusActions`, `StreakCelebration`, `privacy`, `profile` 3× `any`) ; 0 di `plans.ts`/`quota.ts`/`payments.ts`/`midtrans.ts`/`SubscriptionCard`/`UpgradeButton`/`pricing/page`.
+- Runtime: `GET /pricing` 200, `GET /` 200; HTML memuat harga + FAQ "Sudah langganan".

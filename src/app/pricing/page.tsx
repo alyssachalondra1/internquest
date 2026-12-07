@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server"
 import { readQuota, planCredits } from "@/lib/quota"
 import { isConfigured } from "@/lib/midtrans"
 import { syncPendingMidtransPasses } from "@/lib/pass-settle"
-import { PLAN_PRICE_USD_TEXT } from "@/lib/plans"
+import { PLAN_PRICE, PLAN_PRICE_USD_TEXT, prorataCharge, discountPrice, rupiah, fmtDate, daysLeft, type SubPlanId } from "@/lib/plans"
 import { polarConfigured } from "@/lib/polar"
 
 export const metadata = {
@@ -99,6 +99,10 @@ const QUESTIONS = [
     q: "How do I pay",
     a: "In Indonesia, pay by GoPay or virtual account (Mandiri, BNI, BRI, Permata, CIMB Niaga). From outside Indonesia, pay in US dollars by card, Apple Pay or Google Pay. Your plan starts as soon as the payment clears, and the month runs from that moment. You can also top up extra AI actions without changing your plan.",
   },
+  {
+    q: "Sudah langganan, bisa beli lagi bulan ini",
+    a: "Paket yang sedang berjalan tidak bisa dibeli dua kali dalam bulan yang sama, supaya kamu tidak membayar dobel. Kamu bisa upgrade ke paket lebih tinggi kapan saja — langsung aktif dan hanya membayar selisih prorata untuk sisa bulan, tanpa mengubah tanggal berakhir. Perpanjang saat masa berlaku hampir habis.",
+  },
 ]
 
 export default async function Pricing({ searchParams }: { searchParams: Promise<{ currency?: string; paid?: string }> }) {
@@ -132,6 +136,36 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
   const checkoutLive = isConfigured()
 
   const planActive = !!quota && quota.plan !== "free"
+  const activePlan = planActive && quota ? (quota.plan as SubPlanId) : null
+  const endsAt = quota?.planEndsAt ?? null
+
+  /* Per-account strikethrough price. Read separately so the page still renders
+     before migration 0010 lands. Applied server-side in createCheckout too. */
+  let discountPercent = 0
+  if (user) {
+    try {
+      const { data } = await supabase.from("profiles").select("discount_percent").eq("id", user.id).single()
+      discountPercent = Math.min(100, Math.max(0, Math.round(Number((data as { discount_percent?: number } | null)?.discount_percent ?? 0) || 0)))
+    } catch {}
+  }
+
+  /* The IDR price a logged-in buyer sees: a prorated difference when upgrading
+     mid-month, else the list price, with the account discount applied last.
+     Null means "show the public listed price" (Free plan, logged out, active). */
+  type CardPrice = { amount: number; strike?: number; note?: string }
+  function cardPrice(planId: SubPlanId | undefined): CardPrice | null {
+    if (!planId || usd || !user || !checkoutLive || activePlan === planId) return null
+    if (activePlan && activePlan !== "pro" && planId === "pro") {
+      return {
+        amount: discountPrice(prorataCharge("plus", "pro", endsAt!), discountPercent),
+        strike: PLAN_PRICE.pro,
+        note: `Upgrade dari Plus · sisa ${daysLeft(endsAt!)} hari, hanya bayar selisih`,
+      }
+    }
+    const base = PLAN_PRICE[planId]
+    const amount = discountPrice(base, discountPercent)
+    return discountPercent > 0 ? { amount, strike: base, note: `Diskon akun ${discountPercent}%` } : { amount }
+  }
 
   return (
     <main className="iq-lp iq-pr">
@@ -236,10 +270,19 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
                 <h2>{p.name}</h2>
                 {p.featured && <span className="iq-pr__tag">Most picked</span>}
               </div>
-              <div className="iq-pr__price">
-                <span className="iq-pr__amount">{usd ? p.usd : p.idr}</span>
-                <span className="iq-pr__cadence">{p.cadence}</span>
-              </div>
+              {(() => {
+                const cp = cardPrice(p.planId)
+                return (
+                  <>
+                    <div className="iq-pr__price">
+                      {cp?.strike ? <span className="iq-pr__was">{rupiah(cp.strike)}</span> : null}
+                      <span className="iq-pr__amount">{cp ? rupiah(cp.amount) : usd ? p.usd : p.idr}</span>
+                      <span className="iq-pr__cadence">{p.cadence}</span>
+                    </div>
+                    {cp?.note && <p className="iq-pr__pricenote">{cp.note}</p>}
+                  </>
+                )
+              })()}
               <p className="iq-pr__blurb">{p.blurb}</p>
               {p.name === "Free" ? (
                 <Link className={"iq-btn " + (p.featured ? "iq-btn--primary" : "iq-btn--ghost")} href={p.href}>
@@ -247,7 +290,17 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
                 </Link>
               ) : usd ? (
                 p.planId && polarLive && user ? (
-                  <UpgradeButton plan={p.planId} label={p.cta} featured={p.featured} provider="polar" />
+                  activePlan === p.planId ? (
+                    <span className="iq-btn iq-btn--ghost" aria-disabled="true">
+                      Aktif{endsAt ? ` s/d ${fmtDate(endsAt)}` : ""}
+                    </span>
+                  ) : activePlan ? (
+                    <span className="iq-btn iq-btn--ghost" aria-disabled="true">
+                      Menunggu periode berakhir
+                    </span>
+                  ) : (
+                    <UpgradeButton plan={p.planId} label={p.cta} featured={p.featured} provider="polar" />
+                  )
                 ) : user ? (
                   <span className="iq-btn iq-btn--ghost" aria-disabled="true">
                     Card payment opens soon
@@ -261,8 +314,18 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
                 <Link className={"iq-btn " + (p.featured ? "iq-btn--primary" : "iq-btn--ghost")} href={p.href}>
                   {p.cta}
                 </Link>
+              ) : activePlan === p.planId ? (
+                <span className="iq-btn iq-btn--ghost" aria-disabled="true">
+                  Aktif{endsAt ? ` s/d ${fmtDate(endsAt)}` : ""}
+                </span>
+              ) : activePlan === "pro" ? (
+                <span className="iq-btn iq-btn--ghost" aria-disabled="true">Paket lebih rendah</span>
               ) : (
-                <UpgradeButton plan={p.planId ?? "plus"} label={p.cta} featured={p.featured} />
+                <UpgradeButton
+                  plan={p.planId ?? "plus"}
+                  label={activePlan === "plus" && p.planId === "pro" ? "Upgrade ke Pro" : p.cta}
+                  featured={p.featured}
+                />
               )}
               <ul className="iq-pr__list">
                 {p.features.map((f) => (

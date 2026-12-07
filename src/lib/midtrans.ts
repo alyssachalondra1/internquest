@@ -46,9 +46,12 @@ export async function createSnapTransaction(args: {
   amount: number
   customer: { name?: string | null; email?: string | null }
   appUrl: string
+  /** Item name shown on the Midtrans page; defaults to "<plan> — 1 month". */
+  itemName?: string
 }): Promise<SnapResult> {
   if (!isConfigured()) throw new Error("MIDTRANS_NOT_CONFIGURED")
 
+  const defaultName = args.plan === "topup" ? PLAN_LABEL.topup : `${PLAN_LABEL[args.plan]} — 1 month`
   const body = {
     transaction_details: { order_id: args.orderId, gross_amount: args.amount },
     item_details: [
@@ -56,7 +59,7 @@ export async function createSnapTransaction(args: {
         id: args.plan,
         price: args.amount,
         quantity: 1,
-        name: args.plan === "topup" ? PLAN_LABEL.topup : `${PLAN_LABEL[args.plan]} — 1 month`,
+        name: args.itemName || defaultName,
       },
     ],
     // Six channels only: GoPay, Mandiri (echannel), BNI, BRI, Permata, CIMB. QRIS and BSI stay off.

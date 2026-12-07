@@ -4,6 +4,7 @@ import { Momo } from "@/components/Momo"
 import { MomoFace } from "@/components/MascotAvatar"
 import { isMascot, moodOf } from "@/lib/mascot"
 import { ProfileExtras } from "@/components/ProfileExtras"
+import { SubscriptionCard } from "@/components/SubscriptionCard"
 import { DeleteAccountButton } from "@/components/DeleteAccountButton"
 import { LogoutButton } from "@/components/LogoutButton"
 import { StreakCelebration } from "@/components/StreakCelebration"
@@ -58,11 +59,14 @@ export default async function ProfilePage() {
     portfolio = (data as any) ?? null
   } catch {}
 
-  // Plan is read separately so the page still renders if the column is missing.
-  let plan = "free"
+  // Effective plan comes from the quota read (a lapsed subscription is Free).
+  const plan = quota.plan
+  // Per-account discount for the strikethrough price; read separately so the
+  // page still renders before migration 0010 adds the column.
+  let discountPercent = 0
   try {
-    const { data } = await supabase.from("profiles").select("plan").eq("id", user.id).single()
-    plan = ((data as any)?.plan as string) || "free"
+    const { data } = await supabase.from("profiles").select("discount_percent").eq("id", user.id).single()
+    discountPercent = Math.min(100, Math.max(0, Math.round(Number((data as any)?.discount_percent ?? 0) || 0)))
   } catch {}
 
   const level = profile?.level ?? 1
@@ -104,6 +108,7 @@ export default async function ProfilePage() {
             <div className="iq-field"><span className="iq-field__k">Email</span><span className="iq-field__v">{profile?.email || user?.email}</span></div>
             <div className="iq-field"><span className="iq-field__k">Level</span><span className="iq-field__v">{level}</span></div>
           </div>
+          <SubscriptionCard plan={plan} planEndsAt={quota.planEndsAt} discountPercent={discountPercent} credits={quota.credits} dailyLeft={quota.dailyAiLeft} />
           <ProfileExtras hasCv={hasCv} cvName={cvName} interests={extra?.interests ?? null} hasPortfolio={hasPortfolio} portfolioName={portfolioName} avatarUrl={profile?.avatar_url ?? null} plan={plan} />
           <div className="iq-card iq-card__pad iq-mobile-only">
             <h3 className="mb-4">Account</h3>

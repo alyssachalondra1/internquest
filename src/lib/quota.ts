@@ -18,6 +18,8 @@ export type Quota = {
   dailyAiLeft: number | null
   dailyReadLeft: number | null
   dailyResetAt: string | null
+  /* Paid plans only: when the current subscription month ends. Null on Free. */
+  planEndsAt: string | null
 }
 
 export function planCredits(plan: string | null | undefined): number {
@@ -54,20 +56,26 @@ export async function readQuota(supabase: SupabaseClient, userId: string): Promi
     }
   }
 
-  const plan = (data?.plan as string | null) ?? "free"
+  const storedPlan = (data?.plan as string | null) ?? "free"
+  const resetAt = (data?.credits_reset_at as string | null) ?? null
   /* Before migration 0009 the stored unit is gems (3 gems = 1 action), so a
      balance read from the old column is converted: the number the UI shows is
      actions either way, and a deploy that lands before the SQL is not wrong. */
   const toActions = (n: number) => (topupCol === "gems" ? Math.floor(n / 3) : n)
   const topup = toActions((data?.[topupCol] as number | null) ?? 0)
 
-  if (plan === "free") {
+  /* A paid plan is effective only while its month is running; an elapsed one has
+     lapsed back to Free (migration 0010). The app must show what the debit RPC
+     enforces, so a lapsed account is treated as Free here too. */
+  const paidActive = storedPlan !== "free" && !!resetAt && new Date(resetAt).getTime() > Date.now()
+
+  if (!paidActive) {
     const dailyReset = (data?.daily_reset_at as string | null) ?? null
     const fresh = !dailyReset || new Date(dailyReset).getTime() <= Date.now()
     const usedAi = fresh ? 0 : ((data?.daily_ai_used as number | null) ?? 0)
     const usedRead = fresh ? 0 : ((data?.daily_read_used as number | null) ?? 0)
     return {
-      plan,
+      plan: "free",
       // Free has no monthly allowance; only the daily window and top-up actions.
       credits: topup,
       topup,
@@ -75,22 +83,21 @@ export async function readQuota(supabase: SupabaseClient, userId: string): Promi
       dailyAiLeft: Math.max(0, FREE_DAILY_ACTIONS - usedAi),
       dailyReadLeft: Math.max(0, FREE_DAILY_READS - usedRead),
       dailyResetAt: dailyReset,
+      planEndsAt: null,
     }
   }
 
-  const resetAt = data?.credits_reset_at as string | null
-  const resetDue = !resetAt || new Date(resetAt).getTime() <= Date.now()
-  const monthly = resetDue ? planCredits(plan) : toActions((data?.ai_credits as number | null) ?? 0)
-  const shotCredits = resetDue ? -1 : ((data?.ai_shot_credits as number | null) ?? -1)
-
   return {
-    plan,
-    credits: monthly + topup,
+    plan: storedPlan,
+    // The allowance is written by apply_paid_pass and debited in place; read it
+    // as-is — the monthly refill is gone, the period gate above replaces it.
+    credits: toActions((data?.ai_credits as number | null) ?? 0) + topup,
     topup,
-    shotCredits,
+    shotCredits: (data?.ai_shot_credits as number | null) ?? -1,
     dailyAiLeft: null,
     dailyReadLeft: null,
     dailyResetAt: null,
+    planEndsAt: resetAt,
   }
 }
 
