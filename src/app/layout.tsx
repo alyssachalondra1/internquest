@@ -14,30 +14,30 @@ export const metadata: Metadata = {
     template: "%s \u00b7 Sloe",
   },
   description:
-    "Sloe menyimpan semua lamaran kerjamu di satu tempat: screenshot poster jadi daftar lamaran, pengingat deadline, skor kecocokan CV, dan draf surat lamaran. Gratis untuk mulai.",
+    "Sloe keeps every job application in one place: a poster screenshot becomes a tracked job, with deadline reminders, a CV match score and cover letter drafts. Free to start.",
   applicationName: "Sloe",
   openGraph: {
     type: "website",
     siteName: "Sloe",
-    title: "Sloe \u00b7 Semua lamaran kerjamu di satu tempat",
+    title: "Sloe \u00b7 Every job application in one place",
     description:
-      "Screenshot poster lowongan, Sloe yang mencatat. Pengingat deadline, skor kecocokan CV, dan draf surat lamaran. Gratis untuk mulai.",
+      "Screenshot a job poster and Sloe logs it. Deadline reminders, a CV match score and cover letter drafts. Free to start.",
     url: SITE_URL,
-    locale: "id_ID",
+    locale: "en_US",
     images: ["/og.png"],
   },
   twitter: {
     card: "summary_large_image",
     images: ["/og.png"],
-    title: "Sloe \u00b7 Semua lamaran kerjamu di satu tempat",
+    title: "Sloe \u00b7 Every job application in one place",
     description:
-      "Screenshot poster lowongan, Sloe yang mencatat. Pengingat deadline, skor kecocokan CV, dan draf surat lamaran.",
+      "Screenshot a job poster and Sloe logs it. Deadline reminders, a CV match score and cover letter drafts.",
   },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

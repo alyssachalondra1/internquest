@@ -38,7 +38,7 @@ export function LoadingTips({
   if (!active || i === null) return null
   return (
     <p className={"iq-tips" + (compact ? " iq-tips--compact" : "")} role="status" aria-live="polite">
-      <b>Tips Momo</b>
+      <b>Momo tip</b>
       <span key={i} className="iq-tips__txt">
         {SLOE_TIPS[i]}
       </span>

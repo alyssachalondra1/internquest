@@ -8,8 +8,11 @@ import { GroupAddModal } from "@/components/GroupAddModal"
 import { csx } from "@/lib/csx"
 import { accentAt, deadlineChip, externalHref, fmtRange, fmtShort, guessDomain } from "@/lib/helpers"
 import {
+  ALL_CITIES,
   ALL_COMPANIES,
   ALL_MAJORS,
+  cityOptionsOf,
+  matchesSearch,
   PAGE_SIZE,
   companyOptionsOf,
   majorOptionsOf,
@@ -63,10 +66,21 @@ export function GroupDetailClient({
   /* Filter Jurusan + Jenis Perusahaan (dipakai bersamaan, real-time) DAN jendela
      paginasi disimpan dalam satu state: mengganti filter mengembalikan batch ke
      halaman pertama tanpa efek samping (menghindari setState di dalam useEffect). */
-  const [view, setView] = useState({ major: ALL_MAJORS as string, company: ALL_COMPANIES as string, visible: PAGE_SIZE })
-  const { major, company, visible } = view
-  const setMajor = (m: string) => setView({ major: m, company, visible: PAGE_SIZE })
-  const setCompany = (c: string) => setView({ major, company: c, visible: PAGE_SIZE })
+  const [view, setView] = useState({
+    major: ALL_MAJORS as string,
+    company: ALL_COMPANIES as string,
+    query: "",
+    city: ALL_CITIES as string,
+    visible: PAGE_SIZE,
+  })
+  const { major, company, query, city, visible } = view
+  const setMajor = (m: string) => setView((v) => ({ ...v, major: m, visible: PAGE_SIZE }))
+  const setCompany = (c: string) => setView((v) => ({ ...v, company: c, visible: PAGE_SIZE }))
+  const setQuery = (q: string) => setView((v) => ({ ...v, query: q.slice(0, 80), visible: PAGE_SIZE }))
+  const setCity = (c: string) => setView((v) => ({ ...v, city: c, visible: PAGE_SIZE }))
+  const resetFilters = () =>
+    setView({ major: ALL_MAJORS, company: ALL_COMPANIES, query: "", city: ALL_CITIES, visible: PAGE_SIZE })
+  const anyFilter = major !== ALL_MAJORS || company !== ALL_COMPANIES || query.trim() !== "" || city !== ALL_CITIES
   const setVisible = (n: number | ((prev: number) => number)) =>
     setView((v) => ({ ...v, visible: typeof n === "function" ? n(v.visible) : n }))
 
@@ -75,7 +89,8 @@ export function GroupDetailClient({
 
   const majors = majorOptionsOf(internships)
   const companies = companyOptionsOf(internships)
-  const filtered = internships.filter((it) => matchesFilters(it, major, company))
+  const cities = cityOptionsOf(internships)
+  const filtered = internships.filter((it) => matchesFilters(it, major, company) && matchesSearch(it, query, city))
   const shown = filtered.slice(0, visible)
 
   function copyCode() {
@@ -190,8 +205,30 @@ export function GroupDetailClient({
 
       {internships.length > 0 && (
         <div className="iq-filters mb-4">
+          <div className="iq-gsearch">
+            <label className="iq-gsearch__q">
+              <Icon name="ic-search" className="ic ic-16" />
+              <input
+                type="search"
+                className="iq-input"
+                placeholder="Search role or company, e.g. data analyst, Astra"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search jobs in this group"
+              />
+            </label>
+            {cities.length > 2 && (
+              <select className="iq-input iq-gsearch__city" value={city} onChange={(e) => setCity(e.target.value)} aria-label="Filter by city">
+                {cities.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
           <div className="iq-filter">
-            <span className="iq-filter__k">Jurusan</span>
+            <span className="iq-filter__k">Major</span>
             <div className="iq-chips" role="group" aria-label="Filter jurusan">
               {majors.map((m) => (
                 <button
@@ -209,7 +246,7 @@ export function GroupDetailClient({
 
           {companies.length > 1 && (
             <div className="iq-filter">
-              <span className="iq-filter__k">Jenis perusahaan</span>
+              <span className="iq-filter__k">Company type</span>
               <div className="iq-chips" role="group" aria-label="Filter jenis perusahaan">
                 {companies.map((c) => (
                   <button
@@ -229,6 +266,14 @@ export function GroupDetailClient({
           <div className="iq-filter__foot">
             <span className="muted" style={csx("font-size:12px")}>
               {filtered.length} of {internships.length} jobs match
+              {anyFilter && (
+                <>
+                  {" · "}
+                  <button type="button" className="iq-link" onClick={resetFilters}>
+                    Clear filters
+                  </button>
+                </>
+              )}
             </span>
             <span className="muted" style={csx("font-size:12px")}>
               {groupSaveLabel(quota)}

@@ -7,14 +7,14 @@ import { cleanPostUrl, isUgcPlatform, isUgcTier, tierForViews, UGC_TIERS } from 
 export type UgcSubmitResult = { ok: true } | { ok: false; message: string }
 
 const MESSAGES: Record<string, string> = {
-  not_logged_in: "Masuk dulu ke akunmu, lalu kirim lagi.",
-  bad_platform: "Pilih platform tempat kamu memposting.",
-  bad_url: "Link postingan tidak cocok dengan platform yang dipilih. Salin link langsung dari tombol Bagikan.",
-  bad_tier: "Pilih tingkat hadiah yang sesuai jumlah views.",
-  pending_exists: "Klaimmu sebelumnya masih ditinjau. Tunggu hasilnya dulu ya.",
-  too_many: "Kamu sudah mengirim 3 klaim hari ini. Coba lagi besok.",
-  duplicate_url: "Postingan ini sudah pernah diklaim.",
-  tier_not_higher: "Kamu sudah pernah dapat hadiah di tingkat ini. Klaim lagi saat views naik ke tingkat berikutnya.",
+  not_logged_in: "Log in first, then send it again.",
+  bad_platform: "Choose the platform you posted on.",
+  bad_url: "The post link does not match the platform you chose. Copy the link straight from the Share button.",
+  bad_tier: "Choose the reward tier that matches your views.",
+  pending_exists: "Your previous claim is still being reviewed. Please wait for the result first.",
+  too_many: "You have sent 3 claims today. Try again tomorrow.",
+  duplicate_url: "This post has already been claimed.",
+  tier_not_higher: "You already received this tier. Claim again when your views reach the next one.",
 }
 
 /* Mengirim klaim UGC. Semua aturan (satu klaim menunggu, 3 per hari, link unik,
@@ -34,7 +34,7 @@ export async function submitUgcClaim(input: {
   const views = Math.max(0, Math.min(2_000_000_000, Math.floor(Number(input?.views) || 0)))
   const tier = tierForViews(views)
   if (!tier || !isUgcTier(tier)) {
-    return { ok: false, message: `Views minimal ${UGC_TIERS[0].minViews.toLocaleString("id-ID")} untuk mulai klaim.` }
+    return { ok: false, message: `You need at least ${UGC_TIERS[0].minViews.toLocaleString("en-US")} views to claim.` }
   }
 
   const supabase = await createClient()
@@ -49,10 +49,10 @@ export async function submitUgcClaim(input: {
     p_tier: tier,
     p_views: views,
   })
-  if (error) return { ok: false, message: "Klaim belum bisa dikirim sekarang. Coba lagi sebentar." }
+  if (error) return { ok: false, message: "The claim cannot be sent right now. Try again in a moment." }
 
   const res = (data ?? {}) as { ok?: boolean; error?: string }
-  if (!res.ok) return { ok: false, message: MESSAGES[res.error ?? ""] ?? "Klaim belum bisa dikirim." }
+  if (!res.ok) return { ok: false, message: MESSAGES[res.error ?? ""] ?? "The claim could not be sent." }
 
   revalidatePath("/profile")
   return { ok: true }

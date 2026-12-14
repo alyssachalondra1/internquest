@@ -19,9 +19,9 @@ export type UgcClaimRow = {
 }
 
 const STATUS: Record<UgcClaimRow["status"], string> = {
-  pending: "Ditinjau",
-  approved: "Disetujui",
-  rejected: "Ditolak",
+  pending: "In review",
+  approved: "Approved",
+  rejected: "Rejected",
 }
 
 /* Kartu kampanye UGC di Profile: aturan singkat, tingkat hadiah, form klaim,
@@ -45,7 +45,7 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
     try {
       const res = await submitUgcClaim({ platform, postUrl: url, views: viewsNum })
       if (res.ok) {
-        setMsg({ tone: "ok", text: "Klaim terkirim. Tim Sloe meninjau dalam 1 sampai 2 hari kerja." })
+        setMsg({ tone: "ok", text: "Claim sent. The Sloe team reviews it within 1 to 2 working days." })
         setUrl("")
         setViews("")
         router.refresh()
@@ -53,7 +53,7 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
         setMsg({ tone: "err", text: res.message })
       }
     } catch {
-      setMsg({ tone: "err", text: "Klaim belum bisa dikirim sekarang. Coba lagi sebentar." })
+      setMsg({ tone: "err", text: "The claim cannot be sent right now. Try again in a moment." })
     } finally {
       setBusy(false)
     }
@@ -61,27 +61,27 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
 
   return (
     <div className="iq-card iq-card__pad" id="campaign">
-      <h3 className="mb-2">Posting soal Sloe, dapat Premium gratis</h3>
+      <h3 className="mb-2">Post about Sloe, get Premium free</h3>
       <p className="muted mb-4" style={csx("font-size:13px")}>
-        Bikin video, foto, atau thread jujur soal pengalamanmu pakai Sloe di TikTok, Instagram, X, Threads, atau YouTube. Sebut
-        atau tag Sloe (@sloe.my.id). Kalau views-nya tembus target, klaim hadiahnya di sini.
+        Make an honest video, photo or thread about using Sloe on TikTok, Instagram, X, Threads or YouTube. Mention or tag
+        Sloe (@sloe.my.id). When your views pass a target, claim the reward here.
       </p>
 
       <ul className="iq-ugc__tiers">
         {UGC_TIERS.map((t) => (
           <li key={t.id} className={tier === t.id ? "is-hit" : undefined}>
-            <b>{t.minViews.toLocaleString("id-ID")}+ views</b>
+            <b>{t.minViews.toLocaleString("en-US")}+ views</b>
             <span>{t.reward}</span>
           </li>
         ))}
       </ul>
       <p className="muted mb-4" style={csx("font-size:12px")}>
-        Naik tingkat? Klaim lagi dengan link yang sama atau postingan baru, kamu dapat selisihnya. Satu postingan hanya bisa
-        diklaim sekali. Postingan harus publik dan masih tayang saat ditinjau.
+        Reached the next tier? Claim again with a new post and you get the extra days. Each post can be claimed once. The post
+        must be public and still live when we review it.
       </p>
 
       {pending ? (
-        <p className="iq-promo__msg is-ok">Klaimmu sedang ditinjau. Kamu bisa kirim klaim baru setelah ada hasilnya.</p>
+        <p className="iq-promo__msg is-ok">Your claim is in review. You can send a new one once it has a result.</p>
       ) : (
         <form className="iq-ugc__form" onSubmit={submit}>
           <label className="iq-promo__label" htmlFor="ugc-platform">
@@ -95,7 +95,7 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
             ))}
           </select>
           <label className="iq-promo__label" htmlFor="ugc-url">
-            Link postingan
+            Post link
           </label>
           <input
             id="ugc-url"
@@ -104,12 +104,12 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
             inputMode="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://www.tiktok.com/@kamu/video/..."
+            placeholder="https://www.tiktok.com/@you/video/..."
             maxLength={500}
             required
           />
           <label className="iq-promo__label" htmlFor="ugc-views">
-            Jumlah views sekarang
+            Views right now
           </label>
           <input
             id="ugc-views"
@@ -117,14 +117,14 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
             inputMode="numeric"
             value={views}
             onChange={(e) => setViews(e.target.value.replace(/\D/g, "").slice(0, 10))}
-            placeholder="Contoh: 2500"
+            placeholder="e.g. 2500"
             required
           />
           <p className="muted" style={csx("font-size:12px;margin:0")}>
-            {tier ? `Kamu bisa klaim: ${tierLabel(tier)}` : `Minimal ${UGC_TIERS[0].minViews.toLocaleString("id-ID")} views untuk mulai klaim.`}
+            {tier ? `You can claim: ${tierLabel(tier)}` : `You need at least ${UGC_TIERS[0].minViews.toLocaleString("en-US")} views to claim.`}
           </p>
           <button className="iq-btn iq-btn--primary iq-btn--sm" type="submit" disabled={busy || !tier || url.trim().length < 12}>
-            {busy ? "Mengirim..." : "Kirim klaim"}
+            {busy ? "Sending..." : "Send claim"}
           </button>
         </form>
       )}
@@ -137,7 +137,7 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
 
       {claims.length > 0 && (
         <div className="mt-4">
-          <h4 className="mb-2" style={csx("font-size:14px")}>Klaim kamu</h4>
+          <h4 className="mb-2" style={csx("font-size:14px")}>Your claims</h4>
           <ul className="iq-ugc__claims">
             {claims.map((c) => (
               <li key={c.id}>

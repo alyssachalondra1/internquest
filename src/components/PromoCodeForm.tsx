@@ -20,11 +20,11 @@ export function PromoCodeForm({ loggedIn, initialCode = "" }: { loggedIn: boolea
     return (
       <div className="iq-promo">
         <p className="muted" style={csx("margin:0;font-size:13px")}>
-          Punya kode promo{initialCode ? ` (${initialCode})` : ""}? Buat akun gratis dulu, lalu buka halaman harga lagi untuk
-          memakainya.
+          Have a promo code{initialCode ? ` (${initialCode})` : ""}? Create a free account first, then come back to this page to
+          use it.
         </p>
         <Link className="iq-btn iq-btn--ghost iq-btn--sm" href={"/login?mode=signup&next=" + encodeURIComponent(next)}>
-          Daftar gratis
+          Sign up free
         </Link>
       </div>
     )
@@ -38,13 +38,13 @@ export function PromoCodeForm({ loggedIn, initialCode = "" }: { loggedIn: boolea
       const res = await redeemPromoCode(code)
       if (res.ok) {
         const planName = res.plan === "pro" ? "Sloe Pro" : "Sloe Plus"
-        setMsg({ tone: "ok", text: `${planName} aktif sampai ${res.until ? fmtDate(res.until) : "akhir masa promo"}.` })
+        setMsg({ tone: "ok", text: `${planName} is active until ${res.until ? fmtDate(res.until) : "the end of the promo"}.` })
         router.refresh()
       } else {
         setMsg({ tone: "err", text: res.message })
       }
     } catch {
-      setMsg({ tone: "err", text: "Kode promo belum bisa dipakai sekarang. Coba lagi sebentar." })
+      setMsg({ tone: "err", text: "The promo code cannot be used right now. Try again in a moment." })
     } finally {
       setBusy(false)
     }
@@ -53,7 +53,7 @@ export function PromoCodeForm({ loggedIn, initialCode = "" }: { loggedIn: boolea
   return (
     <form className="iq-promo" onSubmit={submit}>
       <label className="iq-promo__label" htmlFor="promo-code">
-        Kode promo
+        Promo code
       </label>
       <div className="iq-promo__row">
         <input
@@ -61,12 +61,12 @@ export function PromoCodeForm({ loggedIn, initialCode = "" }: { loggedIn: boolea
           className="iq-input"
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
-          placeholder="Contoh: MOMO30"
+          placeholder="e.g. SLOE30"
           autoComplete="off"
           maxLength={32}
         />
         <button className="iq-btn iq-btn--primary iq-btn--sm" type="submit" disabled={busy || code.trim().length < 3}>
-          {busy ? "Memeriksa..." : "Pakai"}
+          {busy ? "Checking..." : "Apply"}
         </button>
       </div>
       {msg && (

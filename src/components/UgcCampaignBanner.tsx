@@ -50,21 +50,21 @@ export function UgcCampaignBanner() {
   const first = UGC_TIERS[0]
   const top = UGC_TIERS[UGC_TIERS.length - 1]
   return (
-    <div className="iq-ugcband" role="region" aria-label="Kampanye kreator Sloe">
+    <div className="iq-ugcband" role="region" aria-label="Sloe creator campaign">
       <span className="iq-ugcband__momo" aria-hidden="true">
         <Mascot src="/momoface5.png" fluid alt="" />
       </span>
       <p className="iq-ugcband__txt">
-        <b>Posting soal Sloe, dapat Premium gratis.</b>{" "}
+        <b>Post about Sloe, get Premium free.</b>{" "}
         <span>
-          Tembus {first.minViews.toLocaleString("id-ID")} views untuk {first.reward}, sampai {top.reward} di{" "}
-          {top.minViews.toLocaleString("id-ID")} views.
+          Pass {first.minViews.toLocaleString("en-US")} views for {first.reward}, up to {top.reward} at{" "}
+          {top.minViews.toLocaleString("en-US")} views.
         </span>
       </p>
       <Link className="iq-btn iq-btn--primary iq-btn--sm" href="/profile#campaign">
-        Ikut kampanye
+        Join the campaign
       </Link>
-      <button className="iq-ugcband__x" onClick={close} aria-label="Sembunyikan selama 7 hari">
+      <button className="iq-ugcband__x" onClick={close} aria-label="Hide for 7 days">
         <Icon name="ic-close" className="ic ic-16" />
       </button>
     </div>

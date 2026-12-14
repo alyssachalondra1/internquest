@@ -66,6 +66,60 @@ export function matchesFilters(job: TaggedJob, major: string, company: string): 
   return true
 }
 
+/* ---------- Cari + kota (filter ringkas di grup) ----------
+   Sengaja lebih sederhana dari AI Job Finder: satu kotak kata kunci dan satu
+   pilihan kota, dicocokkan di browser terhadap data yang sudah dimuat. */
+export const ALL_CITIES = "All cities"
+
+const CITY_ALIASES: Array<[RegExp, string]> = [
+  [/jakarta/i, "Jakarta"],
+  [/tangerang|bsd|serpong/i, "Tangerang"],
+  [/bekasi|cikarang|cibitung/i, "Bekasi"],
+  [/bandung|cimahi/i, "Bandung"],
+  [/surabaya|sidoarjo/i, "Surabaya"],
+  [/bogor|depok/i, "Bogor / Depok"],
+  [/yogyakarta|jogja|sleman/i, "Yogyakarta"],
+  [/semarang/i, "Semarang"],
+  [/batam/i, "Batam"],
+  [/bali|denpasar|badung/i, "Bali"],
+  [/medan/i, "Medan"],
+  [/remote/i, "Remote"],
+]
+
+/* "South Jakarta, Jakarta" -> "Jakarta". Kota lain memakai bagian pertama lokasi. */
+export function cityOf(location: string | null | undefined): string {
+  const loc = String(location ?? "").trim()
+  if (!loc) return ""
+  for (const [re, name] of CITY_ALIASES) if (re.test(loc)) return name
+  return loc.split(",")[0].replace(/^(Kota|Kabupaten|Kecamatan|Desa)\s+/i, "").trim()
+}
+
+export function cityOptionsOf(jobs: Array<{ location?: string | null }>, cap = 12): string[] {
+  const count = new Map<string, number>()
+  for (const j of jobs) {
+    const c = cityOf(j.location)
+    if (c) count.set(c, (count.get(c) ?? 0) + 1)
+  }
+  const top = Array.from(count.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "id"))
+    .slice(0, cap)
+    .map(([c]) => c)
+  return [ALL_CITIES, ...top]
+}
+
+/* Kata kunci dicari di posisi, perusahaan, lokasi, dan catatan. Semua kata harus ada. */
+export function matchesSearch(
+  job: { role?: string | null; company_name?: string | null; location?: string | null; notes?: string | null },
+  query: string,
+  city: string,
+): boolean {
+  if (city !== ALL_CITIES && cityOf(job.location) !== city) return false
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return true
+  const hay = [job.role, job.company_name, job.location, job.notes].join(" ").toLowerCase()
+  return words.every((w) => hay.includes(w))
+}
+
 /* Self-check dev-only. Ini logika yang mudah salah dan tidak punya UI untuk
    mengujinya, jadi ia memeriksa dirinya sendiri di luar production.
    (Pola sama dengan self-check `plans.ts`.) */

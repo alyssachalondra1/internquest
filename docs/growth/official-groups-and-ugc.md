@@ -11,7 +11,14 @@ Pemilik semua grup: `support@sloe.my.id`.
 | Loker Resmi Sloe: Fakultas Teknik | `SLOEFT` | 114 |
 | Loker Resmi Sloe: Ekonomi & Bisnis | `SLOEFEB` | 121 |
 | Loker Resmi Sloe: Fakultas Hukum | `SLOEFH` | 91 |
+| Loker Resmi Sloe: Magang | `SLOEMAGANG` | 98 |
 
+- Grup Magang (dibuat 14 Des 2026 malam) berisi magang dan management trainee dari LinkedIn
+  (`employmentType=internship`, kueri intern, magang, internship program, management trainee).
+  `major_tags` per bidang: Teknik & IT, Bisnis & Keuangan, Marketing & Komunikasi, HR & Psikologi,
+  Hukum, Desain & Kreatif, Semua Jurusan.
+- Di halaman grup ada pencarian teks (posisi, perusahaan, lokasi, catatan) dan filter kota, di samping
+  chip jurusan dan jenis perusahaan. Sengaja lebih sederhana dari Job Finder beta.
 - Link undangan langsung: `https://sloe.my.id/groups?join=SLOEFT` (ganti kodenya). Kalau belum
   punya akun, link ini membawa ke daftar dulu, lalu kembali ke form gabung dengan kode terisi.
 - Sumber: LinkedIn Jobs Indonesia (posting 30 hari terakhir, level entry sampai staf, tanpa

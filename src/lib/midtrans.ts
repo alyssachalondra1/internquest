@@ -78,6 +78,16 @@ export function paymentChannelsText(): string {
   return parts.slice(0, -1).join(", ") + " atau " + parts[parts.length - 1]
 }
 
+/** English version for the English public pages: "GoPay or a bank virtual account (Mandiri, ...)". */
+export function paymentChannelsTextEn(): string {
+  const direct = ENABLED_PAYMENTS.filter((c) => !c.endsWith("_va") && c !== "echannel").map((c) => CHANNEL_LABEL[c])
+  const banks = ENABLED_PAYMENTS.filter((c) => c.endsWith("_va") || c === "echannel").map((c) => CHANNEL_LABEL[c])
+  const parts = [...direct]
+  if (banks.length) parts.push(`a bank virtual account (${banks.join(", ")})`)
+  if (parts.length <= 1) return parts.join("")
+  return parts.slice(0, -1).join(", ") + " or " + parts[parts.length - 1]
+}
+
 export type SnapResult = {
   token: string
   redirect_url: string

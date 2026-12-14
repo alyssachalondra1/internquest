@@ -8,16 +8,16 @@ import { PublicMotion } from "@/components/public/PublicMotion"
 import { PublicFooter, PublicNav } from "@/components/public/PublicChrome"
 import { createClient } from "@/lib/supabase/server"
 import { readQuota, planCredits } from "@/lib/quota"
-import { isConfigured, paymentChannelLabels, paymentChannelsText } from "@/lib/midtrans"
+import { isConfigured, paymentChannelLabels, paymentChannelsTextEn } from "@/lib/midtrans"
 import { syncUserPasses } from "@/lib/pass-settle"
 import { PLAN_PRICE, PLAN_PRICE_USD_TEXT, prorataCharge, discountPrice, rupiah, fmtDate, daysLeft, type SubPlanId } from "@/lib/plans"
 import { polarConfigured } from "@/lib/polar"
 import { UGC_TIERS } from "@/lib/ugc"
 
 export const metadata = {
-  title: "Harga",
+  title: "Pricing",
   description:
-    "Sloe gratis untuk mulai. Plus dan Pro menambah aksi AI, grup, dan portfolio builder untuk bulan-bulan saat kamu melamar paling banyak.",
+    "Sloe is free to start. Plus and Pro add AI actions, groups and the portfolio builder for the months you apply the most.",
 }
 
 type Plan = {
@@ -33,23 +33,23 @@ type Plan = {
   planId?: SubPlanId
 }
 
-/* Isi paket mengikuti lib/plans.ts, lib/quota.ts dan group_plan_limits (0004). */
+/* Plan contents follow lib/plans.ts, lib/quota.ts and group_plan_limits (0004). */
 const PLANS: Plan[] = [
   {
     name: "Free",
     idr: "Rp0",
     usd: "$0",
-    cadence: "selamanya",
-    blurb: "Untuk lamaran-lamaran pertamamu.",
-    cta: "Mulai gratis",
+    cadence: "forever",
+    blurb: "For your first handful of applications.",
+    cta: "Start free",
     href: "/login?mode=signup",
     features: [
-      "3 aksi AI per hari, terisi lagi pukul 00.00 WIB",
-      "3 baca poster otomatis per hari",
-      "Buat 2 grup, gabung sampai 10 grup",
-      "Simpan 10 lowongan grup per hari",
-      "Daftar lamaran, kalender, dan checklist tanpa batas",
-      "Skor kecocokan CV di setiap lowongan",
+      "3 AI actions a day, refilled at midnight WIB",
+      "3 automatic poster reads a day",
+      "Create 2 groups, join up to 10",
+      "Save 10 group jobs a day",
+      "Unlimited job list, calendar and checklists",
+      "CV match score on every role",
     ],
   },
   {
@@ -57,18 +57,18 @@ const PLANS: Plan[] = [
     idr: "Rp19.900",
     usd: PLAN_PRICE_USD_TEXT.plus,
     planId: "plus",
-    cadence: "per bulan",
-    blurb: "Untuk bulan saat kamu melamar dengan serius.",
-    cta: "Pilih Plus",
+    cadence: "per month",
+    blurb: "For the month you are applying seriously.",
+    cta: "Choose Plus",
     href: "/login?mode=signup&plan=plus",
     featured: true,
     features: [
-      "100 aksi AI per bulan",
-      "Baca screenshot tanpa batas",
-      "Buat 10 grup, gabung sampai 30 grup",
-      "Simpan lowongan grup tanpa batas",
+      "100 AI actions a month",
+      "Unlimited screenshot reads",
+      "Create 10 groups, join up to 30",
+      "Unlimited group job saves",
       "Portfolio builder",
-      "Surat lamaran dan email HR dari CV-mu",
+      "Cover letters and HR emails from your CV",
     ],
   },
   {
@@ -76,63 +76,63 @@ const PLANS: Plan[] = [
     idr: "Rp39.900",
     usd: PLAN_PRICE_USD_TEXT.pro,
     planId: "pro",
-    cadence: "per bulan",
-    blurb: "Untuk pencarian penuh di beberapa bidang sekaligus.",
-    cta: "Pilih Pro",
+    cadence: "per month",
+    blurb: "For a full search across several tracks at once.",
+    cta: "Choose Pro",
     href: "/login?mode=signup&plan=pro",
     features: [
-      "300 aksi AI per bulan",
-      "Baca screenshot tanpa batas",
-      "Grup tanpa batas",
-      "Simpan lowongan grup tanpa batas",
+      "300 AI actions a month",
+      "Unlimited screenshot reads",
+      "Unlimited groups",
+      "Unlimited group job saves",
       "Portfolio builder",
-      "Duluan mencoba fitur AI baru",
+      "Early access to new AI features",
     ],
   },
 ]
 
 const COMPARE: { k: string; free: string | boolean; plus: string | boolean; pro: string | boolean }[] = [
-  { k: "Aksi AI", free: "3 per hari", plus: "100 per bulan", pro: "300 per bulan" },
-  { k: "Baca poster dan screenshot", free: "3 per hari", plus: "Tanpa batas", pro: "Tanpa batas" },
-  { k: "Grup yang bisa dibuat", free: "2", plus: "10", pro: "Tanpa batas" },
-  { k: "Grup yang bisa diikuti", free: "10", plus: "30", pro: "Tanpa batas" },
-  { k: "Simpan lowongan grup", free: "10 per hari", plus: "Tanpa batas", pro: "Tanpa batas" },
-  { k: "Daftar lamaran, kalender, checklist", free: true, plus: true, pro: true },
-  { k: "Skor kecocokan CV", free: true, plus: true, pro: true },
+  { k: "AI actions", free: "3 a day", plus: "100 a month", pro: "300 a month" },
+  { k: "Poster and screenshot reads", free: "3 a day", plus: "Unlimited", pro: "Unlimited" },
+  { k: "Groups you can create", free: "2", plus: "10", pro: "Unlimited" },
+  { k: "Groups you can join", free: "10", plus: "30", pro: "Unlimited" },
+  { k: "Group job saves", free: "10 a day", plus: "Unlimited", pro: "Unlimited" },
+  { k: "Job list, calendar, checklists", free: true, plus: true, pro: true },
+  { k: "CV match score", free: true, plus: true, pro: true },
   { k: "Portfolio builder", free: false, plus: true, pro: true },
-  { k: "Surat lamaran dan email HR", free: false, plus: true, pro: true },
-  { k: "Duluan mencoba fitur AI baru", free: false, plus: false, pro: true },
+  { k: "Cover letters and HR emails", free: false, plus: true, pro: true },
+  { k: "Early access to new AI features", free: false, plus: false, pro: true },
 ]
 
 function questions(payText: string) {
   return [
     {
-      q: "Apa yang dihitung sebagai aksi AI?",
-      a: "Semua yang dikerjakan Sloe dengan model AI: membaca poster atau screenshot, menilai kecocokan CV dengan lowongan, menyusun surat atau email, dan pencarian AI Job Finder. Membuka daftar lamaran dan mencentang checklist tidak memakai aksi.",
+      q: "What counts as an AI action?",
+      a: "Anything Sloe does with an AI model: reading a poster or screenshot, scoring your CV against a role, drafting a letter or email, and AI Job Finder searches. Opening your job list and ticking a checklist never uses one.",
     },
     {
-      q: "Bisa tetap di paket Free?",
-      a: "Bisa. Free tetap punya tracker lengkap, kalender, dan checklist tanpa batas. Batasnya hanya pada aksi AI, yang terisi lagi setiap hari pukul 00.00 WIB.",
+      q: "Can I stay on Free?",
+      a: "Yes. Free keeps the full tracker, calendar and checklists with no limits. Only AI actions are capped, and they refill every day at midnight WIB.",
     },
     {
-      q: "Cara bayarnya?",
-      a: `Di Indonesia, bayar dengan ${payText}. Dari luar Indonesia, bayar dalam dolar AS dengan kartu, Apple Pay, atau Google Pay. Paket aktif begitu pembayaran masuk, dan masa satu bulan dihitung dari saat itu. Kamu juga bisa top-up aksi AI tanpa mengganti paket.`,
+      q: "How do I pay?",
+      a: `In Indonesia, pay with ${payText}. From outside Indonesia, pay in US dollars by card, Apple Pay or Google Pay. Your plan starts as soon as the payment clears, and the month runs from that moment. You can also top up AI actions without changing your plan.`,
     },
     {
-      q: "Apakah diperpanjang otomatis?",
-      a: "Tidak. Setiap pembelian berlaku satu bulan dan tidak ada tagihan otomatis. Kalau masa paket habis, akunmu kembali ke Free dan semua datamu tetap ada.",
+      q: "Does it auto-renew?",
+      a: "No. Every purchase covers one month and there is no automatic charge. When it ends, your account goes back to Free and all your data stays.",
     },
     {
-      q: "Sudah langganan, bisa beli lagi bulan ini?",
-      a: "Paket yang sedang berjalan tidak bisa dibeli dua kali dalam bulan yang sama, supaya kamu tidak membayar dobel. Kamu bisa upgrade ke paket lebih tinggi kapan saja. Upgrade langsung aktif dan kamu hanya membayar selisih prorata untuk sisa bulan, tanpa mengubah tanggal berakhir.",
+      q: "I already have a plan. Can I buy again this month?",
+      a: "A running plan cannot be bought twice in the same month, so you never pay double. You can upgrade to a higher plan any time. It activates right away and you only pay the prorated difference for the rest of the month, without changing the end date.",
     },
     {
-      q: "Ada cara dapat Plus tanpa bayar?",
-      a: `Ada dua. Pakai kode promo di bawah, atau ikut kampanye kreator: posting soal Sloe dan tembus ${UGC_TIERS[0].minViews.toLocaleString("id-ID")} views untuk ${UGC_TIERS[0].reward}. Klaimnya dari menu Profile.`,
+      q: "Is there a way to get Plus without paying?",
+      a: `Two ways. Use a promo code below, or join the creator campaign: post about Sloe and pass ${UGC_TIERS[0].minViews.toLocaleString("en-US")} views for ${UGC_TIERS[0].reward}. Claim it from your Profile.`,
     },
     {
-      q: "Bagaimana kalau tidak cocok?",
-      a: "Ajukan refund dalam 14 hari selama aksi AI yang terpakai masih di bawah 10. Kirim email ke support@sloe.my.id dengan email akun dan nomor order.",
+      q: "What if it is not for me?",
+      a: "Ask for a refund within 14 days while fewer than 10 AI actions have been used. Email support@sloe.my.id with your account email and order number.",
     },
   ]
 }
@@ -141,7 +141,7 @@ function Cell({ v, hot }: { v: string | boolean; hot?: boolean }) {
   const cls = (hot ? "is-hot " : "") + (v === true ? "is-yes" : v === false ? "is-no" : "")
   return (
     <td className={cls.trim() || undefined}>
-      {v === true ? <span aria-label="Ada">✓</span> : v === false ? <span aria-label="Tidak ada">–</span> : v}
+      {v === true ? <span aria-label="Included">✓</span> : v === false ? <span aria-label="Not included">–</span> : v}
     </td>
   )
 }
@@ -159,7 +159,7 @@ export default async function Pricing({
     sp.currency === "USD" ? "USD" : sp.currency === "IDR" ? "IDR" : country && country !== "ID" ? "USD" : "IDR"
   const usd = currency === "USD"
   const polarLive = polarConfigured()
-  const payText = paymentChannelsText()
+  const payText = paymentChannelsTextEn()
   const payChips = paymentChannelLabels()
   const promoCode = (sp.promo ?? "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 32)
 
@@ -207,12 +207,12 @@ export default async function Pricing({
       return {
         amount: discountPrice(prorataCharge("plus", "pro", endsAt!), discountPercent),
         strike: PLAN_PRICE.pro,
-        note: `Upgrade dari Plus · sisa ${daysLeft(endsAt!)} hari, hanya bayar selisih`,
+        note: `Upgrade from Plus · ${daysLeft(endsAt!)} days left, pay only the difference`,
       }
     }
     const base = PLAN_PRICE[planId]
     const amount = discountPrice(base, discountPercent)
-    return discountPercent > 0 ? { amount, strike: base, note: `Diskon akun ${discountPercent}%` } : { amount }
+    return discountPercent > 0 ? { amount, strike: base, note: `Account discount ${discountPercent}%` } : { amount }
   }
 
   function Cta({ p }: { p: Plan }) {
@@ -225,24 +225,24 @@ export default async function Pricing({
     if (p.name === "Free") {
       return (
         <Link className={cls} href={user ? "/dashboard" : p.href}>
-          {user ? "Buka dashboard" : p.cta}
+          {user ? "Open dashboard" : p.cta}
         </Link>
       )
     }
     if (usd) {
       if (p.planId && polarLive && user) {
-        if (activePlan === p.planId) return off(`Aktif${endsAt ? ` s/d ${fmtDate(endsAt)}` : ""}`)
-        if (activePlan) return off("Menunggu periode berakhir")
+        if (activePlan === p.planId) return off(`Active${endsAt ? ` until ${fmtDate(endsAt)}` : ""}`)
+        if (activePlan) return off("Wait for the current period to end")
         return (
           <div className="slp-checkout">
             <UpgradeButton plan={p.planId} label={p.cta} featured={p.featured} provider="polar" />
           </div>
         )
       }
-      if (user) return off("Pembayaran kartu segera dibuka")
+      if (user) return off("Card payments open soon")
       return (
         <Link className={cls} href="/login?mode=signup">
-          Daftar untuk bayar dengan kartu
+          Sign up to pay by card
         </Link>
       )
     }
@@ -253,13 +253,13 @@ export default async function Pricing({
         </Link>
       )
     }
-    if (activePlan === p.planId) return off(`Aktif${endsAt ? ` s/d ${fmtDate(endsAt)}` : ""}`)
-    if (activePlan === "pro") return off("Paket lebih rendah")
+    if (activePlan === p.planId) return off(`Active${endsAt ? ` until ${fmtDate(endsAt)}` : ""}`)
+    if (activePlan === "pro") return off("Lower than your plan")
     return (
       <div className="slp-checkout">
         <UpgradeButton
           plan={p.planId ?? "plus"}
-          label={activePlan === "plus" && p.planId === "pro" ? "Upgrade ke Pro" : p.cta}
+          label={activePlan === "plus" && p.planId === "pro" ? "Upgrade to Pro" : p.cta}
           featured={p.featured}
         />
       </div>
@@ -275,18 +275,18 @@ export default async function Pricing({
           <PublicNav loggedIn={!!user} current="pricing" />
           <div className="slp-hgrid slp-hgrid--price">
             <div data-rv>
-              <span className="slp-tag">Paket</span>
-              <h1>Bayar hanya di bulan saat kamu melamar paling banyak.</h1>
+              <span className="slp-tag">Plans</span>
+              <h1>Pay only for the months you are applying hard.</h1>
               <p className="slp-hero__sub">
-                Semua paket memakai tracker yang sama. Yang berbeda hanya berapa banyak bantuan AI yang bisa kamu pakai, dan
-                berapa grup yang bisa kamu jalankan bersama teman.
+                Every plan keeps the same tracker. What changes is how much AI help you can lean on while you apply, and how
+                many groups you can run with friends.
               </p>
               <p className="slp-note">
                 {usd
-                  ? "Harga dalam dolar AS. Per bulan, tanpa perpanjangan otomatis."
-                  : "Harga dalam rupiah. Per bulan, tanpa perpanjangan otomatis."}
+                  ? "Prices in US dollars. One month at a time, no auto-renew."
+                  : "Prices in rupiah. One month at a time, no auto-renew."}
               </p>
-              <div className="slp-cur" role="group" aria-label="Mata uang">
+              <div className="slp-cur" role="group" aria-label="Currency">
                 <Link href="/pricing?currency=IDR" aria-current={usd ? undefined : "page"}>
                   IDR
                 </Link>
@@ -297,7 +297,7 @@ export default async function Pricing({
               {quota && (
                 <div className="slp-meter">
                   <div className="slp-meter__head">
-                    <span>Sisa aksi AI · {quota.plan === "free" ? "Free" : quota.plan === "plus" ? "Plus" : "Pro"}</span>
+                    <span>AI actions left · {quota.plan === "free" ? "Free" : quota.plan === "plus" ? "Plus" : "Pro"}</span>
                     <span>
                       {quota.credits} / {totalAllowance}
                     </span>
@@ -310,7 +310,7 @@ export default async function Pricing({
             </div>
             <div data-rv>
               <div className="slp-hero__momo">
-                <Mascot src="/mascot-success.png" fluid priority alt="Momo melambai" />
+                <Mascot src="/mascot-success.png" fluid priority alt="Momo waving" />
               </div>
             </div>
           </div>
@@ -321,10 +321,10 @@ export default async function Pricing({
         <div className="slp-wrap">
           {justPaid && user && (
             <div className="slp-paid" role="status">
-              <b>{planActive ? "Pembayaran diterima. " : "Memeriksa pembayaranmu. "}</b>
+              <b>{planActive ? "Payment received. " : "Checking your payment. "}</b>
               {planActive
-                ? `Paket ${quota!.plan.toUpperCase()} aktif dengan ${planCredits(quota!.plan)} aksi AI bulan ini.`
-                : "Midtrans masih mengonfirmasi pembayaranmu. Muat ulang halaman ini sebentar lagi. Paket aktif sendiri begitu pembayaran masuk."}
+                ? `${quota!.plan.toUpperCase()} is active with ${planCredits(quota!.plan)} AI actions this month.`
+                : "Midtrans is still confirming your payment. Reload this page in a moment. Your plan activates by itself once the payment clears."}
             </div>
           )}
           <div className="slp-plans">
@@ -332,7 +332,7 @@ export default async function Pricing({
               const cp = cardPrice(p.planId)
               return (
                 <article key={p.name} className={"slp-plan" + (p.featured ? " slp-plan--hot" : "")} data-rv>
-                  {p.featured && <span className="slp-plan__pill">Paling dipilih</span>}
+                  {p.featured && <span className="slp-plan__pill">Most picked</span>}
                   <h3>{p.name}</h3>
                   <p className="slp-plan__for">{p.blurb}</p>
                   <div className="slp-price">
@@ -356,32 +356,32 @@ export default async function Pricing({
 
           <div className="slp-topup" data-rv>
             <div>
-              <h3>Butuh aksi AI tambahan?</h3>
-              <p>Top-up 10 aksi AI. Saldonya tidak hangus di akhir bulan dan tidak mengubah paketmu.</p>
+              <h3>Need a few more AI actions?</h3>
+              <p>Top up 10 AI actions. They do not expire at the end of the month and never change your plan.</p>
             </div>
             <div className="slp-topup__right">
               <span className="slp-topup__price">{usd ? PLAN_PRICE_USD_TEXT.topup : "Rp10.000"}</span>
               {usd ? (
                 polarLive && user ? (
                   <div className="slp-checkout">
-                    <UpgradeButton plan="topup" label="Top-up 10 aksi" provider="polar" />
+                    <UpgradeButton plan="topup" label="Top up 10 actions" provider="polar" />
                   </div>
                 ) : user ? (
                   <span className="slp-btn slp-btn--tint" aria-disabled="true">
-                    Pembayaran kartu segera dibuka
+                    Card payments open soon
                   </span>
                 ) : (
                   <Link className="slp-btn slp-btn--tint" href="/login?mode=signup">
-                    Daftar untuk bayar dengan kartu
+                    Sign up to pay by card
                   </Link>
                 )
               ) : user && checkoutLive ? (
                 <div className="slp-checkout">
-                  <UpgradeButton plan="topup" label="Top-up 10 aksi" />
+                  <UpgradeButton plan="topup" label="Top up 10 actions" />
                 </div>
               ) : (
                 <Link className="slp-btn slp-btn--tint" href="/login?mode=signup">
-                  Mulai dari Free
+                  Start on Free
                 </Link>
               )}
             </div>
@@ -393,12 +393,12 @@ export default async function Pricing({
 
           <p className="slp-legal">
             {usd
-              ? "Pesanan dalam dolar AS diproses oleh Polar sebagai Merchant of Record, termasuk pajak, kuitansi, dan refund. Menerima kartu, Apple Pay, dan Google Pay. "
+              ? "Orders in US dollars are processed by Polar as Merchant of Record, including tax, receipts and refunds. Cards, Apple Pay and Google Pay accepted. "
               : checkoutLive
-                ? `Bayar dengan ${payText}. Paket aktif begitu pembayaran masuk, dan masa satu bulan dihitung dari saat itu. `
-                : "Pembayaran rupiah segera dibuka. Mulai dari Free dulu, akunmu tetap tersimpan saat paket berbayar dibuka. "}
-            Pertanyaan tagihan atau refund: <a href="mailto:support@sloe.my.id">support@sloe.my.id</a>. Prabayar, tanpa
-            perpanjangan otomatis. <Link href="/refund">Kebijakan refund</Link> · <Link href="/terms">Syarat layanan</Link>
+                ? `Pay with ${payText}. Your plan starts as soon as the payment clears, and the month runs from that moment. `
+                : "Rupiah payments open soon. Start on Free, your account stays when paid plans open. "}
+            Billing questions or refund requests: <a href="mailto:support@sloe.my.id">support@sloe.my.id</a>. Prepaid, no
+            auto-renew. <Link href="/refund">Refund policy</Link> · <Link href="/terms">Terms of Service</Link>
           </p>
         </div>
       </section>
@@ -406,15 +406,15 @@ export default async function Pricing({
       <section className="slp-sec" data-bg="#f3e6ff" data-bg-dark="#1b1430">
         <div className="slp-wrap">
           <div className="slp-sh" data-rv>
-            <h2>Bandingkan sekilas</h2>
-            <p>Tracker-nya sama di semua paket. Yang bertambah hanya batasnya.</p>
+            <h2>Compare at a glance</h2>
+            <p>The tracker is the same everywhere. Limits are what grow.</p>
           </div>
           <div className="slp-cmp" data-rv>
             <table>
               <thead>
                 <tr>
                   <th scope="col">
-                    <span className="sr-only">Fitur</span>
+                    <span className="sr-only">Feature</span>
                   </th>
                   <th scope="col">Free</th>
                   <th scope="col" className="is-hot">
@@ -441,13 +441,13 @@ export default async function Pricing({
       <section className="slp-sec" data-bg="#e6f1ff" data-bg-dark="#131a2c">
         <div className="slp-wrap">
           <div className="slp-sh" data-rv>
-            <h2>Cara bayar</h2>
-            <p>Paket aktif begitu pembayaran masuk, dan satu bulannya dihitung dari saat itu.</p>
+            <h2>How you pay</h2>
+            <p>Your plan starts as soon as the payment clears. The month runs from that moment.</p>
           </div>
           <div className="slp-pay">
             <div className="slp-box" data-rv>
-              <h3>Di Indonesia</h3>
-              <p>Bayar dalam rupiah lewat Midtrans, dengan metode yang sudah biasa kamu pakai.</p>
+              <h3>In Indonesia</h3>
+              <p>Pay in rupiah through Midtrans with the methods you already use.</p>
               <div className="slp-chips">
                 {payChips.map((c) => (
                   <span key={c} className="slp-chip">
@@ -457,10 +457,10 @@ export default async function Pricing({
               </div>
             </div>
             <div className="slp-box" data-rv>
-              <h3>Dari luar Indonesia</h3>
-              <p>Bayar dalam dolar AS. Polar mengurus pajak, kuitansi, dan refund.</p>
+              <h3>From anywhere else</h3>
+              <p>Pay in US dollars. Polar handles tax, receipts and refunds.</p>
               <div className="slp-chips">
-                <span className="slp-chip">Kartu</span>
+                <span className="slp-chip">Card</span>
                 <span className="slp-chip">Apple Pay</span>
                 <span className="slp-chip">Google Pay</span>
               </div>
@@ -472,15 +472,15 @@ export default async function Pricing({
       <section className="slp-sec" data-bg="#fff4cf" data-bg-dark="#221a16">
         <div className="slp-wrap slp-split">
           <div data-rv>
-            <span className="slp-tag">Kampanye kreator</span>
-            <h2>Belum mau bayar? Posting soal Sloe.</h2>
+            <span className="slp-tag">Creator campaign</span>
+            <h2>Not ready to pay? Post about Sloe.</h2>
             <p>
-              Bikin video, foto, atau thread jujur soal pakai Sloe. Tembus {UGC_TIERS[0].minViews.toLocaleString("id-ID")} views
-              dan klaim {UGC_TIERS[0].reward} dari menu Profile. Sampai {UGC_TIERS[UGC_TIERS.length - 1].reward} untuk{" "}
-              {UGC_TIERS[UGC_TIERS.length - 1].minViews.toLocaleString("id-ID")} views.
+              Make an honest video, photo or thread about using Sloe. Pass {UGC_TIERS[0].minViews.toLocaleString("en-US")} views
+              and claim {UGC_TIERS[0].reward} from your Profile. Up to {UGC_TIERS[UGC_TIERS.length - 1].reward} at{" "}
+              {UGC_TIERS[UGC_TIERS.length - 1].minViews.toLocaleString("en-US")} views.
             </p>
             <Link className="slp-btn" href="/#kampanye">
-              Lihat aturan kampanye
+              See the campaign rules
             </Link>
           </div>
           <div data-rv>
@@ -494,7 +494,7 @@ export default async function Pricing({
       <section className="slp-sec" id="faq" data-bg="#e8f9ee" data-bg-dark="#13221b">
         <div className="slp-wrap slp-fgrid">
           <div data-rv>
-            <h2>Pertanyaan sebelum membayar</h2>
+            <h2>Questions people ask before paying</h2>
             <div className="slp-fgrid__momo">
               <Mascot src="/mascot-insight.png" fluid alt="" />
             </div>
@@ -515,14 +515,14 @@ export default async function Pricing({
           <div className="slp-hang" aria-hidden="true">
             <Mascot src="/welcomee.png" fluid alt="" />
           </div>
-          <h2>Mulai gratis. Upgrade saat perlu.</h2>
-          <p>Free tidak butuh kartu. Momo sudah menyisakan tempat di beanbag untukmu.</p>
+          <h2>Start free. Upgrade when it counts.</h2>
+          <p>No card needed for Free. Momo already saved you a seat on the beanbag.</p>
           <div className="slp-ends">
             <Link className="slp-btn" href={user ? "/dashboard" : "/login?mode=signup"}>
-              {user ? "Buka dashboard" : "Mulai gratis"}
+              {user ? "Open dashboard" : "Start free"}
             </Link>
             <Link className="slp-btn slp-btn--tint" href="/">
-              Kembali ke beranda
+              Back to home
             </Link>
           </div>
         </div>

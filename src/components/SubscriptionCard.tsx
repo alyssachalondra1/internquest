@@ -12,8 +12,8 @@ const PLAN_NAME: Record<string, string> = { free: "Free", plus: "Sloe Plus", pro
 
 /* Opsi upgrade di Profile. Isi mengikuti halaman harga (lib/plans + quota). */
 const OPTIONS: { id: SubPlanId; name: string; perks: string[] }[] = [
-  { id: "plus", name: "Sloe Plus", perks: ["100 aksi AI per bulan", "Baca screenshot tanpa batas", "Portfolio builder, surat lamaran, email HR"] },
-  { id: "pro", name: "Sloe Pro", perks: ["300 aksi AI per bulan", "Grup tanpa batas", "Duluan mencoba fitur AI baru"] },
+  { id: "plus", name: "Sloe Plus", perks: ["100 AI actions a month", "Unlimited screenshot reads", "Portfolio builder, cover letters, HR emails"] },
+  { id: "pro", name: "Sloe Pro", perks: ["300 AI actions a month", "Unlimited groups", "Early access to new AI features"] },
 ]
 
 /* Subscription block on the Profile page (T12): what the account is on, how long
@@ -43,10 +43,10 @@ export function SubscriptionCard({
   const activePlan = paid ? (plan as SubPlanId) : null
 
   const status = isFree
-    ? "Upgrade tersedia — Plus atau Pro, bayar satu bulan."
+    ? "Upgrade available: Plus or Pro, one month at a time."
     : activePlan === "plus"
-      ? "Bisa upgrade ke Pro kapan saja: langsung aktif, hanya bayar selisih prorata."
-      : "Pro adalah paket tertinggi. Tetap aktif sampai masa berakhir."
+      ? "Upgrade to Pro any time: it starts right away and you only pay the prorated difference."
+      : "Pro is the top plan. It stays active until the end date."
 
   return (
     <div className="iq-card iq-card__pad">
@@ -61,18 +61,18 @@ export function SubscriptionCard({
           <span className="iq-field__v">{PLAN_NAME[plan] ?? plan}</span>
         </div>
         <div className="iq-field">
-          <span className="iq-field__k">Masa berlaku</span>
-          <span className="iq-field__v">{planEndsAt ? `s/d ${fmtDate(planEndsAt)}` : "—"}</span>
+          <span className="iq-field__k">Valid until</span>
+          <span className="iq-field__v">{planEndsAt ? fmtDate(planEndsAt) : "-"}</span>
         </div>
         <div className="iq-field">
           <span className="iq-field__k">AI Actions</span>
           <span className="iq-field__v">
-            {isFree ? `${dailyLeft ?? 0}/${dailyLimit} aksi hari ini` : `${credits} aksi bulan ini`}
+            {isFree ? `${dailyLeft ?? 0}/${dailyLimit} actions today` : `${credits} actions this month`}
           </span>
         </div>
         {discountPercent > 0 && (
           <div className="iq-field">
-            <span className="iq-field__k">Diskon akun</span>
+            <span className="iq-field__k">Account discount</span>
             <span className="iq-field__v">{discountPercent}% off</span>
           </div>
         )}
@@ -84,7 +84,7 @@ export function SubscriptionCard({
 
       {activePlan !== "pro" && (
         <div className="iq-upgrade mt-4" id="upgrade">
-          <h4 className="iq-upgrade__title">Tingkatkan paket</h4>
+          <h4 className="iq-upgrade__title">Upgrade your plan</h4>
           <div className="iq-upgrade__grid">
             {OPTIONS.filter((o) => isFree || o.id === "pro").map((o) => {
               const price = upgrade ? upgrade[o.id] : PLAN_PRICE[o.id]
@@ -95,7 +95,7 @@ export function SubscriptionCard({
                     <b>{o.name}</b>
                     <span className="iq-upgrade__price">
                       {price < PLAN_PRICE[o.id] && <s>{rupiah(PLAN_PRICE[o.id])}</s>} {rupiah(price)}
-                      <small>{prorata ? " selisih sisa bulan" : " / bulan"}</small>
+                      <small>{prorata ? " difference for the rest of the month" : " / month"}</small>
                     </span>
                   </div>
                   <ul>
@@ -106,12 +106,12 @@ export function SubscriptionCard({
                   {upgrade?.checkoutLive ? (
                     <UpgradeButton
                       plan={o.id}
-                      label={prorata ? "Upgrade ke Pro" : "Pilih " + o.name.replace("Sloe ", "")}
+                      label={prorata ? "Upgrade to Pro" : "Choose " + o.name.replace("Sloe ", "")}
                       featured={o.id === "plus" || prorata}
                     />
                   ) : (
                     <Link className="iq-btn iq-btn--ghost iq-btn--sm" href="/pricing">
-                      Lihat di halaman harga
+                      See on the pricing page
                     </Link>
                   )}
                 </div>
@@ -121,9 +121,9 @@ export function SubscriptionCard({
           {upgrade?.checkoutLive && (
             <div className="row mt-3" style={csx("gap:8px;align-items:center;flex-wrap:wrap")}>
               <span className="muted" style={csx("font-size:13px;flex:1;min-width:180px")}>
-                Cuma butuh sedikit aksi lagi? Top-up 10 aksi AI seharga Rp10.000, paketmu tidak berubah.
+                Just need a few more? Top up 10 AI actions for Rp10,000. Your plan stays the same.
               </span>
-              <UpgradeButton plan="topup" label="Top-up 10 aksi" />
+              <UpgradeButton plan="topup" label="Top up 10 actions" />
             </div>
           )}
         </div>
@@ -137,7 +137,7 @@ export function SubscriptionCard({
 
       <div className="row mt-4" style={csx("gap:8px;flex-wrap:wrap")}>
         <Link className="iq-btn iq-btn--ghost iq-btn--sm" href="/pricing">
-          Bandingkan semua paket
+          Compare all plans
         </Link>
         <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setOpen(true)}>
           <Icon name="ic-doc" className="ic ic-16" /> How subscriptions work
@@ -148,38 +148,38 @@ export function SubscriptionCard({
         <div className="iq-modal-scrim is-open" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
           <div className="iq-modal" role="dialog" aria-label="How subscriptions work" style={csx("max-width:520px")}>
             <div className="iq-modal__head">
-              <h3>Cara kerja langganan Sloe</h3>
-              <button className="iq-modal__x" onClick={() => setOpen(false)} aria-label="Tutup">
+              <h3>How Sloe subscriptions work</h3>
+              <button className="iq-modal__x" onClick={() => setOpen(false)} aria-label="Close">
                 <Icon name="ic-close" className="ic ic-16" />
               </button>
             </div>
             <div className="iq-modal__body">
               <ul className="stack-3" style={csx("list-style:none;padding:0;margin:0")}>
                 <li className="iq-justify">
-                  <b>Berjalan satu bulan, tidak otomatis.</b> Setiap pembelian membuka masa berlaku satu bulan penuh.
-                  Tanggal berakhir terlihat di halaman ini; perpanjang sendiri saat mendekati akhir.
+                  <b>One month, never automatic.</b> Every purchase opens one full month. The end date is shown on this
+                  page. Renew it yourself when it gets close.
                 </li>
                 <li className="iq-justify">
-                  <b>Paket yang sama tidak bisa dibeli dua kali dalam bulan yang sedang berjalan.</b> Kalau paketmu
-                  masih aktif, tombolnya terkunci sampai masa itu selesai — supaya kamu tidak membayar dua kali.
+                  <b>The same plan cannot be bought twice in a running month.</b> While your plan is active the button
+                  stays locked until it ends, so you never pay twice.
                 </li>
                 <li className="iq-justify">
-                  <b>Upgrade kapan saja.</b> Naik dari Plus ke Pro langsung aktif; kamu hanya membayar selisih harga
-                  secara prorata untuk sisa bulan, dan tanggal berakhir tidak berubah.
+                  <b>Upgrade any time.</b> Moving from Plus to Pro starts right away. You only pay the prorated
+                  difference for the rest of the month, and the end date stays the same.
                 </li>
                 <li className="iq-justify">
-                  <b>AI Actions.</b> Free dapat 3 aksi per hari (reset 00:00 WIB). Plus 100 dan Pro 300 per bulan.
-                  Top-up 10 aksi bisa ditambahkan kapan saja tanpa mengubah paket.
+                  <b>AI actions.</b> Free gets 3 a day (reset at midnight WIB). Plus gets 100 and Pro 300 a month. A
+                  top-up of 10 actions can be added any time without changing your plan.
                 </li>
                 {discountPercent > 0 && (
                   <li className="iq-justify">
-                    <b>Diskon akunmu: {discountPercent}%.</b> Harga coret di halaman harga sudah memperhitungkan
-                    potongan ini — contoh Plus {rupiah(Math.round(19900 * (1 - discountPercent / 100)))} dari Rp19.900.
+                    <b>Your account discount: {discountPercent}%.</b> The struck-through prices on the pricing page already
+                    include it, for example Plus {rupiah(Math.round(19900 * (1 - discountPercent / 100)))} instead of Rp19,900.
                   </li>
                 )}
               </ul>
               <div className="row" style={csx("justify-content:flex-end;margin-top:16px")}>
-                <button className="iq-btn iq-btn--primary" onClick={() => setOpen(false)}>Mengerti</button>
+                <button className="iq-btn iq-btn--primary" onClick={() => setOpen(false)}>Got it</button>
               </div>
             </div>
           </div>

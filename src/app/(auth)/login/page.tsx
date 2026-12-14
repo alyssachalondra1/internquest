@@ -45,14 +45,14 @@ const callbackUrl = (dest: string) => window.location.origin + "/auth/callback?n
 // Momo yang bergelayut di tepi atas kartu login.
 const HERO_IMAGE = "/welcomee.png"
 
-// Bahasa halaman login: localStorage `sloe-lang`, bawaan Bahasa Indonesia.
+// Login page language: localStorage `sloe-lang`, English by default like the app.
 const LANG_KEY = "sloe-lang"
 const LANG_EVT = "sloe:lang"
 function readLang(): Lang {
   try {
-    return localStorage.getItem(LANG_KEY) === "en" ? "en" : "id"
+    return localStorage.getItem(LANG_KEY) === "id" ? "id" : "en"
   } catch {
-    return "id"
+    return "en"
   }
 }
 function subscribeLang(cb: () => void) {
@@ -72,7 +72,7 @@ function setLang(l: Lang) {
 
 export default function LoginPage() {
   const router = useRouter()
-  const lang = useSyncExternalStore(subscribeLang, readLang, () => "id" as Lang)
+  const lang = useSyncExternalStore(subscribeLang, readLang, () => "en" as Lang)
   const t = LOGIN_COPY[lang]
   // Pesan error dari handler async memakai bahasa terbaru lewat ref.
   const tRef = useRef(t)

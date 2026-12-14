@@ -321,3 +321,13 @@ Detail dan cara admin: `docs/growth/official-groups-and-ugc.md`.
 - [x] **T17-9** Login didesain ulang dengan gaya landing (`.slp-lg__*` di `public.css`), Momo bergelayut di tepi kartu (`.slp-hang`), tips Momo selama proses masuk, pilihan bahasa ID/EN (bawaan ID, `localStorage sloe-lang`). Aturan `.iq-lg` lama dihapus dari `globals.css`.
 - [x] **T17-10** Landing: bagian harga ringkas (`#harga`), Momo penutup bergelayut di kartu.
 - [ ] **T17-11** Versi Bahasa Indonesia untuk halaman di dalam aplikasi (dashboard, lamaran, AI, grup, profil, settings) dengan pilihan ID/EN yang sama dengan login.
+
+## T18 Halaman publik berbahasa Inggris, grup Magang, filter grup (14 Des 2026 malam)
+
+- [x] **T18-1** Landing, pricing, nav/footer publik, metadata root (`lang="en"`, OG `en_US`) ke Bahasa Inggris. Login bawaan EN, pilihan ID tetap ada.
+- [x] **T18-2** Teks kampanye UGC, kartu upgrade Profile, form kode promo, pesan `actions/promo.ts` dan `actions/ugc.ts`, label hadiah `lib/ugc.ts` ke Bahasa Inggris agar senada dengan aplikasi.
+- [x] **T18-3** Grup resmi keempat `SLOEMAGANG` (98 lowongan magang/MT dari LinkedIn) di produksi, masuk `OFFICIAL_GROUPS`.
+- [x] **T18-4** Filter grup: pencarian teks + kota (`lib/group-tags.ts`, `GroupDetailClient`). Tanpa filter gaji/remote/tanggal seperti Job Finder beta.
+- [x] **T18-5** Metrik sheet mengecualikan 6 akun milik owner (semua plan aktif adalah akun uji). Tugas terjadwal harian ikut mengecualikan.
+- [x] **T18-6** `tips.ts` (tips saat memuat) ke Bahasa Inggris, termasuk kode SLOEMAGANG dan filter grup baru.
+

@@ -1605,3 +1605,10 @@ html{background:var(--canvas)}
 .iq-tips__txt{display:block;animation:iq-tipfade .5s ease}
 @keyframes iq-tipfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.iq-tips__txt{animation:none}}
+
+/* Cari + kota di halaman grup (GroupDetailClient) */
+.iq-gsearch{display:flex;gap:8px;flex-wrap:wrap}
+.iq-gsearch__q{flex:1;min-width:220px;position:relative;display:block}
+.iq-gsearch__q .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
+.iq-gsearch__q .iq-input{padding-left:36px;width:100%}
+.iq-gsearch__city{width:auto;min-width:150px}

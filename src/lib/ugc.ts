@@ -6,10 +6,10 @@ export type UgcTier = "views_2k" | "views_20k" | "views_100k" | "views_500k"
 export type UgcPlatform = "tiktok" | "instagram" | "x" | "threads" | "youtube"
 
 export const UGC_TIERS: { id: UgcTier; minViews: number; plan: "plus" | "pro"; days: number; reward: string }[] = [
-  { id: "views_2k", minViews: 2_000, plan: "plus", days: 30, reward: "Sloe Plus 1 bulan" },
-  { id: "views_20k", minViews: 20_000, plan: "plus", days: 180, reward: "Sloe Plus 6 bulan" },
-  { id: "views_100k", minViews: 100_000, plan: "pro", days: 365, reward: "Sloe Pro 1 tahun" },
-  { id: "views_500k", minViews: 500_000, plan: "pro", days: 730, reward: "Sloe Pro 2 tahun" },
+  { id: "views_2k", minViews: 2_000, plan: "plus", days: 30, reward: "1 month of Sloe Plus" },
+  { id: "views_20k", minViews: 20_000, plan: "plus", days: 180, reward: "6 months of Sloe Plus" },
+  { id: "views_100k", minViews: 100_000, plan: "pro", days: 365, reward: "1 year of Sloe Pro" },
+  { id: "views_500k", minViews: 500_000, plan: "pro", days: 730, reward: "2 years of Sloe Pro" },
 ]
 
 export const UGC_PLATFORMS: { id: UgcPlatform; label: string }[] = [
