@@ -15,6 +15,7 @@ import {
   guessDomain,
   externalHref,
   type Internship,
+  daysUntil,
 } from "@/lib/helpers"
 import { touchStreak } from "@/app/actions/gamification"
 import { readQuota } from "@/lib/quota"
@@ -72,6 +73,13 @@ export default async function DashboardPage() {
   const name = (profile?.full_name || "").split(" ")[0] || "there"
 
   const priority = items.filter((i) => i.deadline).slice(0, 3)
+  // The moment a role is about to close is when a CV check matters most.
+  const closingSoon = items.find((i) => {
+    if (!i.deadline || ["applied", "screening", "test", "interview", "offer"].includes(i.status)) return false
+    const days = daysUntil(i.deadline)
+    return days !== null && days >= 0 && days <= 3
+  })
+  const closingDays = closingSoon ? Math.max(0, daysUntil(closingSoon.deadline) ?? 0) : null
   const upcoming = items.filter((i) => i.deadline && (deadlineChip(i.deadline)?.label ?? "") !== "Passed").slice(0, 4)
   const applied = items.filter((i) => ["applied", "screening", "test", "interview", "offer"].includes(i.status)).length
   const interviews = items.filter((i) => ["interview", "offer"].includes(i.status)).length
@@ -100,6 +108,18 @@ export default async function DashboardPage() {
               ? " Your nearest deadline is at " + priority[0].company_name + ". Focus on finishing its checklist first."
               : " Add your first job to get started."}
           </p>
+          {closingSoon && closingDays !== null && (
+            <p className="mt-2 iq-justify">
+              <b>{closingSoon.company_name}</b> closes {closingDays === 0 ? "today" : `in ${closingDays} day${closingDays === 1 ? "" : "s"}`}.{" "}
+              <Link href={"/internships/" + closingSoon.id}>Check your CV match score before you send it</Link>
+              {quota.plan === "free" ? " (1 AI action)." : "."}
+            </p>
+          )}
+          {quota.plan === "free" && (
+            <p className="mt-2 iq-justify">
+              Mau Sloe Plus gratis? <Link href="/profile#campaign">Posting soal Sloe di TikTok, IG, atau X</Link>, tembus 2.000 views, dapat 1 bulan Plus.
+            </p>
+          )}
         </div>
       </div>
 

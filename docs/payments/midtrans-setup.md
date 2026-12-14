@@ -15,10 +15,20 @@ The environment is read from the key itself: a key starting with `Mid-` sends
 Snap to `app.midtrans.com`, a `SB-Mid-` key sends it to the sandbox. There is no
 separate production flag.
 
-Snap is opened with `enabled_payments` limited to the six channels the account
-has activated: `gopay`, `echannel` (Mandiri), `bni_va`, `bri_va`,
-`permata_va`, `cimb_va`. QRIS and BSI are deliberately absent until they are
-enabled in the Midtrans dashboard.
+Snap is opened with `enabled_payments` from `ENABLED_PAYMENTS` in
+`src/lib/midtrans.ts`. Default: the six channels the account has activated
+(`gopay`, `echannel` (Mandiri), `bni_va`, `bri_va`, `permata_va`, `cimb_va`).
+
+To add QRIS or ShopeePay (14 Dec 2026):
+1. Activate the channel in the Midtrans dashboard (Settings → Payment, request
+   activation, wait for approval).
+2. Set `MIDTRANS_ENABLED_PAYMENTS=other_qris,gopay,shopeepay,echannel,bni_va,bri_va,permata_va,cimb_va`
+   in Vercel (Production) and redeploy.
+3. Nothing else: the "how to pay" sentences on /pricing and /refund are built
+   from the same list, so they change with it.
+
+Do not list a channel before it is active: the copy would promise a method the
+checkout cannot show.
 
 ## 2. Database
 

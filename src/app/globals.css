@@ -2665,3 +2665,42 @@ html{background:var(--canvas)}
 /* T12 — per-account strikethrough price on /pricing (discount, prorated upgrade). */
 .iq-pr__was{font-size:15px;color:var(--lp-ink-3);text-decoration:line-through;text-decoration-thickness:1.5px}
 .iq-pr__pricenote{font-size:12px;color:var(--lp-ink-3);margin:8px 0 0}
+
+/* T14 — filter Jurusan / Jenis Perusahaan + tag pada kartu lowongan grup.
+   Chip memakai basis .iq-chip yang sudah ada; ini hanya menambah keadaan terpilih,
+   tata letak bar-nya, dan tag kecil di kartu. */
+.iq-filters{display:flex;flex-direction:column;gap:10px}
+.iq-filter{display:flex;flex-direction:column;gap:6px}
+.iq-filter__k{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.iq-chips{display:flex;flex-wrap:wrap;gap:6px}
+.iq-chips .iq-chip{border:1px solid transparent;cursor:pointer;font-family:inherit;height:30px}
+.iq-chips .iq-chip:hover{border-color:var(--line)}
+.iq-chips .iq-chip.is-on{background:var(--ink);color:var(--canvas)}
+.iq-filter__foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
+.iq-tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+.iq-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--r-pill);font-size:11px;font-weight:700;background:var(--surface-2);color:var(--ink-2)}
+.iq-tag--type{background:var(--blue-40);color:var(--blue-text)}
+
+
+/* Promo code box (Pricing + Subscription card). Shared component: no page scope. */
+.iq-promo{display:flex;flex-direction:column;gap:8px;width:100%}
+.iq-promo__label{font-weight:600;font-size:14px}
+.iq-promo__row{display:flex;gap:8px;align-items:center}
+.iq-promo__row .iq-input{flex:1;min-width:0;height:40px;text-transform:uppercase;letter-spacing:.04em}
+.iq-promo__msg{margin:0;font-size:13px}
+.iq-promo__msg.is-ok{color:var(--green-text)}
+.iq-promo__msg.is-err{color:var(--red-text)}
+.iq-pr .iq-promo__label,.iq-pr .iq-promo__msg.is-ok,.iq-pr .iq-promo__msg.is-err{color:var(--lp-ink)}
+.iq-pr .iq-promo__msg{font-weight:600}
+
+/* Kampanye UGC (kartu di Profile) */
+.iq-ugc__tiers{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.iq-ugc__tiers li{border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.iq-ugc__tiers li.is-hit{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.iq-ugc__form{display:flex;flex-direction:column;gap:8px}
+.iq-ugc__claims{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.iq-ugc__claims li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.iq-ugc__claims a{font-weight:600;text-decoration:underline}
+.iq-ugc__status{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface-2)}
+.iq-ugc__status.is-approved{color:var(--green-text)}
+.iq-ugc__status.is-rejected{color:var(--red-text)}

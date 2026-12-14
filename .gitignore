@@ -41,3 +41,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# hasil scripts/pull-jobs.mjs (data mentah, bukan kode)
+/data/job-pulls/

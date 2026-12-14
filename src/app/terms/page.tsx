@@ -10,7 +10,7 @@ export default function TermsPage() {
       <h1>Terms of Service</h1>
       <p className="muted">Last updated: November 22, 2026</p>
 
-      <p>Welcome to Sloe. These Terms of Service ("Terms") govern your use of the Sloe website and app (the "Service"). By creating an account or using the Service, you agree to these Terms. If you do not agree, please do not use the Service.</p>
+      <p>Welcome to Sloe. These Terms of Service (“Terms”) govern your use of the Sloe website and app (the “Service”). By creating an account or using the Service, you agree to these Terms. If you do not agree, please do not use the Service.</p>
 
       <h2>1. Who can use Sloe</h2>
       <p>You must be old enough to consent to use online services in your country. You confirm that the information you provide is accurate and that you use Sloe for your own job search.</p>
@@ -48,7 +48,7 @@ export default function TermsPage() {
       <p>The Service relies on third-party providers and may link to external sites. We are not responsible for the content or practices of those third parties.</p>
 
       <h2>10. Availability and changes</h2>
-      <p>The Service is offered "as is" and "as available". We may add, change, suspend, or discontinue features at any time, and we do not guarantee uninterrupted or error-free access.</p>
+      <p>The Service is offered “as is” and “as available”. We may add, change, suspend, or discontinue features at any time, and we do not guarantee uninterrupted or error-free access.</p>
 
       <h2>11. Disclaimers and limitation of liability</h2>
       <p>To the fullest extent permitted by law, Sloe is provided without warranties of any kind, and we are not liable for any indirect, incidental, or consequential damages, or for the outcomes of your job applications.</p>
@@ -57,7 +57,7 @@ export default function TermsPage() {
       <p>You may delete your account at any time from Settings. We may suspend or terminate accounts that violate these Terms or misuse the Service.</p>
 
       <h2>13. Changes to these Terms</h2>
-      <p>We may update these Terms from time to time. We will revise the "Last updated" date above, and continued use after changes means you accept the updated Terms.</p>
+      <p>We may update these Terms from time to time. We will revise the “Last updated” date above, and continued use after changes means you accept the updated Terms.</p>
 
       <h2>14. Paid plans, payments and merchant of record</h2>
       <p>Paid plans (Plus and Pro) are prepaid access passes for one month, and they do not renew automatically. Top-up packs add AI actions to your balance without changing your plan.</p>

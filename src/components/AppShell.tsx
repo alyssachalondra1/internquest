@@ -10,6 +10,7 @@ import { JobFinderModal } from "@/components/JobFinderModal"
 import { LevelUpCelebration } from "@/components/LevelUpCelebration"
 import { AchievementPopup } from "@/components/AchievementPopup"
 import { ReviewPrompt } from "@/components/ReviewPrompt"
+import { AttributionSync } from "@/components/AttributionSync"
 import { createClient } from "@/lib/supabase/client"
 import { MomoFace } from "@/components/MascotAvatar"
 import { ThemeButton } from "@/components/ThemeToggle"
@@ -202,6 +203,7 @@ export function AppShell({
       <LevelUpCelebration level={profile.level} />
       <AchievementPopup achievements={newAchievements} />
       <ReviewPrompt profileName={profile.full_name} />
+      <AttributionSync />
       <AddInternshipModal open={addOpen} onClose={() => setAddOpen(false)} />
       <JobFinderModal open={finderOpen} onClose={() => setFinderOpen(false)} />
     </div>

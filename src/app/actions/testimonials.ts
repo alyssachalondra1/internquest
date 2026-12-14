@@ -1,6 +1,6 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 
 export type PublicTestimonial = {
@@ -43,6 +43,8 @@ export async function saveTestimonial(input: {
   )
   if (error) return { ok: false, error: error.message }
 
+  // The landing page caches the public list; drop it so a new review shows at once.
+  revalidateTag("testimonials", "max")
   revalidatePath("/")
   return { ok: true }
 }

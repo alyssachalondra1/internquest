@@ -118,6 +118,8 @@ Folder repo ini juga dibuka sebagai vault Obsidian; `tasks/todo.md` dan `docs/` 
 4. **Jalankan `npm run build` + `npm run lint`** setelah implementasi, dan laporkan file yang diubah + ringkasan + error/asumsi secara jujur.
 5. **Git:** kerja hanya di branch **`ai-development`**. Jangan commit/push/modifikasi `main` atau menjalankan perintah Git destruktif tanpa approval.
 6. **Database:** jangan ubah skema/tabel/RLS/migrasi, dan jangan pernah sentuh database produksi tanpa approval.
+   - **Cara migrasi dijalankan (sejak 14 Des 2026):** tulis file baru `supabase/migrations/NNNN_nama.sql` (idempoten, nomor berikutnya). Jangan lagi menyuruh user menempel SQL di SQL Editor. Setelah file sampai di branch `main`, workflow `.github/workflows/db-migrate.yml` menjalankannya otomatis (`npm run db:migrate -- --baseline 0012`, secret `SUPABASE_DB_URL`). Dari mesin user: `npm run db:status` / `npm run db:migrate` (membaca `SUPABASE_DB_URL` dari `.env.local`). Tabel pelacak: `public._sloe_migrations`.
+   - Sebelum di-merge, uji migrasi baru terhadap Postgres lokal (mis. PGlite) bersama 0001 sampai file terakhir.
 7. **Secret:** jangan pernah membaca/menampilkan isi file `.env`, dan jangan mengekspos key/kredensial.
 
 ## 8. Pedoman Desain Halaman Publik (landing, login, pricing)

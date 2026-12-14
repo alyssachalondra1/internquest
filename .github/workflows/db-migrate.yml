@@ -1,0 +1,33 @@
+# Applies new files in supabase/migrations to the production database every
+# time they reach the main branch. Needs one repository secret:
+#   SUPABASE_DB_URL  (Supabase → Project Settings → Database → Connection string
+#                     → URI, Session pooler, with the database password)
+# The first run marks 0001..0012 as already applied (they were run by hand in the
+# SQL editor) and applies only what came after.
+name: Database migrations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+  workflow_dispatch: {}
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Apply pending migrations
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: npm run db:migrate -- --baseline 0012

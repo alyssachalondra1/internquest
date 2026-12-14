@@ -244,3 +244,67 @@ Fokus: jalur Midtrans, sinkron status, aktivasi paket. Temuan sistemik lintas ak
 - [x] Build hijau (19 route), lint 85 masalah (0 di file yang diubah).
 - [ ] **Wajib (user):** jalankan `supabase/migrations/0010_subscription.sql` lalu `0011_pass_grant.sql` di Supabase SQL Editor.
 - [ ] Proses `SLOE-PLUS-MXD6H5N3-8DEF8A`: setelah deploy, buka Profile/Dashboard dengan akun itu (auto-settle), atau "Resend notification" di dashboard Midtrans. (Tak ada kredensial DB/service-role di mesin ini untuk menjalankannya langsung.)
+
+## T14 — 10 Grup Resmi Sloe + Filter Jurusan/Jenis Perusahaan (10 Des 2026)
+
+Plan terpisah: `tasks/plan-groups-official.md` (**jangan** timpa `tasks/plan.md`).
+Keputusan user: Opsi B (script penarik lokal, Rp0 — `jobfind.ts` TIDAK dipakai untuk seed massal);
+service role boleh dipakai via `process.env` di `scripts/*.mjs`; insert 10 grup langsung ke
+`study_groups` (bypass limit 2 grup).
+
+### Fase 1 — Fitur (SELESAI, menunggu migrasi dijalankan user)
+- [x] **T14-1** Migrasi `0012_group_job_tags.sql`: `major_tags`, `company_type`, `expires_at` (+trigger), `is_active`, index GIN, `profiles.daily_save_used`, RPC `group_save_quota()` + `consume_group_save()`. (Belum dijalankan di Supabase — fitur dorman sampai dijalankan.)
+- [x] **T14-2** `src/lib/group-tags.ts` (satu sumber kebenaran filter + self-check dev-only, 9 kasus).
+- [x] **T14-3** `src/lib/group-save.ts` (kuota server-authoritative + fallback dorman = unlimited).
+- [x] **T14-4** `groups.ts`: tag di `addGroupInternship` (fallback buang kolom bila belum migrasi) + action `saveGroupInternshipToMine`.
+- [x] **T14-5** `GroupAddModal`: input "Majors (comma separated)" + select "Company type".
+- [x] **T14-6** `groups/[id]/page.tsx`: filter `is_active` + `expires_at` dengan fallback ke query lama; kirim `saveQuota`.
+- [x] **T14-7** `GroupDetailClient`: filter bar chip (Jurusan + Jenis Perusahaan, AND real-time), paginasi 18/batch ("Load more"), penghitung hasil, empty state, sisa kuota + prompt upgrade. State filter+paginasi digabung satu state (menghindari `setState` di `useEffect`).
+- [x] **Checkpoint Fase 1**: `npm run build` hijau (`✓ Compiled successfully in 14.5s`, TypeScript OK, 19/19 halaman). `npm run lint` **85 masalah = persis baseline** (0 temuan baru; sisa temuan di `groups.ts` & `GroupAddModal` pra-ada).
+
+### Fase 2 — Seed (T14-8 selesai; target 100/grup TERBUKTI tidak tercapai dari satu sumber)
+- [x] **T14-8** `scripts/pull-jobs.mjs` — tarik halaman publik Karirhub Kemnaker (robots.txt `Allow: /`; `/api/` **tidak** dipakai), verifikasi HTTP 200 + `status=published` + belum kedaluwarsa, klasifikasi berbobot, ekspor CSV+JSON. Hasil: **1300 lowongan aktif** dari 1411 diambil (0 gagal HTTP). **Hanya FEB ≥100** (152); 9 grup lain 6–82. FT 20 · FEB 152 · FH 6 · Fasilkom 36 · FISIP 82 · Psikologi 17 · FMIPA 26 · Pertanian 25 · FIB 40 · Magang 36 · tak masuk grup 872.
+- [ ] **T14-8b (BLOKIR — butuh keputusan user)** Target ≥100/grup tidak realistis dari Karirhub saja: FH hanya 0,46% dari populasi → butuh ~21.700 lowongan. Opsi: turunkan target per grup / tambah sumber lain / gabungkan lowongan sejenis.
+- [ ] **T14-8c (opsional)** Klasifikasi masih ada false positive (mis. "SPB Promotor Gadget" → Fasilkom, "SALES LAPANGAN" → Pertanian). Naikkan `MATCH_FLOOR` atau wajibkan hit di judul.
+- [x] **T14-1b** Trigger `0012` di-resync: UPDATE yang menggeser `deadline` memperbarui `expires_at`. `npm run build` hijau (exit 0) → SQL final.
+- [ ] **T14-9** `scripts/seed-official-groups.mjs` (10 grup `support@sloe.my.id`, ringkasan + konfirmasi sebelum tulis).
+- [ ] **T14-10** Cetak 10 nama grup + join code.
+- [ ] **T14-13 (higiene)** `data/job-pulls/` (762 KB CSV) belum masuk `.gitignore`.
+
+### Fase 3 — Auto-expire (menunggu approval)
+- [ ] **T14-11** Cron harian: `is_active=false` untuk lewat deadline / umur ≥30 hari (10 grup resmi saja).
+- [ ] **T14-12** Isi ulang `N` lowongan baru per grup agar stok tetap ≥100.
+
+- [x] ~~**Wajib (user):** jalankan `0012_group_job_tags.sql`~~ Sudah dijalankan Claude di produksi lewat konektor Supabase (14 Des 2026).
+
+## T15 — Persiapan promosi: performa, kepercayaan, atribusi, kode promo, migrasi otomatis (14 Des 2026)
+Atas permintaan user ("perbaiki semua"). Diverifikasi di workspace: `npm run build` hijau, `tsc` bersih, migrasi 0001 sampai 0013 jalan di Postgres lokal (PGlite).
+- [x] **T15-1 Aset ringan.** PNG di `public/` dikecilkan ke 2x ukuran tampil + kuantisasi (≈45 MB → 3,2 MB; `mascot-hero` 2,6 MB → 98 KB, `welcomee` 2,4 MB → 109 KB). Nama file dan angka `mascot-assets.ts` tidak berubah (geometri berbasis rasio). `og.png` jadi 1200×630.
+- [x] **T15-2 Lottie.** `signature-pose.json` 9,0 MB → 305 KB (gambar tertanam diperkecil + WebP, w/h deklarasi tetap); `sloth-beanbag` 351 → 309 KB, `sloth-loading` 225 → 181 KB, `sloth-sigh` 185 → 106 KB. `sloth-levelup` dibiarkan (tidak mengecil).
+- [x] **T15-3 Landing di-cache.** Hitungan akun dan testimoni dibaca lewat anon key + `unstable_cache` (`src/lib/public-data.ts`), bukan per kunjungan. Service-role key DIHAPUS dari landing (AGENTS §3.8); hitungan memakai RPC `public_user_count()`. Hitungan disembunyikan di bawah 100 akun (`MIN_PUBLIC_USER_COUNT`).
+- [x] **T15-4 Copy Bahasa Indonesia** di landing, pricing, metadata/OG, form ulasan. "Built for students" diganti framing pencari kerja umum. Halaman di dalam aplikasi MASIH Bahasa Inggris (follow-up).
+- [x] **T15-5 Seksi "Datamu aman"** di landing (privasi, hapus akun, refund), isinya sama dengan /privacy dan /refund.
+- [x] **T15-6 Kanal bayar dari satu daftar.** `ENABLED_PAYMENTS` + `paymentChannelsText()` di `midtrans.ts`, bisa diubah lewat env `MIDTRANS_ENABLED_PAYMENTS`. /pricing, /refund, /privacy tidak lagi menyebut QRIS/ShopeePay/Alfamart yang belum aktif.
+- [x] **T15-7 Atribusi signup.** `AttributionCapture` (root layout) menyimpan utm_* pertama di cookie `sloe_attr`; `AttributionSync` (AppShell) menyalinnya sekali ke profil lewat RPC `set_signup_attribution`. Kolom `profiles.utm_*` + `attributed_at`.
+- [x] **T15-8 Kode promo.** Tabel `promo_codes` + `promo_redemptions`, RPC `redeem_promo_code` (auth.uid(), satu kode per akun seumur hidup, tidak menimpa paket berbayar yang aktif). Form di /pricing (`?promo=KODE` terisi otomatis) dan kartu Subscription. Login kini menghormati `?next=` dan `?plan=` (kembali ke /pricing setelah daftar).
+- [x] **T15-9 Nudge deadline.** Dashboard menyorot lowongan yang tutup ≤3 hari dan mengarahkan ke cek skor CV.
+- [x] **T15-10 Migrasi otomatis.** `scripts/migrate.mjs` + `npm run db:migrate|db:status` + `.github/workflows/db-migrate.yml`. Baseline 0012 dipakai sekali di run pertama.
+- [x] **T15-11 Lint** 85 → 55 (kutip tak ter-escape di privacy/terms/dll diganti kutip tipografis). Sisa: 44 `any` + set-state-in-effect lama.
+- [x] **T15-12** `/privacy` menyebut OpenRouter (Gemini/DeepSeek), Midtrans, Vercel Analytics, dan cookie `sloe_attr`. T6-F3 sudah tertutup oleh 0011 (`applied_at` juga menjaga cabang topup).
+- [x] `.gitignore` menambah `/data/job-pulls/` (T14-13).
+- [x] 0012 dan 0013 sudah diterapkan di produksi oleh Claude (konektor Supabase), tabel `_sloe_migrations` sudah berisi 0001 sampai 0013 (0001 sampai 0011 sebagai baseline).
+- [ ] **Wajib (user):** tambahkan secret `SUPABASE_DB_URL` di GitHub (Settings → Secrets → Actions) dan file `.github/workflows/db-migrate.yml` ke repo, supaya migrasi berikutnya jalan otomatis saat merge ke `main`.
+- [ ] **Wajib (user):** aktifkan QRIS/ShopeePay di dashboard Midtrans, lalu set `MIDTRANS_ENABLED_PAYMENTS` di Vercel.
+- [ ] **Wajib (user):** rotasi `SUPABASE_SERVICE_ROLE_KEY` (T7) dan daftarkan origin produksi di OAuth client Google.
+- [ ] Folder kosong `src/app/api/mayar/` bisa dihapus manual (tidak berisi route).
+- [ ] Follow-up: terjemahkan halaman di dalam aplikasi; rapikan 44 `any`; klaim "tidak dipakai untuk melatih model" di /privacy perlu dicek ulang untuk DeepSeek via OpenRouter.
+
+## T16 — Grup loker resmi + kampanye UGC (14 Des 2026)
+Detail dan cara admin: `docs/growth/official-groups-and-ugc.md`.
+- [x] **T16-1** Grup resmi milik `support@sloe.my.id` di produksi: `SLOEFT` (114 lowongan), `SLOEFEB` (121), `SLOEFH` (91). Sumber LinkedIn via Monid, bertag jurusan + jenis perusahaan. Menggantikan rencana 10 grup Karirhub (T14-9) untuk tiga fakultas ini.
+- [x] **T16-2** Link undangan `/groups?join=KODE` (lewat signup kalau belum login, kode terisi otomatis).
+- [x] **T16-3** Migrasi `0014_ugc_campaign.sql` (tabel `ugc_claims`, RPC `submit_ugc_claim` via auth.uid(), `review_ugc_claim` khusus admin, view `ugc_review_queue`). Diuji di PGlite lalu diterapkan di produksi.
+- [x] **T16-4** `src/lib/ugc.ts`, `src/app/actions/ugc.ts`, `UgcCampaignCard` di Profile, satu baris ajakan di Dashboard untuk pengguna Free. Build hijau, lint tetap 55.
+- [ ] **T16-5** Segarkan grup resmi tiap 1 sampai 2 minggu (FH paling cepat turun di bawah 100). Tambah grup berikutnya: Fasilkom/IT, FISIP, Psikologi.
+- [ ] **T16-6** Postingan induk kampanye UGC di X/TikTok + balasan publik untuk tiap klaim yang disetujui.
+- [ ] **T16-7** Akun/data demo supaya peserta UGC bisa merekam layar tanpa membuka data pribadi.

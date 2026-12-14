@@ -1,5 +1,13 @@
 import Link from "next/link"
 import { csx } from "@/lib/csx"
+import { ENABLED_PAYMENTS } from "@/lib/midtrans"
+
+const LABEL: Record<string, string> = {
+  other_qris: "QRIS", gopay: "GoPay", shopeepay: "ShopeePay", echannel: "Mandiri virtual account",
+  bni_va: "BNI virtual account", bri_va: "BRI virtual account", permata_va: "Permata virtual account",
+  cimb_va: "CIMB Niaga virtual account", bca_va: "BCA virtual account", bsi_va: "BSI virtual account",
+}
+const CHANNELS = ENABLED_PAYMENTS.map((c) => LABEL[c] ?? c).join(", ")
 
 export const metadata = {
   title: "Refund & Cancellation Policy",
@@ -12,7 +20,7 @@ export default function RefundPage() {
     <main style={csx("max-width:780px;margin:0 auto;padding:48px 20px;line-height:1.7")}>
       <p><Link href="/">Back to Sloe</Link></p>
       <h1>Refund &amp; Cancellation Policy</h1>
-      <p className="muted">Last updated: November 22, 2026</p>
+      <p className="muted">Last updated: December 14, 2026</p>
 
       <p>
         This policy explains how billing, cancellation, and refunds work for Sloe paid plans and top-ups. It applies to
@@ -58,7 +66,7 @@ export default function RefundPage() {
 
       <h2>6. Purchases in Indonesia</h2>
       <p>
-        Orders paid in Indonesian rupiah are processed through our payment gateway in Indonesia (QRIS, virtual account, e-wallet or Alfamart).
+        Orders paid in Indonesian rupiah are processed by Midtrans, our payment gateway in Indonesia, through the channels shown at checkout ({CHANNELS}).
         Refunds are sent back through the same channel and to the same account that paid. Depending on your e-wallet
         provider, processing can take up to 10 business days.
       </p>

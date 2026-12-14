@@ -5,6 +5,7 @@ import { MomoFace } from "@/components/MascotAvatar"
 import { isMascot, moodOf } from "@/lib/mascot"
 import { ProfileExtras } from "@/components/ProfileExtras"
 import { SubscriptionCard } from "@/components/SubscriptionCard"
+import { UgcCampaignCard, type UgcClaimRow } from "@/components/UgcCampaignCard"
 import { DeleteAccountButton } from "@/components/DeleteAccountButton"
 import { LogoutButton } from "@/components/LogoutButton"
 import { StreakCelebration } from "@/components/StreakCelebration"
@@ -36,6 +37,14 @@ export default async function ProfilePage() {
   if (!user) redirect("/login")
   // Activate any settled-but-unnotified Midtrans order before reading the plan.
   await syncUserPasses(user.id)
+  // Klaim kampanye UGC milik sendiri (RLS select-own + scope user_id). Kosong kalau tabelnya belum ada.
+  const { data: ugcRows } = await supabase
+    .from("ugc_claims")
+    .select("id, platform, post_url, claimed_tier, status, granted_tier, review_note, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(10)
+  const ugcClaims = (ugcRows ?? []) as UgcClaimRow[]
   const { data: profile } = await supabase
     .from("profiles")
     .select("full_name, email, level, xp, streak_count, avatar_url")
@@ -112,6 +121,7 @@ export default async function ProfilePage() {
             <div className="iq-field"><span className="iq-field__k">Level</span><span className="iq-field__v">{level}</span></div>
           </div>
           <SubscriptionCard plan={plan} planEndsAt={quota.planEndsAt} discountPercent={discountPercent} credits={quota.credits} dailyLeft={quota.dailyAiLeft} />
+          <UgcCampaignCard claims={ugcClaims} />
           <ProfileExtras hasCv={hasCv} cvName={cvName} interests={extra?.interests ?? null} hasPortfolio={hasPortfolio} portfolioName={portfolioName} avatarUrl={profile?.avatar_url ?? null} plan={plan} />
           <div className="iq-card iq-card__pad iq-mobile-only">
             <h3 className="mb-4">Account</h3>

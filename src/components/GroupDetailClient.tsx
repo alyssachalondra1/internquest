@@ -7,8 +7,16 @@ import { CompanyLogo } from "@/components/CompanyLogo"
 import { GroupAddModal } from "@/components/GroupAddModal"
 import { csx } from "@/lib/csx"
 import { accentAt, deadlineChip, externalHref, fmtRange, fmtShort, guessDomain } from "@/lib/helpers"
-import { deleteGroup, deleteGroupInternship, leaveGroup, removeMember } from "@/app/actions/groups"
-import { createInternship } from "@/app/actions/internships"
+import {
+  ALL_COMPANIES,
+  ALL_MAJORS,
+  PAGE_SIZE,
+  companyOptionsOf,
+  majorOptionsOf,
+  matchesFilters,
+} from "@/lib/group-tags"
+import { FREE_DAILY_GROUP_SAVES, groupSaveLabel, type GroupSaveQuota } from "@/lib/group-save"
+import { deleteGroup, deleteGroupInternship, leaveGroup, removeMember, saveGroupInternshipToMine } from "@/app/actions/groups"
 
 type Group = { id: string; name: string; join_code: string; owner_id: string; created_at?: string }
 type Member = { user_id: string; full_name: string | null; avatar_url: string | null; joined_at: string; is_owner: boolean }
@@ -24,6 +32,9 @@ type GI = {
   duration_months: number | null
   notes: string | null
   added_by: string | null
+  /* Migrasi 0012 — absen sebelum migrasi dijalankan. */
+  major_tags?: string[] | null
+  company_type?: string | null
 }
 
 export function GroupDetailClient({
@@ -31,11 +42,13 @@ export function GroupDetailClient({
   members,
   internships,
   currentUserId,
+  saveQuota,
 }: {
   group: Group
   members: Member[]
   internships: GI[]
   currentUserId: string
+  saveQuota: GroupSaveQuota
 }) {
   const router = useRouter()
   const [pending, start] = useTransition()
@@ -44,8 +57,26 @@ export function GroupDetailClient({
   const [detail, setDetail] = useState<GI | null>(null)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [savedIds, setSavedIds] = useState<string[]>([])
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [quota, setQuota] = useState<GroupSaveQuota>(saveQuota)
+
+  /* Filter Jurusan + Jenis Perusahaan (dipakai bersamaan, real-time) DAN jendela
+     paginasi disimpan dalam satu state: mengganti filter mengembalikan batch ke
+     halaman pertama tanpa efek samping (menghindari setState di dalam useEffect). */
+  const [view, setView] = useState({ major: ALL_MAJORS as string, company: ALL_COMPANIES as string, visible: PAGE_SIZE })
+  const { major, company, visible } = view
+  const setMajor = (m: string) => setView({ major: m, company, visible: PAGE_SIZE })
+  const setCompany = (c: string) => setView({ major, company: c, visible: PAGE_SIZE })
+  const setVisible = (n: number | ((prev: number) => number)) =>
+    setView((v) => ({ ...v, visible: typeof n === "function" ? n(v.visible) : n }))
+
   const isOwner = group.owner_id === currentUserId
   const nameOf = (uid: string | null) => members.find((m) => m.user_id === uid)?.full_name || "a member"
+
+  const majors = majorOptionsOf(internships)
+  const companies = companyOptionsOf(internships)
+  const filtered = internships.filter((it) => matchesFilters(it, major, company))
+  const shown = filtered.slice(0, visible)
 
   function copyCode() {
     navigator.clipboard?.writeText(group.join_code)
@@ -62,23 +93,20 @@ export function GroupDetailClient({
   }
 
   // Copy a shared internship into the member's own private tracker (as To Do).
+  // Free accounts are capped per day by the server; paid plans are unlimited.
   function saveToMine(gi: GI) {
     if (savedIds.includes(gi.id)) return
     setSavingId(gi.id)
+    setSaveError(null)
     start(async () => {
       try {
-        await createInternship({
-          company_name: gi.company_name,
-          role: gi.role || "",
-          location: gi.location || "",
-          source_url: gi.source_url || null,
-          open_date: gi.open_date || null,
-          deadline: gi.deadline || null,
-          start_date: gi.start_date || null,
-          duration_months: gi.duration_months ?? null,
-          notes: gi.notes || "",
-        })
+        const res = await saveGroupInternshipToMine(gi)
+        if (!res.ok) {
+          setSaveError(res.error)
+          return
+        }
         setSavedIds((s) => [...s, gi.id])
+        setQuota({ unlimited: res.unlimited, limit: res.unlimited ? null : FREE_DAILY_GROUP_SAVES, used: null, left: res.left })
       } finally {
         setSavingId(null)
       }
@@ -119,7 +147,9 @@ export function GroupDetailClient({
             <span className="iq-rec__ic"><Icon name="ic-users" className="ic ic-20" /></span>
             <div>
               <h2 style={csx("margin:0")}>{group.name}</h2>
-              <p className="muted" style={csx("margin:2px 0 0;font-size:13px")}>{members.length} members · {internships.length} shared jobs</p>
+              <p className="muted" style={csx("margin:2px 0 0;font-size:13px")}>
+                {members.length} members · {internships.length} shared jobs
+              </p>
             </div>
           </div>
           <div className="row" style={csx("gap:8px")}>
@@ -158,53 +188,131 @@ export function GroupDetailClient({
         </button>
       </div>
 
+      {internships.length > 0 && (
+        <div className="iq-filters mb-4">
+          <div className="iq-filter">
+            <span className="iq-filter__k">Jurusan</span>
+            <div className="iq-chips" role="group" aria-label="Filter jurusan">
+              {majors.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={"iq-chip" + (m === major ? " is-on" : "")}
+                  aria-pressed={m === major}
+                  onClick={() => setMajor(m)}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {companies.length > 1 && (
+            <div className="iq-filter">
+              <span className="iq-filter__k">Jenis perusahaan</span>
+              <div className="iq-chips" role="group" aria-label="Filter jenis perusahaan">
+                {companies.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={"iq-chip" + (c === company ? " is-on" : "")}
+                    aria-pressed={c === company}
+                    onClick={() => setCompany(c)}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="iq-filter__foot">
+            <span className="muted" style={csx("font-size:12px")}>
+              {filtered.length} of {internships.length} jobs match
+            </span>
+            <span className="muted" style={csx("font-size:12px")}>
+              {groupSaveLabel(quota)}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {saveError && (
+        <div className="iq-card iq-card__pad mb-4" style={csx("display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap")}>
+          <span style={csx("font-size:13px")}>{saveError}</span>
+          <a className="iq-btn iq-btn--primary iq-btn--sm" href="/pricing">See plans</a>
+        </div>
+      )}
+
       {internships.length === 0 ? (
         <div className="iq-card iq-card__pad muted">No shared jobs yet. Add the first one so your group can see it.</div>
-      ) : (
-        <div className="iq-grid iq-grid--3">
-          {internships.map((it, idx) => {
-            const a = accentAt(idx)
-            const chip = deadlineChip(it.deadline)
-            const range = fmtRange(it.open_date, it.deadline)
-            const canRemove = isOwner || it.added_by === currentUserId
-            return (
-              <div key={it.id} className={"iq-icard iq-icard--" + a}>
-                {canRemove && <button className="iq-card-del" title="Remove" onClick={() => removeInternship(it)}><Icon name="ic-close" className="ic ic-16" /></button>}
-                {chip && (
-                  <span className="iq-timechip"><Icon name="ic-clock" className="ic ic-16" /> {chip.label}</span>
-                )}
-                <div className="iq-icard__top">
-                  <CompanyLogo domain={guessDomain(it.company_name)} name={it.company_name} />
-                  <div>
-                    <div className="iq-icard__title">{it.company_name}</div>
-                    <div className="iq-icard__sub">{it.role || "Role"}</div>
-                  </div>
-                </div>
-                <div className="iq-icard__meta">
-                  {it.location || "-"}
-                  {range ? " · " + range : it.start_date ? " · Starts " + fmtShort(it.start_date) : ""}
-                  {it.duration_months ? " · " + it.duration_months + " months" : ""}
-                </div>
-                {it.notes && <p className="muted iq-justify" style={csx("font-size:12.5px;margin:6px 0 0")}>{it.notes}</p>}
-                <div className="iq-icard__foot" style={csx("flex-wrap:wrap;gap:8px")}>
-                  <span className="muted" style={csx("font-size:12px")}>Added by {nameOf(it.added_by)}</span>
-                  <div className="row" style={csx("gap:6px")}>
-                    <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setDetail(it)}>
-                      <Icon name="ic-doc" className="ic ic-16" /> Details
-                    </button>
-                    <button
-                      className="iq-btn iq-btn--primary iq-btn--sm"
-                      disabled={pending || savedIds.includes(it.id)}
-                      onClick={() => saveToMine(it)}
-                    >
-                      <Icon name="ic-plus" className="ic ic-16" /> {savedIds.includes(it.id) ? "Saved" : savingId === it.id ? "Saving…" : "Save"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )
-          })}
+      ) : filtered.length === 0 ? (
+        <div className="iq-card iq-card__pad muted">
+          No jobs match that combination. Try a different major or company type.
         </div>
+      ) : (
+        <>
+          <div className="iq-grid iq-grid--3">
+            {shown.map((it, idx) => {
+              const a = accentAt(idx)
+              const chip = deadlineChip(it.deadline)
+              const range = fmtRange(it.open_date, it.deadline)
+              const canRemove = isOwner || it.added_by === currentUserId
+              return (
+                <div key={it.id} className={"iq-icard iq-icard--" + a}>
+                  {canRemove && <button className="iq-card-del" title="Remove" onClick={() => removeInternship(it)}><Icon name="ic-close" className="ic ic-16" /></button>}
+                  {chip && (
+                    <span className="iq-timechip"><Icon name="ic-clock" className="ic ic-16" /> {chip.label}</span>
+                  )}
+                  <div className="iq-icard__top">
+                    <CompanyLogo domain={guessDomain(it.company_name)} name={it.company_name} />
+                    <div>
+                      <div className="iq-icard__title">{it.company_name}</div>
+                      <div className="iq-icard__sub">{it.role || "Role"}</div>
+                    </div>
+                  </div>
+                  <div className="iq-icard__meta">
+                    {it.location || "-"}
+                    {range ? " · " + range : it.start_date ? " · Starts " + fmtShort(it.start_date) : ""}
+                    {it.duration_months ? " · " + it.duration_months + " months" : ""}
+                  </div>
+                  {(it.major_tags?.length || it.company_type) && (
+                    <div className="iq-tags">
+                      {it.company_type && <span className="iq-tag iq-tag--type">{it.company_type}</span>}
+                      {(it.major_tags || []).slice(0, 3).map((t) => (
+                        <span key={t} className="iq-tag">{t}</span>
+                      ))}
+                    </div>
+                  )}
+                  {it.notes && <p className="muted iq-justify" style={csx("font-size:12.5px;margin:6px 0 0")}>{it.notes}</p>}
+                  <div className="iq-icard__foot" style={csx("flex-wrap:wrap;gap:8px")}>
+                    <span className="muted" style={csx("font-size:12px")}>Added by {nameOf(it.added_by)}</span>
+                    <div className="row" style={csx("gap:6px")}>
+                      <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setDetail(it)}>
+                        <Icon name="ic-doc" className="ic ic-16" /> Details
+                      </button>
+                      <button
+                        className="iq-btn iq-btn--primary iq-btn--sm"
+                        disabled={pending || savedIds.includes(it.id)}
+                        onClick={() => saveToMine(it)}
+                      >
+                        <Icon name="ic-plus" className="ic ic-16" /> {savedIds.includes(it.id) ? "Saved" : savingId === it.id ? "Saving…" : "Save"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          {filtered.length > shown.length && (
+            <div className="row" style={csx("justify-content:center;margin-top:16px")}>
+              <button className="iq-btn iq-btn--ghost" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+                Load {Math.min(PAGE_SIZE, filtered.length - shown.length)} more ({shown.length}/{filtered.length})
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {detail && (
@@ -222,6 +330,12 @@ export function GroupDetailClient({
                   <div className="muted">{detail.company_name} · {detail.location || "—"}</div>
                 </div>
               </div>
+              {detail.company_type && (
+                <div className="iq-field"><span className="iq-field__k">Jenis perusahaan</span><span className="iq-field__v">{detail.company_type}</span></div>
+              )}
+              {(detail.major_tags?.length ?? 0) > 0 && (
+                <div className="iq-field"><span className="iq-field__k">Jurusan</span><span className="iq-field__v">{(detail.major_tags || []).join(", ")}</span></div>
+              )}
               <div className="iq-field"><span className="iq-field__k">Registration window</span><span className="iq-field__v">{fmtRange(detail.open_date, detail.deadline) || "—"}</span></div>
               <div className="iq-field"><span className="iq-field__k">Registration opens</span><span className="iq-field__v">{fmtShort(detail.open_date)}</span></div>
               <div className="iq-field"><span className="iq-field__k">Application deadline</span><span className="iq-field__v">{fmtShort(detail.deadline)}</span></div>

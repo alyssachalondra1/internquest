@@ -29,7 +29,14 @@ declare global {
 // Public Google OAuth client id. When set, Google sign-in runs entirely on our
 // own origin (no *.supabase.co hop); when unset we fall back to the redirect flow.
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-const REDIRECT_PATH = "/auth/callback?next=/dashboard"
+// Where to land after signing in. Same-site paths only (no open redirect).
+function safeDest(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\") || /[\u0000-\u001f\u007f]/.test(raw)) {
+    return "/dashboard"
+  }
+  return raw
+}
+const callbackUrl = (dest: string) => window.location.origin + "/auth/callback?next=" + encodeURIComponent(dest)
 
 // One line, one image. The rotating carousel made the panel feel like a
 // template and left a blank frame between slides.
@@ -48,6 +55,18 @@ export default function LoginPage() {
   const [resetSent, setResetSent] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  // Read once from the URL. Not rendered, so server and client markup match.
+  const [dest] = useState(() => {
+    if (typeof window === "undefined") return "/dashboard"
+    const p = new URLSearchParams(window.location.search)
+    // A plan picked on /pricing brings the buyer back there after sign-up.
+    return safeDest(p.get("next") ?? (p.get("plan") ? "/pricing" : null))
+  })
+  // Google's callback is registered once, so it reads the destination from a ref.
+  const destRef = useRef(dest)
+  useEffect(() => {
+    destRef.current = dest
+  }, [dest])
   const gsiMountRef = useRef<HTMLDivElement>(null)
   const gsiReadyRef = useRef(false)
 
@@ -75,7 +94,7 @@ export default function LoginPage() {
     const supabase = createClient()
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + REDIRECT_PATH },
+      options: { redirectTo: callbackUrl(dest) },
     })
   }
 
@@ -101,7 +120,7 @@ export default function LoginPage() {
               setLoading(false)
               return
             }
-            router.push("/dashboard")
+            router.push(destRef.current)
             router.refresh()
           },
         })
@@ -138,7 +157,7 @@ export default function LoginPage() {
         password,
         options: {
           data: { full_name: name },
-          emailRedirectTo: window.location.origin + "/auth/callback?next=/dashboard",
+          emailRedirectTo: callbackUrl(dest),
         },
       })
       setLoading(false)
@@ -155,7 +174,7 @@ export default function LoginPage() {
       }
       const { data } = await supabase.auth.getSession()
       if (data.session) {
-        router.push("/dashboard")
+        router.push(dest)
         router.refresh()
       } else {
         setMsg("Account created! Check your email to confirm your address, then sign in.")
@@ -168,7 +187,7 @@ export default function LoginPage() {
         setMsg("Incorrect email or password.")
         return
       }
-      router.push("/dashboard")
+      router.push(dest)
       router.refresh()
     }
   }
@@ -184,7 +203,7 @@ export default function LoginPage() {
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: window.location.origin + "/auth/callback?next=/dashboard",
+        emailRedirectTo: callbackUrl(dest),
         data: { full_name: name },
       },
     })

@@ -70,7 +70,7 @@ export function InternshipsClient({ items, progress }: { items: Internship[]; pr
       </div>
 
       {shown.length === 0 ? (
-        <div className="iq-card iq-card__pad muted">No jobs in this category yet. Click "Add job" above to add one.</div>
+        <div className="iq-card iq-card__pad muted">No jobs in this category yet. Click “Add job” above to add one.</div>
       ) : (
         <div className="iq-grid iq-grid--3">
           {shown.map((it, idx) => {

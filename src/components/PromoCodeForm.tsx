@@ -1,0 +1,79 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { redeemPromoCode } from "@/app/actions/promo"
+import { fmtDate } from "@/lib/plans"
+import { csx } from "@/lib/csx"
+
+/* Promo code box (KOL, ambassador and trial codes). Shown on Pricing and in
+   the Subscription card. A code in the URL (?promo=KODE) is pre-filled. */
+export function PromoCodeForm({ loggedIn, initialCode = "" }: { loggedIn: boolean; initialCode?: string }) {
+  const router = useRouter()
+  const [code, setCode] = useState(initialCode)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null)
+
+  if (!loggedIn) {
+    const next = initialCode ? `/pricing?promo=${encodeURIComponent(initialCode)}` : "/pricing"
+    return (
+      <div className="iq-promo">
+        <p className="muted" style={csx("margin:0;font-size:13px")}>
+          Punya kode promo{initialCode ? ` (${initialCode})` : ""}? Buat akun gratis dulu, lalu buka halaman harga lagi untuk
+          memakainya.
+        </p>
+        <Link className="iq-btn iq-btn--ghost iq-btn--sm" href={"/login?mode=signup&next=" + encodeURIComponent(next)}>
+          Daftar gratis
+        </Link>
+      </div>
+    )
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setMsg(null)
+    try {
+      const res = await redeemPromoCode(code)
+      if (res.ok) {
+        const planName = res.plan === "pro" ? "Sloe Pro" : "Sloe Plus"
+        setMsg({ tone: "ok", text: `${planName} aktif sampai ${res.until ? fmtDate(res.until) : "akhir masa promo"}.` })
+        router.refresh()
+      } else {
+        setMsg({ tone: "err", text: res.message })
+      }
+    } catch {
+      setMsg({ tone: "err", text: "Kode promo belum bisa dipakai sekarang. Coba lagi sebentar." })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="iq-promo" onSubmit={submit}>
+      <label className="iq-promo__label" htmlFor="promo-code">
+        Kode promo
+      </label>
+      <div className="iq-promo__row">
+        <input
+          id="promo-code"
+          className="iq-input"
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          placeholder="Contoh: MOMO30"
+          autoComplete="off"
+          maxLength={32}
+        />
+        <button className="iq-btn iq-btn--primary iq-btn--sm" type="submit" disabled={busy || code.trim().length < 3}>
+          {busy ? "Memeriksa..." : "Pakai"}
+        </button>
+      </div>
+      {msg && (
+        <p role="status" className={"iq-promo__msg " + (msg.tone === "ok" ? "is-ok" : "is-err")}>
+          {msg.text}
+        </p>
+      )}
+    </form>
+  )
+}

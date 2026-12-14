@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
+import { PromoCodeForm } from "@/components/PromoCodeForm"
 import { Icon } from "@/components/Icons"
 import { csx } from "@/lib/csx"
 import { fmtDate, rupiah, type SubPlanId } from "@/lib/plans"
@@ -70,9 +72,22 @@ export function SubscriptionCard({
         </div>
       </div>
 
-      <button className="iq-btn iq-btn--ghost iq-btn--sm mt-2" onClick={() => setOpen(true)}>
-        <Icon name="ic-doc" className="ic ic-16" /> How subscriptions work
-      </button>
+      {isFree && (
+        <div className="mt-4">
+          <PromoCodeForm loggedIn />
+        </div>
+      )}
+
+      <div className="row mt-4" style={csx("gap:8px;flex-wrap:wrap")}>
+        {activePlan !== "pro" && (
+          <Link className="iq-btn iq-btn--primary iq-btn--sm" href="/pricing">
+            {isFree ? "Lihat paket" : "Upgrade ke Pro"}
+          </Link>
+        )}
+        <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setOpen(true)}>
+          <Icon name="ic-doc" className="ic ic-16" /> How subscriptions work
+        </button>
+      </div>
 
       {open && (
         <div className="iq-modal-scrim is-open" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>

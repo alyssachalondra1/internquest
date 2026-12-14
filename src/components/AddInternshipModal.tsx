@@ -434,7 +434,7 @@ export function AddInternshipModal({ open, onClose }: { open: boolean; onClose: 
           </div>
           <div className="iq-modal__body">
             {error && <p className="iq-inline-note" style={csx("margin-bottom:12px")}>{error}</p>}
-            <p className="muted mb-4">We read {list.length} posters. Uncheck any you don't want, tweak the details, then save them all at once.</p>
+            <p className="muted mb-4">We read {list.length} posters. Uncheck any you don’t want, tweak the details, then save them all at once.</p>
             <div className="stack-4">
               {list.map((f, idx) => (
                 <div key={idx} className="iq-card iq-card__pad" style={csx(included[idx] ? "" : "opacity:0.55")}>

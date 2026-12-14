@@ -28,9 +28,9 @@ export function TestimonialForm({
   if (!loggedIn) {
     return (
       <div className="iq-tm__gate">
-        <p>Sign in with your account to share your experience with Sloe.</p>
+        <p>Masuk ke akunmu untuk berbagi pengalaman memakai Sloe.</p>
         <Link className="iq-btn iq-btn--primary" href="/login">
-          Sign in to write a review
+          Masuk untuk menulis ulasan
         </Link>
       </div>
     )
@@ -40,9 +40,9 @@ export function TestimonialForm({
     return (
       <div className="iq-tm__gate">
         <p>
-          <b>Thanks for your review</b>
+          <b>Terima kasih atas ulasanmu</b>
         </p>
-        <p className="muted">It&apos;s now visible to other students on this page.</p>
+        <p className="muted">Ulasanmu sekarang tampil di halaman ini.</p>
       </div>
     )
   }
@@ -53,7 +53,7 @@ export function TestimonialForm({
     const res = await saveTestimonial({ displayName: name, rating, body })
     setLoading(false)
     if (!res.ok) {
-      setMsg(res.error || "Something went wrong. Please try again.")
+      setMsg(res.error || "Ada yang salah. Coba lagi.")
       return
     }
     setDone(true)
@@ -62,12 +62,12 @@ export function TestimonialForm({
 
   return (
     <div className="iq-tm__form">
-      <h3 style={csx("margin-bottom:4px")}>{existing ? "Update your review" : "Write a review"}</h3>
+      <h3 style={csx("margin-bottom:4px")}>{existing ? "Perbarui ulasanmu" : "Tulis ulasan"}</h3>
       <p className="muted" style={csx("font-size:13px;margin-bottom:14px")}>
         You can use a custom pen name if you&apos;d rather stay anonymous.
       </p>
       <div className="iq-form-row">
-        <label>Display name (pen name)</label>
+        <label>Nama tampilan (nama pena)</label>
         <input
           className="iq-input"
           value={name}
@@ -95,21 +95,21 @@ export function TestimonialForm({
         </div>
       </div>
       <div className="iq-form-row">
-        <label>Your review</label>
+        <label>Ulasanmu</label>
         <textarea
           className="iq-textarea"
           style={csx("height:110px;padding:12px 14px")}
           value={body}
           maxLength={600}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="What do you love about Sloe?"
+          placeholder="Apa yang paling membantu dari Sloe?"
         />
       </div>
       {msg && (
         <p style={csx("color:var(--red-text);font-size:13px;margin-bottom:8px")}>{msg}</p>
       )}
       <button className="iq-btn iq-btn--primary" onClick={submit} disabled={loading}>
-        {loading ? "Saving…" : existing ? "Update review" : "Submit review"}
+        {loading ? "Menyimpan…" : existing ? "Perbarui ulasan" : "Kirim ulasan"}
       </button>
     </div>
   )

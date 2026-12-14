@@ -6,6 +6,7 @@ import { Momo } from "@/components/Momo"
 import { createClient } from "@/lib/supabase/client"
 import { addGroupInternship, listMyInternships, type NewGroupInternship, type PickInternship } from "@/app/actions/groups"
 import { csx } from "@/lib/csx"
+import { ALL_MAJORS, COMPANY_TYPE_OPTIONS, parseMajorInput } from "@/lib/group-tags"
 
 type Step = "method" | "extracting" | "picker" | "review"
 type Mode = "poster" | "link" | "jd" | "manual" | "mine"
@@ -20,6 +21,9 @@ type Form = {
   start_date: string
   duration_months: string
   notes: string
+  /* T14: tag filter. major_tags diisi dengan koma; kosong -> Semua Jurusan. */
+  major_tags: string
+  company_type: string
 }
 
 const EMPTY: Form = {
@@ -32,6 +36,8 @@ const EMPTY: Form = {
   start_date: "",
   duration_months: "",
   notes: "",
+  major_tags: ALL_MAJORS,
+  company_type: "",
 }
 
 async function compressImage(file: File, max = 768, quality = 0.82): Promise<Blob> {
@@ -117,6 +123,8 @@ export function GroupAddModal({
       start_date: it.start_date || "",
       duration_months: it.duration_months != null ? String(it.duration_months) : "",
       notes: it.notes || "",
+      major_tags: ALL_MAJORS,
+      company_type: "",
     })
     setStep("review")
   }
@@ -190,6 +198,8 @@ export function GroupAddModal({
         start_date: form.start_date || null,
         duration_months: form.duration_months ? Number(form.duration_months) : null,
         notes: form.notes.trim() || null,
+        major_tags: parseMajorInput(form.major_tags),
+        company_type: form.company_type || null,
       }
       await addGroupInternship(groupId, data)
       onAdded()
@@ -312,6 +322,19 @@ export function GroupAddModal({
               <div className="iq-form-row"><label>Registration closes / Deadline</label><input className="iq-input" type="date" value={form.deadline} onChange={(e) => upd("deadline", e.target.value)} /></div>
               <div className="iq-form-row"><label>Job start</label><input className="iq-input" type="date" value={form.start_date} onChange={(e) => upd("start_date", e.target.value)} /></div>
               <div className="iq-form-row"><label>Duration (months)</label><input className="iq-input" type="number" value={form.duration_months} onChange={(e) => upd("duration_months", e.target.value)} /></div>
+              <div className="iq-form-row">
+                <label>Company type</label>
+                <select className="iq-input" value={form.company_type} onChange={(e) => upd("company_type", e.target.value)}>
+                  <option value="">— not set —</option>
+                  {COMPANY_TYPE_OPTIONS.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="iq-form-row">
+              <label>Majors (comma separated, e.g. Teknik Industri, Teknik Mesin)</label>
+              <input className="iq-input" value={form.major_tags} onChange={(e) => upd("major_tags", e.target.value)} placeholder={ALL_MAJORS} />
             </div>
             <div className="iq-form-row"><label>Application link (optional)</label><input className="iq-input" value={form.source_url} onChange={(e) => upd("source_url", e.target.value)} placeholder="https://… apply / register link" /></div>
             <div className="iq-form-row"><label>Notes / Requirements</label><textarea className="iq-textarea" value={form.notes} onChange={(e) => upd("notes", e.target.value)} /></div>

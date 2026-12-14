@@ -181,7 +181,7 @@ function AiInner() {
         <div className="stack-6">
           <div className="iq-card iq-card__pad">
             <div className="row mb-4"><Icon name="ic-doc" className="ic ic-22" style={csx("color:var(--pink-text)")} /><h3>Personalization</h3></div>
-            <p className="muted iq-justify">AI results are automatically tailored to the <b>CV</b> you upload on the <b>Profile</b> page. Add "Additional info" on the left for a result that fits exactly what you want.</p>
+            <p className="muted iq-justify">AI results are automatically tailored to the <b>CV</b> you upload on the <b>Profile</b> page. Add “Additional info” on the left for a result that fits exactly what you want.</p>
           </div>
           <div className="iq-card iq-card__pad">
             <div className="row mb-4"><Icon name="ic-target" className="ic ic-22" style={csx("color:var(--green-text)")} /><h3>Tips</h3></div>

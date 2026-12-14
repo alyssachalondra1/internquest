@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { readGroupSaveQuota } from "@/lib/group-save"
 import { GroupDetailClient } from "@/components/GroupDetailClient"
 
 export const dynamic = "force-dynamic"
@@ -20,11 +21,30 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ id
   if (!group) notFound()
 
   const { data: members } = await supabase.rpc("group_members_view", { p_group: id })
-  const { data: internships } = await supabase
+
+  // Hanya lowongan yang masih hidup. `is_active` + `expires_at` datang bersama migrasi
+  // 0012; sebelum itu kueri ini gagal, jadi jatuh ke bentuk lama supaya halaman tetap
+  // tampil (bukan 500) sampai migrasi dijalankan.
+  const live = await supabase
     .from("group_internships")
     .select("*")
     .eq("group_id", id)
+    .eq("is_active", true)
+    .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
     .order("created_at", { ascending: false })
+
+  const internships = live.error
+    ? (
+        await supabase
+          .from("group_internships")
+          .select("*")
+          .eq("group_id", id)
+          .order("created_at", { ascending: false })
+      ).data
+    : live.data
+
+  // Sisa kuota simpan harian (dorman/unlimited sebelum migrasi 0012).
+  const saveQuota = await readGroupSaveQuota(supabase)
 
   return (
     <GroupDetailClient
@@ -32,6 +52,7 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ id
       members={members || []}
       internships={internships || []}
       currentUserId={user.id}
+      saveQuota={saveQuota}
     />
   )
 }

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sloe — Landing Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Instrument+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Sloe official palette */
+  --purple:#7758A3; --blue:#66A5ED; --yellow:#F6C45C; --pink:#FFAFEB; --magenta:#DB3E8C;
+  --cream:#FAF7F2;
+  /* derived surfaces */
+  --paper:#FFFFFF; --paper-2:#FBF8F3;
+  --ink:#2C2438; --ink-2:#5B5268; --ink-3:#8A8195;
+  --line:#EAE3D9; --line-2:#DDD4C7;
+  --purple-deep:#3A2A57;
+  --serif:"Fraunces",Georgia,serif;
+  --sans:"Instrument Sans",system-ui,sans-serif;
+  --mono:"Space Mono",ui-monospace,monospace;
+  --r:22px; --r-lg:30px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.serif{font-family:var(--serif);font-style:italic}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:700}
+
+/* ---------- ticker ---------- */
+.ticker{background:var(--purple-deep);color:#fff;overflow:hidden;white-space:nowrap}
+.ticker__track{display:inline-block;animation:slide 34s linear infinite;padding:9px 0}
+.ticker--slow .ticker__track{animation-duration:52s}
+.ticker span{margin:0 26px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.ticker .dot{color:var(--yellow)}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:50;background:rgba(250,247,242,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav__in{display:flex;align-items:center;gap:28px;height:70px}
+.brand{font-family:var(--serif);font-weight:600;font-size:26px;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+.brand b{color:var(--magenta)}
+.brand__dot{width:10px;height:10px;border-radius:50%;background:var(--magenta);display:inline-block;margin-top:8px}
+.nav__links{display:flex;gap:26px;margin-left:auto;font-size:15px;font-weight:500;color:var(--ink-2)}
+.nav__links a:hover{color:var(--purple)}
+.btn{border:none;cursor:pointer;font-family:var(--sans);font-weight:600;font-size:15px;border-radius:999px;padding:12px 22px;display:inline-flex;align-items:center;gap:9px;transition:transform .15s}
+.btn:active{transform:translateY(1px)}
+.btn--ink{background:var(--purple-deep);color:#fff}
+.btn--mag{background:var(--magenta);color:#fff}
+.btn--purple{background:var(--purple);color:#fff}
+.btn--ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line-2)}
+.btn--sm{padding:9px 16px;font-size:14px}
+.nav .btn{padding:10px 18px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;padding:70px 0 40px}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;z-index:0}
+.blob--1{width:340px;height:340px;background:var(--pink);top:-80px;left:-90px;opacity:.35}
+.blob--2{width:300px;height:300px;background:var(--blue);bottom:-120px;right:-60px;opacity:.28}
+.hero__grid{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line-2);border-radius:999px;padding:7px 14px;color:#5a4382;margin-bottom:22px}
+.eyebrow .pill{background:var(--yellow);color:#5a4413;border-radius:999px;padding:2px 8px;font-size:10px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(40px,6vw,68px);line-height:1.02;letter-spacing:-.02em;margin:0 0 20px}
+h1 em{font-style:italic;color:var(--magenta);font-weight:500}
+.hero__lead{font-size:18px;color:var(--ink-2);max-width:30em;margin:0 0 30px}
+.hero__cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.hero__proof{display:flex;align-items:center;gap:12px;margin-top:26px;color:var(--ink-2);font-size:14px}
+.avatars{display:flex}
+.avatars i{width:30px;height:30px;border-radius:50%;border:2px solid var(--cream);margin-left:-9px}
+.avatars i:first-child{margin-left:0}
+.avatars i:nth-child(1){background:var(--purple)}
+.avatars i:nth-child(2){background:var(--blue)}
+.avatars i:nth-child(3){background:var(--yellow)}
+.avatars i:nth-child(4){background:var(--magenta)}
+
+/* hero art */
+.hero__art{position:relative;min-height:420px;display:flex;align-items:center;justify-content:center}
+.card-float{position:absolute;background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 15px;box-shadow:0 20px 40px -24px rgba(58,42,87,.4)}
+.cf-1{top:0;left:-14px;transform:rotate(-6deg);width:205px}
+.cf-2{bottom:2px;right:-14px;transform:rotate(5deg);width:195px}
+.cf__k{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.cf__t{font-weight:600;font-size:14px;margin-top:3px}
+.cf__bar{height:7px;border-radius:6px;background:var(--cream);margin-top:9px;overflow:hidden}
+.cf__bar i{display:block;height:100%;border-radius:6px;background:var(--blue);width:70%}
+.sticker{position:absolute;font-family:var(--mono);font-size:11px;padding:8px 13px;border-radius:999px;box-shadow:0 8px 18px -10px rgba(0,0,0,.35);z-index:3;white-space:nowrap}
+.st-1{background:var(--yellow);color:#5a4413;top:-10px;right:18px;transform:rotate(6deg)}
+.st-2{background:var(--pink);color:#7a2b53;top:150px;left:-30px;transform:rotate(-8deg)}
+.st-3{background:var(--blue);color:#0d2340;bottom:-8px;left:8px;transform:rotate(-4deg)}
+.mascot-wrap{width:250px;height:250px;border-radius:42% 58% 55% 45%/48% 44% 56% 52%;background:linear-gradient(150deg,var(--purple),#5b4183);display:flex;align-items:center;justify-content:center;box-shadow:0 30px 60px -30px rgba(119,88,163,.7)}
+
+/* ---------- section commons ---------- */
+section{padding:76px 0}
+.kicker{font-family:var(--mono);color:var(--purple);margin-bottom:14px;display:block}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.02em;margin:0 0 16px}
+h2 em{font-style:italic;color:var(--magenta);font-weight:500}
+.sub{color:var(--ink-2);font-size:17px;max-width:34em;margin:0}
+.center{text-align:center}
+.center .sub{margin-left:auto;margin-right:auto}
+
+/* ---------- band (mid ticker) ---------- */
+.band{background:var(--yellow);border-top:1.5px solid #e3ac37;border-bottom:1.5px solid #e3ac37}
+.band .ticker__track{padding:14px 0}
+.band span{color:#5a4413;font-size:15px;font-family:var(--serif);font-style:italic;text-transform:none;letter-spacing:0}
+
+/* ---------- feature cards ---------- */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.card__ic{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px}
+.card h3{font-family:var(--serif);font-size:22px;font-weight:600;margin:0 0 8px}
+.card p{color:var(--ink-2);font-size:15px;margin:0}
+.card--step .num{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+
+/* ---------- campaign / UGC ---------- */
+.camp{background:var(--purple-deep);color:#fff;border-radius:var(--r-lg);padding:56px 48px;position:relative;overflow:hidden}
+.camp h2{color:#fff}
+.camp h2 em{color:var(--yellow)}
+.camp .sub{color:#d9cfe8}
+.camp__tag{background:var(--magenta);color:#fff;border-radius:999px;padding:7px 15px;display:inline-block;margin-bottom:20px}
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:40px 0 10px}
+.tier{background:#fff;color:var(--ink);border-radius:20px;padding:22px 20px;position:relative;transform:rotate(var(--rot,0deg));transition:transform .2s}
+.tier:hover{transform:rotate(0) translateY(-4px)}
+.tier__views{font-family:var(--serif);font-weight:700;font-size:30px;letter-spacing:-.02em}
+.tier__views small{font-size:14px;font-weight:400;color:var(--ink-3);font-family:var(--sans)}
+.tier__rew{margin-top:6px;font-weight:600;color:var(--magenta)}
+.tier__badge{position:absolute;top:-12px;right:14px;font-family:var(--mono);font-size:10px;padding:5px 10px;border-radius:999px;transform:rotate(5deg);box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
+.claim-note{background:rgba(246,196,92,.14);border:1px dashed var(--yellow);border-radius:16px;padding:16px 20px;margin-top:26px;display:flex;gap:14px;align-items:flex-start}
+.claim-note b{color:var(--yellow)}
+.reqs{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:26px;color:#e6ddf2}
+.reqs li{list-style:none;display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.reqs ul{padding:0;margin:0}
+.reqs .tick{color:var(--blue);font-weight:700}
+.camp__cta{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap}
+
+/* ---------- testimonials ---------- */
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+.quote{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.quote .stars{color:var(--yellow);letter-spacing:2px;margin-bottom:12px}
+.quote p{font-family:var(--serif);font-size:19px;font-style:italic;line-height:1.4;margin:0 0 16px}
+.quote .who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-2)}
+.quote .who i{width:34px;height:34px;border-radius:50%;background:var(--pink)}
+
+/* ---------- final cta ---------- */
+.final{background:linear-gradient(140deg,var(--blue),var(--purple));border-radius:var(--r-lg);padding:60px 48px;color:#fff;text-align:center;position:relative;overflow:hidden}
+.final h2{color:#fff}
+.final .btn--ink{background:#fff;color:var(--purple-deep)}
+.final .sticker{position:static;display:inline-block;margin-bottom:22px}
+
+/* ---------- footer ---------- */
+footer{padding:44px 0 54px;color:var(--ink-3);font-size:14px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot a{color:var(--ink-2)}
+.foot a:hover{color:var(--purple)}
+
+@media(max-width:900px){
+  .hero__grid{grid-template-columns:1fr;gap:30px}
+  .hero__art{min-height:360px}
+  .cf-1{left:0}.cf-2{right:0}
+  .st-1{right:4px}.st-2{left:-4px}.st-3{left:0}
+  .grid3,.tiers,.quotes,.reqs{grid-template-columns:1fr}
+  .nav__links{display:none}
+  .camp,.final{padding:38px 26px}
+}
+</style>
+</head>
+<body>
+
+<!-- announcement ticker -->
+<div class="ticker ticker--slow">
+  <div class="ticker__track">
+    <span>Post tentang Sloe</span><span class="dot">✦</span>
+    <span>Dapat Plus / Pro Gratis</span><span class="dot">✦</span>
+    <span>2K views = 1 bulan Plus</span><span class="dot">✦</span>
+    <span>100K views = 1 tahun Pro</span><span class="dot">✦</span>
+    <span>Claim the difference</span><span class="dot">✦</span>
+    <span>Post tentang Sloe</span><span class="dot">✦</span>
+    <span>Dapat Plus / Pro Gratis</span><span class="dot">✦</span>
+    <span>2K views = 1 bulan Plus</span><span class="dot">✦</span>
+    <span>100K views = 1 tahun Pro</span><span class="dot">✦</span>
+    <span>Claim the difference</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- nav -->
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#"><span class="brand__dot"></span>Sloe<b>.</b></a>
+    <nav class="nav__links">
+      <a href="#fitur">Fitur</a>
+      <a href="#cara">Cara kerja</a>
+      <a href="#campaign">Campaign</a>
+      <a href="#">Harga</a>
+    </nav>
+    <button class="btn btn--ink">Coba gratis</button>
+  </div>
+</header>
+
+<!-- hero -->
+<section class="hero">
+  <span class="blob blob--1"></span>
+  <span class="blob blob--2"></span>
+  <div class="wrap hero__grid">
+    <div>
+      <span class="eyebrow mono"><span class="pill">BARU</span> Portal kerja + AI untuk kandidat</span>
+      <h1>Temukan, lacak &amp; <em>menangkan</em> kerjaan — tanpa drama.</h1>
+      <p class="hero__lead">Sloe menyimpan lowongan yang kamu incar, deadline yang tak boleh terlewat, dan surat lamaran yang masih kamu utang — di satu tempat. AI-nya baca poster loker dari foto, sebelum kamu kirim lamaran.</p>
+      <div class="hero__cta">
+        <button class="btn btn--mag">Mulai gratis →</button>
+        <a class="btn btn--ghost" href="#cara">Lihat cara kerjanya</a>
+      </div>
+      <div class="hero__proof">
+        <span class="avatars"><i></i><i></i><i></i><i></i></span>
+        <span><b>12.480</b> pelamar sudah menyimpan lamaran mereka di Sloe</span>
+      </div>
+    </div>
+    <div class="hero__art">
+      <div class="card-float cf-1">
+        <div class="cf__k">Job Match · CV</div>
+        <div class="cf__t">Skor 87 — kuat ✨</div>
+        <div class="cf__bar"><i></i></div>
+      </div>
+      <div class="card-float cf-2">
+        <div class="cf__k">Deadline</div>
+        <div class="cf__t">Tutup 3 hari lagi</div>
+        <div class="cf__bar"><i style="width:45%;background:var(--magenta)"></i></div>
+      </div>
+      <span class="sticker st-1">★ 100% gratis</span>
+      <span class="sticker st-2">baca poster → kalender</span>
+      <span class="sticker st-3">Grup loker jurusan</span>
+      <div class="mascot-wrap">
+        <!-- playful inline sloth mascot -->
+        <svg width="150" height="150" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="62" r="40" fill="#e9e0f6"/>
+          <circle cx="42" cy="40" r="15" fill="#d9ccee"/><circle cx="78" cy="40" r="15" fill="#d9ccee"/>
+          <circle cx="42" cy="40" r="7" fill="#7a5ea6"/><circle cx="78" cy="40" r="7" fill="#7a5ea6"/>
+          <ellipse cx="60" cy="70" rx="26" ry="23" fill="#f3edfb"/>
+          <circle cx="49" cy="64" r="4.4" fill="#3A2A57"/><circle cx="71" cy="64" r="4.4" fill="#3A2A57"/>
+          <circle cx="50.4" cy="62.6" r="1.5" fill="#fff"/><circle cx="72.4" cy="62.6" r="1.5" fill="#fff"/>
+          <ellipse cx="60" cy="78" rx="7" ry="5" fill="#DB3E8C"/>
+          <path d="M60 82c0 4 0 6-4 7M60 82c0 4 0 6 4 7" stroke="#3A2A57" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- mid band -->
+<div class="ticker band">
+  <div class="ticker__track">
+    <span>Satu tempat untuk lamaran, deadline &amp; surat ✦</span>
+    <span>AI baca poster loker dari foto ✦</span>
+    <span>Grup loker per jurusan ✦</span>
+    <span>Manajemen lamaran + reminder ✦</span>
+    <span>Satu tempat untuk lamaran, deadline &amp; surat ✦</span>
+    <span>AI baca poster loker dari foto ✦</span>
+    <span>Grup loker per jurusan ✦</span>
+    <span>Manajemen lamaran + reminder ✦</span>
+  </div>
+</div>
+
+<!-- how it works -->
+<section id="cara">
+  <div class="wrap">
+    <div class="center">
+      <span class="kicker">Cara kerja</span>
+      <h2>Tiga langkah, <em>selesai</em>.</h2>
+      <p class="sub">Dari screenshot poster sampai surat lamaran siap kirim.</p>
+    </div>
+    <div class="grid3">
+      <div class="card card--step">
+        <div class="card__ic" style="background:#EDE7F8;color:var(--purple)">📸</div>
+        <div class="num">STEP 01</div>
+        <h3>Tempel poster / link</h3>
+        <p>Upload screenshot poster loker atau tempel link. Sloe menarik perusahaan, posisi, dan tanggal tutupnya — otomatis masuk kalender.</p>
+      </div>
+      <div class="card card--step">
+        <div class="card__ic" style="background:#E5F0FB;color:var(--blue)">✍️</div>
+        <div class="num">STEP 02</div>
+        <h3>Tulis surat dari CV-mu</h3>
+        <p>AI menulis draft cover letter dari CV dan role-nya, lalu mengecek checklist mana yang masih kosong sebelum kamu kirim.</p>
+      </div>
+      <div class="card card--step">
+        <div class="card__ic" style="background:#FCE6F3;color:var(--magenta)">🎯</div>
+        <div class="num">STEP 03</div>
+        <h3>Cek skor sebelum kirim</h3>
+        <p>Lihat CV Match Score: seberapa cocok CV-mu dengan lowongan itu. Kirim dengan percaya diri, bukan asal tembak.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- features -->
+<section id="fitur" style="padding-top:0">
+  <div class="wrap">
+    <div class="kicker">Yang Sloe jaga</div>
+    <h2>Semua lamaranmu, <em>rapi</em>.</h2>
+    <div class="grid3">
+      <div class="card">
+        <div class="card__ic" style="background:#EDE7F8;color:var(--purple)">🗂️</div>
+        <h3>Papan lamaran</h3>
+        <p>Setiap lowongan punya status sendiri — dari "disimpan" sampai "offer" — jadi kamu tahu persis di mana tiap lamaran berhenti.</p>
+      </div>
+      <div class="card">
+        <div class="card__ic" style="background:#FDF1D8;color:#a9791a">⏰</div>
+        <h3>Deadline &amp; kalender</h3>
+        <p>Tanggal tutup lowongan langsung masuk kalender. Tidak ada lagi peluang hilang karena lupa tanggalnya.</p>
+      </div>
+      <div class="card">
+        <div class="card__ic" style="background:#E5F0FB;color:var(--blue)">👥</div>
+        <h3>Grup loker jurusan</h3>
+        <p>Ikut grup loker per jurusan &amp; jenis perusahaan, lalu simpan lowongan menarik ke papanmu sendiri — filter jurusan bikin cepat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAMPAIGN UGC -->
+<section id="campaign" style="padding-top:0">
+  <div class="wrap">
+    <div class="camp">
+      <span class="camp__tag mono">📣 Campaign UGC</span>
+      <h2>Post tentang Sloe, dapat <em>Plus / Pro gratis</em>.</h2>
+      <p class="sub">Bikin konten tentang Sloe di TikTok, Instagram, Threads, atau X. Semakin banyak yang nonton, semakin tinggi hadiahnya. Views naik terus? <b style="color:#fff">Klaim selisihnya</b> kapan saja.</p>
+
+      <div class="tiers">
+        <div class="tier" style="--rot:-2deg">
+          <span class="tier__badge mono" style="background:var(--blue);color:#fff">1 BULAN</span>
+          <div class="tier__views">2K <small>views</small></div>
+          <div class="tier__rew">Plus, 1 bulan</div>
+        </div>
+        <div class="tier" style="--rot:1.5deg">
+          <span class="tier__badge mono" style="background:var(--purple);color:#fff">6 BULAN</span>
+          <div class="tier__views">20K <small>views</small></div>
+          <div class="tier__rew">Plus, 6 bulan</div>
+        </div>
+        <div class="tier" style="--rot:-1.5deg">
+          <span class="tier__badge mono" style="background:var(--magenta);color:#fff">1 TAHUN</span>
+          <div class="tier__views">100K <small>views</small></div>
+          <div class="tier__rew">Pro, 1 tahun</div>
+        </div>
+        <div class="tier" style="--rot:2deg">
+          <span class="tier__badge mono" style="background:var(--yellow);color:#5a4413">2 TAHUN</span>
+          <div class="tier__views">500K <small>views</small></div>
+          <div class="tier__rew">Pro, 2 tahun</div>
+        </div>
+      </div>
+
+      <div class="claim-note">
+        <span style="font-size:20px">🔁</span>
+        <div><b>Claim the difference.</b> Kalau kamu sudah klaim hadiah di 2K views lalu postinganmu tembus 100K, kamu bisa klaim ulang selisihnya — naik ke Pro 1 tahun. Hadiah tidak hangus.</div>
+      </div>
+
+      <div class="reqs">
+        <ul>
+          <li><span class="tick">✓</span> Diposting publik di TikTok, Instagram, Threads, atau X</li>
+          <li><span class="tick">✓</span> Layar Sloe terlihat jelas di video / gambar</li>
+          <li><span class="tick">✓</span> Ditulis dengan kata-katamu sendiri — bukan template</li>
+        </ul>
+        <ul>
+          <li><span class="tick">✓</span> Sebut "Sloe" di caption</li>
+          <li><span class="tick">✓</span> Lampirkan tautan postingan + bukti screenshot views</li>
+          <li><span class="tick">✓</span> Tim kami review dalam 3 hari kerja</li>
+        </ul>
+      </div>
+
+      <div class="camp__cta">
+        <button class="btn btn--mag">Klaim hadiahmu →</button>
+        <button class="btn btn--ghost" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.3)">Lihat contoh konten</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- testimonials -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="kicker">Kata mereka</div>
+    <h2>Dipakai <em>setiap hari</em>.</h2>
+    <div class="quotes">
+      <div class="quote">
+        <div class="stars">★★★★★</div>
+        <p>"Upload foto poster loker, langsung masuk kalender. Gak pernah kelewat deadline lagi."</p>
+        <div class="who"><i></i> Dina — Mahasiswa Akuntansi</div>
+      </div>
+      <div class="quote">
+        <div class="stars">★★★★★</div>
+        <p>"Skor CV Match bikin aku sadar lamaranku kurang pas. Tiga hari udah dapat interview."</p>
+        <div class="who"><i style="background:var(--blue)"></i> Yoga — Fresh Graduate</div>
+      </div>
+      <div class="quote">
+        <div class="stars">★★★★★</div>
+        <p>"Grup loker jurusan + filter bikin nyari kerjaan relevan jadi cepat banget."</p>
+        <div class="who"><i style="background:var(--yellow)"></i> Sari — Job Seeker</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- final cta -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="final">
+      <span class="sticker" style="background:var(--yellow);color:#5a4413">gratis untuk mulai</span>
+      <h2>Mulai perjalanan kerjamu hari ini.</h2>
+      <p class="sub center" style="color:#eaf1fb;margin-bottom:28px">Buat akun, simpan lowongan pertama, biarkan Sloe yang mengingat sisanya.</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn--ink">Buat akun gratis</button>
+        <a class="btn btn--ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" href="#campaign">Ikut campaign UGC</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div class="brand" style="font-size:22px">Sloe<b>.</b></div>
+    <div>Temukan, lacak, menangkan.</div>
+    <div><a href="#">Harga</a> · <a href="#">Terms</a> · <a href="#">Privacy</a> · <a href="#">Campaign</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

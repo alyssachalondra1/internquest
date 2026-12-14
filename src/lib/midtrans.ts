@@ -31,6 +31,46 @@ export function isConfigured(): boolean {
   return SERVER_KEY.length > 0
 }
 
+/* Payment channels offered on the Snap page. One list feeds both the Snap
+   request and every sentence that tells a buyer how they can pay, so the copy
+   can never promise a channel the checkout does not show.
+   Override with MIDTRANS_ENABLED_PAYMENTS (comma separated Midtrans codes) once
+   a new channel is activated in the Midtrans dashboard, for example:
+     MIDTRANS_ENABLED_PAYMENTS=other_qris,gopay,shopeepay,echannel,bni_va,bri_va,permata_va,cimb_va */
+const CHANNEL_LABEL: Record<string, string> = {
+  other_qris: "QRIS",
+  gopay: "GoPay",
+  shopeepay: "ShopeePay",
+  echannel: "Mandiri",
+  bni_va: "BNI",
+  bri_va: "BRI",
+  permata_va: "Permata",
+  cimb_va: "CIMB Niaga",
+  bca_va: "BCA",
+  bsi_va: "BSI",
+}
+const DEFAULT_CHANNELS = ["gopay", "echannel", "bni_va", "bri_va", "permata_va", "cimb_va"]
+
+export const ENABLED_PAYMENTS: string[] = (() => {
+  const raw = (process.env.MIDTRANS_ENABLED_PAYMENTS ?? "").trim()
+  if (!raw) return DEFAULT_CHANNELS
+  const list = raw
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => s in CHANNEL_LABEL)
+  return list.length ? Array.from(new Set(list)) : DEFAULT_CHANNELS
+})()
+
+/** "QRIS, GoPay atau transfer bank (Mandiri, BNI, ...)" in the buyer's words. */
+export function paymentChannelsText(): string {
+  const direct = ENABLED_PAYMENTS.filter((c) => !c.endsWith("_va") && c !== "echannel").map((c) => CHANNEL_LABEL[c])
+  const banks = ENABLED_PAYMENTS.filter((c) => c.endsWith("_va") || c === "echannel").map((c) => CHANNEL_LABEL[c])
+  const parts = [...direct]
+  if (banks.length) parts.push(`virtual account bank (${banks.join(", ")})`)
+  if (parts.length <= 1) return parts.join("")
+  return parts.slice(0, -1).join(", ") + " atau " + parts[parts.length - 1]
+}
+
 export type SnapResult = {
   token: string
   redirect_url: string
@@ -62,8 +102,8 @@ export async function createSnapTransaction(args: {
         name: args.itemName || defaultName,
       },
     ],
-    // Six channels only: GoPay, Mandiri (echannel), BNI, BRI, Permata, CIMB. QRIS and BSI stay off.
-    enabled_payments: ["gopay", "echannel", "bni_va", "bri_va", "permata_va", "cimb_va"],
+    // Channels come from ENABLED_PAYMENTS above (env-configurable).
+    enabled_payments: ENABLED_PAYMENTS,
     customer_details: {
       first_name: args.customer.name || "Sloe user",
       email: args.customer.email || undefined,

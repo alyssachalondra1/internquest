@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { consumeGroupSave } from "@/lib/group-save"
+import { normalizeMajors } from "@/lib/group-tags"
+import { createInternship } from "./internships"
 
 export type NewGroupInternship = {
   company_name: string
@@ -14,6 +17,9 @@ export type NewGroupInternship = {
   start_date?: string | null
   duration_months?: number | null
   notes?: string | null
+  /* Migrasi 0012. major_tags kosong/absen -> ["Semua Jurusan"]. */
+  major_tags?: string[] | null
+  company_type?: string | null
 }
 
 async function requireUser() {
@@ -90,9 +96,22 @@ export async function removeMember(groupId: string, memberId: string) {
 
 export async function addGroupInternship(groupId: string, data: NewGroupInternship) {
   const { supabase, user } = await requireUser()
-  const insert = { ...data, group_id: groupId, added_by: user.id }
-  const { error } = await supabase.from("group_internships").insert(insert)
-  if (error) throw new Error(error.message)
+  const insert: Record<string, unknown> = {
+    ...data,
+    major_tags: normalizeMajors(data.major_tags),
+    company_type: (data.company_type ?? "").trim() || null,
+    group_id: groupId,
+    added_by: user.id,
+  }
+  let res = await supabase.from("group_internships").insert(insert)
+  /* Kolom tag datang bersama migrasi 0012. Kalau DB belum dimigrasi, buang kolomnya
+     lalu coba lagi supaya menambah lowongan tetap jalan (pola OPTIONAL_COLUMNS). */
+  if (res.error && /major_tags|company_type/.test(res.error.message)) {
+    delete insert.major_tags
+    delete insert.company_type
+    res = await supabase.from("group_internships").insert(insert)
+  }
+  if (res.error) throw new Error(res.error.message)
   revalidatePath("/groups/" + groupId)
 }
 
@@ -136,4 +155,40 @@ export async function listMyInternships(): Promise<PickInternship[]> {
     duration_months: r.duration_months ?? null,
     notes: r.notes ?? null,
   }))
+}
+
+export type SaveToMineResult =
+  | { ok: true; left: number | null; unlimited: boolean }
+  | { ok: false; error: string; needUpgrade?: boolean }
+
+/* Menyalin lowongan grup ke tracker pribadi.
+   Dibatasi kuota harian (Free 10/hari, reset 00:00 WIB; Plus/Pro tanpa batas) lewat
+   RPC atomik `consume_group_save`. Menambah lowongan MANUAL lewat createInternship
+   tidak dibatasi — hanya jalur grup ini, supaya stok lowongan grup resmi tidak jadi
+   sumber gratis tanpa batas. */
+export async function saveGroupInternshipToMine(gi: PickInternship): Promise<SaveToMineResult> {
+  const { supabase } = await requireUser()
+
+  const gate = await consumeGroupSave(supabase)
+  if (!gate.ok) return gate
+
+  try {
+    await createInternship({
+      company_name: gi.company_name,
+      role: gi.role || "",
+      location: gi.location || "",
+      source_url: gi.source_url || null,
+      open_date: gi.open_date || null,
+      deadline: gi.deadline || null,
+      start_date: gi.start_date || null,
+      duration_months: gi.duration_months ?? null,
+      notes: gi.notes || "",
+    })
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Could not save the job" }
+  }
+
+  revalidatePath("/internships")
+  revalidatePath("/groups/" + gi.id)
+  return { ok: true, left: gate.left, unlimited: gate.unlimited }
 }

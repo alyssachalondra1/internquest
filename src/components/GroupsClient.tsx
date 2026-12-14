@@ -16,12 +16,20 @@ type G = {
   internship_count: number
 }
 
-export function GroupsClient({ groups, currentUserId }: { groups: G[]; currentUserId: string }) {
+export function GroupsClient({
+  groups,
+  currentUserId,
+  initialJoinCode = "",
+}: {
+  groups: G[]
+  currentUserId: string
+  initialJoinCode?: string
+}) {
   const router = useRouter()
   const [pending, start] = useTransition()
-  const [mode, setMode] = useState<"none" | "create" | "join">("none")
+  const [mode, setMode] = useState<"none" | "create" | "join">(initialJoinCode ? "join" : "none")
   const [name, setName] = useState("")
-  const [code, setCode] = useState("")
+  const [code, setCode] = useState(initialJoinCode)
   const [err, setErr] = useState<string | null>(null)
   const [upsell, setUpsell] = useState<string | null>(null)
 
