@@ -511,10 +511,10 @@ export default async function Pricing({
       </section>
 
       <div className="slp-end" data-bg="#ffe6f6" data-bg-dark="#1f1129">
-        <div className="slp-end__peek" data-rv>
-          <Mascot src="/welcomee.png" fluid alt="" />
-        </div>
-        <div className="slp-end__card" data-rv>
+        <div className="slp-end__card slp-hangcard" data-rv>
+          <div className="slp-hang" aria-hidden="true">
+            <Mascot src="/welcomee.png" fluid alt="" />
+          </div>
           <h2>Mulai gratis. Upgrade saat perlu.</h2>
           <p>Free tidak butuh kartu. Momo sudah menyisakan tempat di beanbag untukmu.</p>
           <div className="slp-ends">

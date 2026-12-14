@@ -1425,44 +1425,6 @@ html{background:var(--canvas)}
 .iq-levelcard .iq-levelstats small{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--ink-3)}
 
 /* --- 6. Login: maskot di atas kartu, sisi teks memutar maskot --- */
-.iq-lg{display:grid;grid-template-columns:1fr 1fr;min-height:100vh;background:var(--canvas)}
-.iq-lg__brand{
-  position:relative;display:flex;flex-direction:column;justify-content:center;gap:16px;
-  padding:56px 48px;background:var(--surface);border-right:1px solid var(--border);overflow:hidden;
-}
-.iq-lg__brand::after{
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;
-  background:radial-gradient(circle at 1px 1px,var(--border-2) 1px,transparent 0) 0 0/24px 24px;
-}
-.iq-lg__brand>*{position:relative;z-index:1}
-.iq-lg__wm{font-family:var(--font-display);font-size:30px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
-.iq-lg__wm i{font-style:normal;color:var(--pink-text)}
-.iq-lg__tag{font-size:17px;line-height:1.5;color:var(--ink-2);max-width:340px}
-.iq-lg__rot{position:relative;width:200px;height:130px;margin-top:6px}
-.iq-lg__rot img{position:absolute;inset:0;width:200px;height:130px;object-fit:contain;opacity:0;transition:opacity .5s ease}
-.iq-lg__rot img.on{opacity:1}
-.iq-lg__dots{display:flex;gap:6px;margin-top:2px}
-.iq-lg__dots i{width:6px;height:6px;border-radius:99px;background:var(--border-2)}
-.iq-lg__dots i.on{width:18px;background:var(--blue)}
-.iq-lg__panel{display:flex;align-items:center;justify-content:center;padding:44px 24px;background:var(--canvas)}
-.iq-lg__col{width:100%;max-width:404px}
-.iq-lg__peek{display:block;margin:0 auto -42px;position:relative;z-index:2;width:168px;height:auto;filter:drop-shadow(0 14px 18px rgba(20,27,46,.16))}
-.iq-lg__card{
-  position:relative;z-index:1;background:var(--surface);border:1px solid var(--border);
-  border-radius:26px;box-shadow:0 18px 44px rgba(20,27,46,.10);padding:54px 28px 26px;
-}
-:root[data-theme="dark"] .iq-lg__brand{background:var(--surface)}
-:root[data-theme="dark"] .iq-lg__card{box-shadow:0 18px 44px rgba(0,0,0,.45)}
-@media(max-width:860px){
-  .iq-lg{grid-template-columns:1fr}
-  .iq-lg__brand{padding:34px 22px 4px;border-right:0;align-items:center;text-align:center;gap:12px}
-  .iq-lg__tag{max-width:420px}
-  .iq-lg__rot{width:158px;height:104px;margin:0 auto}
-  .iq-lg__rot img{width:158px;height:104px}
-  .iq-lg__panel{padding:26px 18px 42px}
-  .iq-lg__card{padding:48px 22px 24px}
-  .iq-lg__peek{width:140px;margin-bottom:-36px}
-}
 
 /* ============================================================================
    v10 — kartu top-up di halaman harga, tombol lebih lembut, kartu upsell limit
@@ -1497,77 +1459,11 @@ html{background:var(--canvas)}
    face (Bricolage Grotesque) dan satu text face (Instrument Sans).
    ============================================================================ */
 
-:root .iq-lg {
-  /* permukaan */
-  --pp-bg: #FAF8FE;
-  --pp-surface: #FFFFFF;
-  --pp-surface-2: #F3EFFC;
-  --pp-ink: #171226;
-  --pp-ink-2: #4B4560;
-  --pp-ink-3: #6B6480;
-  --pp-line: rgba(23, 18, 38, 0.1);
-  --pp-line-2: rgba(23, 18, 38, 0.06);
-  /* aksen tunggal */
-  --pp-accent: #6B4BF5;
-  --pp-accent-ink: #4B2CD6;
-  --pp-accent-soft: #EFEAFE;
-  --pp-accent-line: rgba(107, 75, 245, 0.28);
-  /* panel ungu pekat */
-  --pp-panel-1: #2A1A6B;
-  --pp-panel-2: #5730D6;
-  --pp-on-panel: #F7F3FF;
-  --pp-on-panel-2: rgba(247, 243, 255, 0.78);
-  --pp-on-panel-line: rgba(247, 243, 255, 0.22);
-  /* Solid primary button: white on --pp-panel-2 clears 4.5:1 in both themes,
-     where the light accent used as a button ground does not. */
-  --pp-btn-bg: var(--pp-panel-2);
-  --pp-btn-ink: #FFFFFF;
-  /* tipografi */
-  --pp-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
-  --pp-r-sm: 10px;
-  --pp-r-md: 14px;
-  --pp-r-lg: 20px;
-  --pp-r-xl: 28px;
-}
-
-:root[data-theme="dark"] .iq-lg {
-  --pp-bg: #0D0A17;
-  --pp-surface: #161122;
-  --pp-surface-2: #1D1730;
-  --pp-ink: #F2EEFC;
-  --pp-ink-2: #C6BDDD;
-  --pp-ink-3: #9C92B8;
-  --pp-line: rgba(242, 238, 252, 0.14);
-  --pp-line-2: rgba(242, 238, 252, 0.08);
-  --pp-accent: #A78BFF;
-  --pp-accent-ink: #C9B6FF;
-  --pp-accent-soft: rgba(139, 110, 255, 0.16);
-  --pp-accent-line: rgba(167, 139, 255, 0.34);
-  --pp-panel-1: #170F38;
-  --pp-panel-2: #3B2290;
-  --pp-on-panel: #F7F3FF;
-  --pp-on-panel-2: rgba(247, 243, 255, 0.8);
-  --pp-on-panel-line: rgba(247, 243, 255, 0.22);
-}
-
 /* ---- halaman: latar netral, bukan pelangi ---------------------------------- */
-:root .iq-lg {
-  background-color: var(--pp-bg) !important;
-  background-image: none !important;
-  background-attachment: scroll !important;
-  color: var(--pp-ink);
-  font-family: var(--font);
-}
 
 /* Token lama di dalam scope landing dipetakan ke palet baru. */
 
 /* ---- tipografi: satu display face, satu text face -------------------------- */
-:root .iq-lg h1 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-}
 
 /* ---- panel hero: ungu pekat, satu arah gradasi ----------------------------- */
 /* The landing nav, wordmark and fine print sit on the purple panel, but
@@ -1584,108 +1480,6 @@ html{background:var(--canvas)}
 /* Kartu review & form: permukaan bersih. */
 
 /* ---- LOGIN: kolom kiri ungu pekat, kolom kanan netral --------------------- */
-:root .iq-lg {
-  background: var(--pp-bg) !important;
-  color: var(--pp-ink);
-}
-:root .iq-lg .iq-lg__panel {
-  background: var(--pp-bg) !important;
-}
-:root .iq-lg .iq-lg__brand {
-  background: linear-gradient(160deg, var(--pp-panel-1) 0%, var(--pp-panel-2) 100%) !important;
-  border-right: 0 !important;
-  border-radius: 0 var(--pp-r-xl) var(--pp-r-xl) 0;
-  color: var(--pp-on-panel);
-}
-:root .iq-lg .iq-lg__brand::after {
-  display: none !important;
-}
-:root .iq-lg .iq-lg__wm {
-  color: var(--pp-on-panel) !important;
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  background: none !important;
-  -webkit-text-fill-color: currentColor !important;
-}
-:root .iq-lg .iq-lg__tag {
-  color: var(--pp-on-panel-2) !important;
-  font-size: 15px;
-  line-height: 1.6;
-}
-:root .iq-lg .iq-lg__dots {
-  display: none !important;
-}
-:root .iq-lg .iq-lg__card {
-  background: var(--pp-surface) !important;
-  border: 1px solid var(--pp-line) !important;
-  border-radius: var(--pp-r-xl) !important;
-  box-shadow: 0 20px 48px rgba(12, 6, 32, 0.12) !important;
-  color: var(--pp-ink);
-}
-:root .iq-lg .iq-lg__card h1,
-:root .iq-lg .iq-lg__card h2 {
-  color: var(--pp-ink);
-}
-:root .iq-lg .iq-lg__card .muted,
-:root .iq-lg .iq-lg__card p {
-  color: var(--pp-ink-2) !important;
-}
-:root .iq-lg .iq-authbtn {
-  background: var(--pp-surface) !important;
-  border: 1px solid var(--pp-line) !important;
-  color: var(--pp-ink) !important;
-  border-radius: var(--pp-r-md) !important;
-  box-shadow: none !important;
-}
-:root .iq-lg .iq-authbtn:hover {
-  background: var(--pp-surface-2) !important;
-  border-color: var(--pp-accent-line) !important;
-}
-:root .iq-lg .iq-authbtn--google {
-  background: var(--pp-surface) !important;
-  border-color: var(--pp-line) !important;
-}
-:root .iq-lg .iq-input {
-  background: var(--pp-surface) !important;
-  border: 1px solid var(--pp-line) !important;
-  color: var(--pp-ink) !important;
-  border-radius: var(--pp-r-sm) !important;
-}
-:root .iq-lg .iq-input::placeholder {
-  color: var(--pp-ink-3) !important;
-}
-:root .iq-lg label {
-  color: var(--pp-ink-2) !important;
-}
-:root .iq-lg .iq-btn--primary {
-  background: var(--pp-btn-bg) !important;
-  color: var(--pp-btn-ink) !important;
-  border-radius: var(--pp-r-md) !important;
-  box-shadow: none !important;
-}
-:root .iq-lg .iq-btn--primary:hover {
-  background: var(--pp-panel-1) !important;
-}
-:root .iq-lg .iq-divider-or {
-  color: var(--pp-ink-3) !important;
-}
-:root .iq-lg .iq-divider-or::before,
-:root .iq-lg .iq-divider-or::after {
-  background: var(--pp-line) !important;
-}
-:root .iq-lg .iq-link {
-  color: var(--pp-accent-ink) !important;
-}
-:root .iq-lg .iq-callout {
-  background: var(--pp-accent-soft) !important;
-  border: 1px solid var(--pp-accent-line) !important;
-  color: var(--pp-ink) !important;
-  border-radius: var(--pp-r-md) !important;
-}
-:root .iq-lg .iq-callout p {
-  color: var(--pp-ink-2) !important;
-}
 
 /* ---- PRICING: band ungu pekat + kartu netral ------------------------------ */
 /* Scoped with :not() so the featured card keeps its white button — written
@@ -1695,16 +1489,6 @@ html{background:var(--canvas)}
    pair like the landing buttons do. */
 
 /* Fokus keyboard terlihat di semua halaman publik. */
-:root .iq-lg :focus-visible {
-  outline: 2px solid var(--pp-accent);
-  outline-offset: 2px;
-}
-
-@media (max-width: 980px) {
-  :root .iq-lg .iq-lg__brand {
-    border-radius: 0 !important;
-  }
-}
 
 /* ============================================================================
    v12b — apa yang v12 belum pindahkan

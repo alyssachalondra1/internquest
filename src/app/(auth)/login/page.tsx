@@ -1,12 +1,16 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { useRouter } from "next/navigation"
 import Script from "next/script"
-import { preloadMascots } from "@/components/Mascot"
+import Link from "next/link"
+import "../../public.css"
+import { Mascot, preloadMascots } from "@/components/Mascot"
+import { MascotLottie } from "@/components/MascotLottie"
+import { LoadingTips } from "@/components/LoadingTips"
+import { LOGIN_COPY, type Lang } from "@/lib/login-copy"
 import { Icon } from "@/components/Icons"
 import { createClient } from "@/lib/supabase/client"
-import { csx } from "@/lib/csx"
 
 // Minimal Google Identity Services surface — used directly so we don't pull in
 // a dependency just to render one button.
@@ -38,14 +42,43 @@ function safeDest(raw: string | null): string {
 }
 const callbackUrl = (dest: string) => window.location.origin + "/auth/callback?next=" + encodeURIComponent(dest)
 
-// One line, one image. The rotating carousel made the panel feel like a
-// template and left a blank frame between slides.
-const TAGLINE = "Keep every application, deadline and draft in one place."
-// Maskot besar yang duduk di atas kartu login.
+// Momo yang bergelayut di tepi atas kartu login.
 const HERO_IMAGE = "/welcomee.png"
+
+// Bahasa halaman login: localStorage `sloe-lang`, bawaan Bahasa Indonesia.
+const LANG_KEY = "sloe-lang"
+const LANG_EVT = "sloe:lang"
+function readLang(): Lang {
+  try {
+    return localStorage.getItem(LANG_KEY) === "en" ? "en" : "id"
+  } catch {
+    return "id"
+  }
+}
+function subscribeLang(cb: () => void) {
+  window.addEventListener(LANG_EVT, cb)
+  window.addEventListener("storage", cb)
+  return () => {
+    window.removeEventListener(LANG_EVT, cb)
+    window.removeEventListener("storage", cb)
+  }
+}
+function setLang(l: Lang) {
+  try {
+    localStorage.setItem(LANG_KEY, l)
+  } catch {}
+  window.dispatchEvent(new Event(LANG_EVT))
+}
 
 export default function LoginPage() {
   const router = useRouter()
+  const lang = useSyncExternalStore(subscribeLang, readLang, () => "id" as Lang)
+  const t = LOGIN_COPY[lang]
+  // Pesan error dari handler async memakai bahasa terbaru lewat ref.
+  const tRef = useRef(t)
+  useEffect(() => {
+    tRef.current = t
+  }, [t])
   const [step, setStep] = useState<"welcome" | "password" | "magic" | "reset">("welcome")
   const [mode, setMode] = useState<"signin" | "signup">("signin")
   const [name, setName] = useState("")
@@ -82,7 +115,7 @@ export default function LoginPage() {
       setStep("password")
     }
     if (p.get("error") === "auth") {
-      setMsg("That login link is invalid or has expired. Please request a new one below.")
+      setMsg(tRef.current.errAuthLink)
       setStep("magic")
     }
   }, [])
@@ -116,7 +149,7 @@ export default function LoginPage() {
             const supabase = createClient()
             const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: res.credential })
             if (error) {
-              setMsg("Google sign-in failed. Please try again.")
+              setMsg(tRef.current.errGoogle)
               setLoading(false)
               return
             }
@@ -146,7 +179,7 @@ export default function LoginPage() {
   async function passwordAuth() {
     setMsg(null)
     if (!email.trim() || !password.trim()) {
-      setMsg("Please enter your email and password first.")
+      setMsg(tRef.current.errNeedBoth)
       return
     }
     setLoading(true)
@@ -168,7 +201,7 @@ export default function LoginPage() {
       // Supabase returns a user with an empty identities array when the email is
       // already registered (the identity is hidden to prevent enumeration).
       if (signUpData.user && (signUpData.user.identities?.length ?? 0) === 0) {
-        setMsg("This email is already registered. Please sign in instead.")
+        setMsg(tRef.current.errRegistered)
         setMode("signin")
         return
       }
@@ -177,14 +210,14 @@ export default function LoginPage() {
         router.push(dest)
         router.refresh()
       } else {
-        setMsg("Account created! Check your email to confirm your address, then sign in.")
+        setMsg(tRef.current.created)
         setMode("signin")
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       setLoading(false)
       if (error) {
-        setMsg("Incorrect email or password.")
+        setMsg(tRef.current.errWrong)
         return
       }
       router.push(dest)
@@ -195,7 +228,7 @@ export default function LoginPage() {
   async function emailLink() {
     setMsg(null)
     if (!email.trim()) {
-      setMsg("Please enter your email first.")
+      setMsg(tRef.current.errNeedEmail)
       return
     }
     setLoading(true)
@@ -215,7 +248,7 @@ export default function LoginPage() {
   async function sendReset() {
     setMsg(null)
     if (!email.trim()) {
-      setMsg("Please enter your email first.")
+      setMsg(tRef.current.errNeedEmail)
       return
     }
     setLoading(true)
@@ -228,136 +261,182 @@ export default function LoginPage() {
     else setResetSent(true)
   }
 
+  const back = (to: "welcome" | "password") => (
+    <button className="slp-lg__back" onClick={() => { setStep(to); setMsg(null) }}>
+      <Icon name="ic-back" className="ic ic-18" /> {t.back}
+    </button>
+  )
+  const err = msg && <p className="slp-lg__err" role="alert">{msg}</p>
+
   return (
-      <>
-        <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={initGoogle} />
-        <main className="iq-lg">
-          <div className="iq-lg__brand">
-            <span className="iq-lg__wm">Sloe</span>
-            <p className="iq-lg__tag">{TAGLINE}</p>
-            <div className="iq-lg__rot" aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={HERO_IMAGE} alt="" className="on" />
+    <>
+      <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={initGoogle} />
+      <main className="slp slp-lg">
+        <div className="slp-lg__bar slp-wrap">
+          <Link className="slp-logo" href="/" aria-label={t.home}>
+            <span className="slp-logo__face" aria-hidden="true">
+              <Mascot src="/momoface1.png" fluid alt="" />
+            </span>
+            sloe
+          </Link>
+          <div className="slp-lg__lang" role="group" aria-label="Bahasa / Language">
+            <button aria-pressed={lang === "id"} onClick={() => setLang("id")}>ID</button>
+            <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
+          </div>
+        </div>
+
+        <div className="slp-wrap slp-lg__grid">
+          <section className="slp-lg__pitch">
+            <span className="slp-tag">{t.tag}</span>
+            <h1>{t.pitchTitle}</h1>
+            <p>{t.pitch}</p>
+            <ul className="slp-rules">
+              {t.points.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <div className="slp-lg__scene" aria-hidden="true">
+              <MascotLottie src="/sloth-beanbag.json" fallback="/mascot-hero.png" fluid ratio={1.35} size={420} loop />
+            </div>
+          </section>
+
+          <div className="slp-lg__cardwrap">
+            <div className="slp-hangcard slp-lg__card">
+              <div className="slp-hang" aria-hidden="true">
+                <Mascot src={HERO_IMAGE} fluid priority alt="" />
+              </div>
+
+              {step === "welcome" && (
+                <div>
+                  <h2 className="slp-lg__title">{t.welcome}</h2>
+                  <p className="slp-lg__sub">{t.welcomeSub}</p>
+                  {err}
+                  {GOOGLE_CLIENT_ID ? (
+                    <div className="slp-lg__google">
+                      <div className="slp-lg__opt" aria-hidden="true">
+                        <b className="slp-lg__g">G</b> {t.google}
+                      </div>
+                      <div ref={gsiMountRef} className="slp-lg__gsi" />
+                    </div>
+                  ) : (
+                    <button className="slp-lg__opt" onClick={googleRedirect} disabled={loading}>
+                      <b className="slp-lg__g">G</b> {t.google}
+                    </button>
+                  )}
+                  <p className="slp-lg__hint">{t.googleHint}</p>
+                  <div className="slp-lg__or">{t.or}</div>
+                  <button className="slp-lg__opt" onClick={() => { setStep("password"); setMsg(null) }}>
+                    <Icon name="ic-user" /> {t.withPassword}
+                  </button>
+                  <button className="slp-lg__opt" onClick={() => { setStep("magic"); setMsg(null) }}>
+                    <Icon name="ic-mail" /> {t.withLink}
+                  </button>
+                </div>
+              )}
+
+              {step === "password" && (
+                <div>
+                  {back("welcome")}
+                  <h2 className="slp-lg__title slp-lg__title--left">{mode === "signup" ? t.signUpTitle : t.signInTitle}</h2>
+                  <p className="slp-lg__sub slp-lg__sub--left">{mode === "signup" ? t.signUpSub : t.signInSub}</p>
+                  {mode === "signup" && (
+                    <label className="slp-lg__field">
+                      <span>{t.name}</span>
+                      <input className="slp-lg__input" placeholder={t.namePh} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                    </label>
+                  )}
+                  <label className="slp-lg__field">
+                    <span>{t.email}</span>
+                    <input className="slp-lg__input" type="email" placeholder="kamu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+                  </label>
+                  <label className="slp-lg__field">
+                    <span>{t.password}</span>
+                    <input
+                      className="slp-lg__input"
+                      type="password"
+                      placeholder={t.passwordPh}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && passwordAuth()}
+                      autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                    />
+                  </label>
+                  {mode === "signin" && (
+                    <div className="slp-lg__right">
+                      <button className="slp-lg__link" onClick={() => { setStep("reset"); setMsg(null); setResetSent(false) }}>{t.forgot}</button>
+                    </div>
+                  )}
+                  {err}
+                  <button className="slp-btn slp-btn--full" onClick={passwordAuth} disabled={loading}>
+                    {loading ? t.working : mode === "signup" ? t.signUpBtn : t.signInBtn}
+                  </button>
+                  <p className="slp-lg__swap">
+                    {mode === "signup" ? t.haveAccount : t.noAccount}
+                    <button className="slp-lg__link" onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setMsg(null) }}>
+                      {mode === "signup" ? t.signInHere : t.signUpHere}
+                    </button>
+                  </p>
+                </div>
+              )}
+
+              {step === "magic" && (
+                <div>
+                  {back("welcome")}
+                  <h2 className="slp-lg__title slp-lg__title--left">{t.linkTitle}</h2>
+                  <p className="slp-lg__sub slp-lg__sub--left">{t.linkSub}</p>
+                  {sent ? (
+                    <div className="slp-paid" role="status"><b>{t.checkEmail}. </b>{t.linkSent(email)}</div>
+                  ) : (
+                    <>
+                      <label className="slp-lg__field">
+                        <span>{t.name}</span>
+                        <input className="slp-lg__input" placeholder={t.namePh} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                      </label>
+                      <label className="slp-lg__field">
+                        <span>{t.email}</span>
+                        <input className="slp-lg__input" type="email" placeholder="kamu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+                      </label>
+                      {err}
+                      <button className="slp-btn slp-btn--full" onClick={emailLink} disabled={loading}>
+                        {loading ? t.sending : t.sendLink}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {step === "reset" && (
+                <div>
+                  {back("password")}
+                  <h2 className="slp-lg__title slp-lg__title--left">{t.resetTitle}</h2>
+                  <p className="slp-lg__sub slp-lg__sub--left">{t.resetSub}</p>
+                  {resetSent ? (
+                    <div className="slp-paid" role="status"><b>{t.checkEmail}. </b>{t.resetSent(email)}</div>
+                  ) : (
+                    <>
+                      <label className="slp-lg__field">
+                        <span>{t.email}</span>
+                        <input className="slp-lg__input" type="email" placeholder="kamu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && sendReset()} autoComplete="email" />
+                      </label>
+                      {err}
+                      <button className="slp-btn slp-btn--full" onClick={sendReset} disabled={loading}>
+                        {loading ? t.sending : t.sendReset}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {/* Tips Momo selama proses masuk berjalan (Google, password, link). */}
+              <LoadingTips active={loading} delayMs={700} compact />
+
+              <p className="slp-lg__legal">
+                {t.terms} <Link href="/terms">{t.termsLink}</Link> · <Link href="/privacy">{t.privacyLink}</Link>
+              </p>
             </div>
           </div>
-          <div className="iq-lg__panel">
-            <div className="iq-lg__col">
-              <div className="iq-lg__card">
-                {step === "welcome" && (
-                  <div className="iq-auth__step is-active">
-                    <div>
-                      <h1 style={csx("font-size:26px;margin-bottom:6px;text-align:center")}>Welcome back</h1>
-                <p className="muted mb-6" style={csx("text-align:center")}>Sign in to keep your applications in one place.</p>
-                {msg && <p style={csx("color:var(--red-text);margin-bottom:12px;font-size:13px;text-align:center")}>{msg}</p>}
-                {GOOGLE_CLIENT_ID ? (
-                  <div className="iq-google" style={csx("position:relative")}>
-                    <div className="iq-authbtn iq-authbtn--google" style={csx("pointer-events:none")} aria-hidden="true">
-                      <b style={csx("color:#4285F4;font-size:17px")}>G</b> Continue with Google
-                    </div>
-                    <div
-                      ref={gsiMountRef}
-                      style={csx("position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:0")}
-                    />
-                  </div>
-                ) : (
-                  <button className="iq-authbtn iq-authbtn--google" onClick={googleRedirect} disabled={loading}>
-                    <b style={csx("color:#4285F4;font-size:17px")}>G</b> Continue with Google
-                  </button>
-                )}
-                <p className="muted center" style={csx("font-size:12px;margin:-4px 0 12px")}>Fastest way in, no password to remember</p>
-                <div className="iq-divider-or">or use email</div>
-                <button className="iq-authbtn" onClick={() => { setStep("password"); setMsg(null) }}>
-                  <Icon name="ic-user" /> Sign in with Email &amp; Password
-                </button>
-                <button className="iq-authbtn" onClick={() => { setStep("magic"); setMsg(null) }}>
-                  <Icon name="ic-doc" /> Send a login link to my email
-                </button>
-              </div>
-            </div>
-          )}
-
-          {step === "password" && (
-            <div className="iq-auth__step is-active">
-              <button className="row muted" style={csx("font-weight:700;margin-bottom:16px")} onClick={() => { setStep("welcome"); setMsg(null) }}>
-                <Icon name="ic-back" className="ic ic-18" /> Back
-              </button>
-              <h1 style={csx("font-size:26px;margin-bottom:8px")}>{mode === "signup" ? "Create Account" : "Sign In"}</h1>
-              <p className="muted mb-6">
-                {mode === "signup" ? "Sign up with your email and password." : "Sign in with your email and password."}
-              </p>
-              {mode === "signup" && (
-                <div className="iq-form-row"><label>Name</label><input className="iq-input" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} /></div>
-              )}
-              <div className="iq-form-row"><label>Email</label><input className="iq-input" type="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-              <div className="iq-form-row"><label>Password</label><input className="iq-input" type="password" placeholder="At least 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && passwordAuth()} /></div>
-              {mode === "signin" && (
-                <div className="row" style={csx("justify-content:flex-end;margin:-4px 0 10px")}>
-                  <button className="iq-link" style={csx("display:inline;color:var(--blue-text);font-weight:700;font-size:13px")} onClick={() => { setStep("reset"); setMsg(null); setResetSent(false) }}>Forgot password?</button>
-                </div>
-              )}
-              {msg && <p style={csx("color:var(--red-text);margin-bottom:8px;font-size:13px")}>{msg}</p>}
-              <button className="iq-btn iq-btn--primary iq-btn--block mt-2" onClick={passwordAuth} disabled={loading}>
-                {loading ? "Working…" : mode === "signup" ? "Sign Up" : "Sign In"}
-              </button>
-              <p className="muted center mt-4" style={csx("font-size:13px")}>
-                {mode === "signup" ? "Already have an account? " : "Do not have an account yet? "}
-                <button className="iq-link" style={csx("display:inline;color:var(--blue-text);font-weight:700")} onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setMsg(null) }}>
-                  {mode === "signup" ? "Sign in here" : "Sign up here"}
-                </button>
-              </p>
-            </div>
-          )}
-
-          {step === "magic" && (
-            <div className="iq-auth__step is-active">
-              <button className="row muted" style={csx("font-weight:700;margin-bottom:16px")} onClick={() => { setStep("welcome"); setMsg(null) }}>
-                <Icon name="ic-back" className="ic ic-18" /> Back
-              </button>
-              <h1 style={csx("font-size:26px;margin-bottom:8px")}>Login Link</h1>
-              <p className="muted mb-6">We will send a login link to your email.</p>
-              {sent ? (
-                <div className="iq-callout" style={csx("background:var(--green-15);border-color:var(--green-40)")}>
-                  <div><b className="row" style={csx("gap:6px")}><Icon name="ic-mail" className="ic ic-18" /> Check your email</b><p className="mt-2">A login link has been sent to {email}.</p></div>
-                </div>
-              ) : (
-                <>
-                  <div className="iq-form-row"><label>Name</label><input className="iq-input" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} /></div>
-                  <div className="iq-form-row"><label>Email</label><input className="iq-input" type="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-                  {msg && <p style={csx("color:var(--red-text);margin-bottom:8px;font-size:13px")}>{msg}</p>}
-                  <button className="iq-btn iq-btn--primary iq-btn--block mt-2" onClick={emailLink} disabled={loading}>
-                    {loading ? "Sending…" : "Send login link"}
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-
-          {step === "reset" && (
-            <div className="iq-auth__step is-active">
-              <button className="row muted" style={csx("font-weight:700;margin-bottom:16px")} onClick={() => { setStep("password"); setMsg(null) }}>
-                <Icon name="ic-back" className="ic ic-18" /> Back
-              </button>
-              <h1 style={csx("font-size:26px;margin-bottom:8px")}>Forgot password?</h1>
-              <p className="muted mb-6">Enter your email and we will send you a link to reset your password.</p>
-              {resetSent ? (
-                <div className="iq-callout" style={csx("background:var(--green-15);border-color:var(--green-40)")}>
-                  <div><b className="row" style={csx("gap:6px")}><Icon name="ic-mail" className="ic ic-18" /> Check your email</b><p className="mt-2">We sent a password reset link to {email}.</p></div>
-                </div>
-              ) : (
-                <>
-                  <div className="iq-form-row"><label>Email</label><input className="iq-input" type="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && sendReset()} /></div>
-                  {msg && <p style={csx("color:var(--red-text);margin-bottom:8px;font-size:13px")}>{msg}</p>}
-                  <button className="iq-btn iq-btn--primary iq-btn--block mt-2" onClick={sendReset} disabled={loading}>
-                    {loading ? "Sending…" : "Send reset link"}
-                  </button>
-                </>
-              )}
-            </div>
-                      )}
-                          </div>
-                        </div>
-                      </div>
-                  </main>
-                </>
-              )
-            }
+        </div>
+      </main>
+    </>
+  )
+}

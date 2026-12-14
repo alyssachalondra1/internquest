@@ -317,3 +317,7 @@ Detail dan cara admin: `docs/growth/official-groups-and-ugc.md`.
 - [x] **T17-5** Tips Momo saat menunggu (`LoadingTips`, `src/lib/tips.ts`): loading halaman, generate AI, cek CV, Job Finder, baca poster (sekarang pakai Lottie `sloth-loading`).
 - [x] **T17-6** Performa: `vercel.json` region `hnd1` (Tokyo, sama dengan Supabase; sebelumnya iad1 Washington). `getAuthUser` (React cache) supaya auth dicek sekali per request. Layout, Profile, dan cek lencana menjalankan kueri bersamaan. `syncUserPasses` hanya memeriksa pesanan pending 48 jam terakhir.
 - [ ] **T17-7** Cek di produksi setelah deploy: Vercel → Project → Settings → Functions harus menunjukkan region hnd1. Bandingkan waktu buka dashboard sebelum/sesudah.
+- [x] **T17-8** `ai-development` di-merge (fast-forward) ke `main` atas persetujuan user, 14 Des 2026 17.15 WIB.
+- [x] **T17-9** Login didesain ulang dengan gaya landing (`.slp-lg__*` di `public.css`), Momo bergelayut di tepi kartu (`.slp-hang`), tips Momo selama proses masuk, pilihan bahasa ID/EN (bawaan ID, `localStorage sloe-lang`). Aturan `.iq-lg` lama dihapus dari `globals.css`.
+- [x] **T17-10** Landing: bagian harga ringkas (`#harga`), Momo penutup bergelayut di kartu.
+- [ ] **T17-11** Versi Bahasa Indonesia untuk halaman di dalam aplikasi (dashboard, lamaran, AI, grup, profil, settings) dengan pilihan ID/EN yang sama dengan login.

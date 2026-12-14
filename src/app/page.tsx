@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server"
 import { getPublicTestimonials, getPublicUserCount, MIN_PUBLIC_USER_COUNT } from "@/lib/public-data"
 import { OFFICIAL_GROUPS, groupJoinPath } from "@/lib/official-groups"
 import { UGC_TIERS } from "@/lib/ugc"
+import { PLAN_PRICE_TEXT } from "@/lib/plans"
 
 export const metadata = {
   title: "Sloe · Menangkan cari kerja, sambil rebahan",
@@ -51,6 +52,40 @@ const BADGES = [
   { art: "/icon-streak.png", t: "7 Day Streak", d: "Aktif 7 hari berturut-turut", lock: false },
   { art: "/mascot-streak.png", t: "Interview Star", d: "Sampai tahap wawancara", lock: false },
   { art: "/mascot-confirm.png", t: "Offer Getter", d: "Terus main untuk membukanya", lock: true },
+]
+
+/* Ringkasan paket. Harga dari lib/plans.ts, isi sama dengan /pricing. */
+const PRICES = [
+  {
+    name: "Free",
+    price: "Rp0",
+    cadence: "selamanya",
+    blurb: "Untuk lamaran-lamaran pertamamu.",
+    features: ["3 aksi AI per hari", "3 baca poster per hari", "Tracker, kalender, checklist tanpa batas"],
+    hot: false,
+    href: (u: boolean) => (u ? "/dashboard" : "/login?mode=signup"),
+    cta: (u: boolean) => (u ? "Buka dashboard" : "Mulai gratis"),
+  },
+  {
+    name: "Plus",
+    price: PLAN_PRICE_TEXT.plus,
+    cadence: "per bulan",
+    blurb: "Untuk bulan saat kamu melamar serius.",
+    features: ["100 aksi AI per bulan", "Baca screenshot tanpa batas", "Surat lamaran, email HR, portfolio"],
+    hot: true,
+    href: (u: boolean) => (u ? "/pricing" : "/login?mode=signup&plan=plus"),
+    cta: () => "Pilih Plus",
+  },
+  {
+    name: "Pro",
+    price: PLAN_PRICE_TEXT.pro,
+    cadence: "per bulan",
+    blurb: "Untuk pencarian penuh di beberapa bidang.",
+    features: ["300 aksi AI per bulan", "Grup tanpa batas", "Duluan mencoba fitur AI baru"],
+    hot: false,
+    href: (u: boolean) => (u ? "/pricing" : "/login?mode=signup&plan=pro"),
+    cta: () => "Pilih Pro",
+  },
 ]
 
 const TRUST = [
@@ -351,6 +386,42 @@ export default async function Landing() {
         </div>
       </section>
 
+      <section className="slp-sec" id="harga" data-bg="#fff6e8" data-bg-dark="#1d1426">
+        <div className="slp-wrap">
+          <div className="slp-sh" data-rv>
+            <h2>Paket yang bisa kamu pilih</h2>
+            <p>Mulai gratis. Kalau lagi rajin melamar, naik ke Plus atau Pro untuk satu bulan saja, tanpa perpanjangan otomatis.</p>
+          </div>
+          <div className="slp-plans">
+            {PRICES.map((p) => (
+              <article key={p.name} className={"slp-plan slp-plan--mini" + (p.hot ? " slp-plan--hot" : "")} data-rv>
+                {p.hot && <span className="slp-plan__pill">Paling dipilih</span>}
+                <h3>{p.name}</h3>
+                <p className="slp-plan__for">{p.blurb}</p>
+                <div className="slp-price">
+                  {p.price}
+                  <small>{p.cadence}</small>
+                </div>
+                <ul>
+                  {p.features.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+                <Link className={"slp-btn slp-btn--full" + (p.hot ? "" : " slp-btn--white")} href={p.href(!!user)}>
+                  {p.cta(!!user)}
+                </Link>
+              </article>
+            ))}
+          </div>
+          <div className="slp-plans__more" data-rv>
+            <Link className="slp-btn slp-btn--tint" href="/pricing">
+              Bandingkan semua fitur
+            </Link>
+            <span className="slp-note">Top-up 10 aksi AI Rp10.000 · bayar pakai GoPay atau virtual account</span>
+          </div>
+        </div>
+      </section>
+
       <section className="slp-sec" id="ulasan" data-bg="#fff6e8" data-bg-dark="#1d1426">
         <div className="slp-wrap">
           <div className="slp-sh" data-rv>
@@ -406,10 +477,10 @@ export default async function Landing() {
       </section>
 
       <div className="slp-end" data-bg="#ffe6f6" data-bg-dark="#1f1129">
-        <div className="slp-end__peek" data-rv>
-          <Mascot src="/welcomee.png" fluid alt="" />
-        </div>
-        <div className="slp-end__card" data-rv>
+        <div className="slp-end__card slp-hangcard" data-rv>
+          <div className="slp-hang" aria-hidden="true">
+            <Mascot src="/welcomee.png" fluid alt="" />
+          </div>
           <h2>Lamaran pertamamu sudah menunggu.</h2>
           <p>Gratis untuk mulai. Momo sudah menyisakan tempat di beanbag untukmu.</p>
           <div className="slp-ends">

@@ -23,7 +23,7 @@ export function PublicNav({ loggedIn, current }: { loggedIn: boolean; current: "
           <Link href={home ? "#kampanye" : "/#kampanye"}>Premium gratis</Link>
         </li>
         <li>
-          <Link href="/pricing" aria-current={current === "pricing" ? "page" : undefined}>
+          <Link href={home ? "#harga" : "/pricing"} aria-current={current === "pricing" ? "page" : undefined}>
             Harga
           </Link>
         </li>
