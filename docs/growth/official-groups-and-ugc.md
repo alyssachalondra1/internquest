@@ -83,3 +83,22 @@ akun bodong. `review_ugc_claim` tidak bisa dipanggil dari aplikasi (hak akses di
   Balasan publik ini yang membuat orang lain ikut.
 - Sediakan akun demo atau data contoh supaya orang bisa merekam layar tanpa membuka lamaran
   pribadinya. Di Worthful, banyak peserta memakai mode demo karena malu menunjukkan isi aslinya.
+
+## 3. Program Kreator Grup (dibayar rupiah)
+
+Sejak 14 Des 2026 (migrasi 0015). Pemilik grup yang ramai dibayar rupiah, manual.
+
+| Anggota aktif | Total per grup |
+|---|---|
+| 50 | Rp25.000 |
+| 150 | Rp75.000 |
+| 500 | Rp250.000 |
+
+- Anggota aktif: bukan pemilik, sudah di grup minimal 3 hari, email terverifikasi, dan punya minimal 1 lowongan di tracker sendiri. Grup harus berumur 7 hari. Grup resmi Sloe tidak ikut.
+- Grup Free maksimal 10 anggota, jadi grup yang mau dibayar praktis butuh Plus/Pro. Ini juga alasan upgrade.
+- Satu klaim menunggu per grup. Naik tingkat hanya membayar selisih.
+- Tinjau (SQL Editor): `select * from creator_reward_review_queue;` Kolom `members_signed_up_after_group` menunjukkan berapa anggota yang akunnya dibuat setelah grup dibuat. Kalau hampir semua, curigai akun palsu.
+- Setujui: `select review_creator_reward_claim('<id>', true);` lalu email pemilik dari support@sloe.my.id untuk minta rekening/e-wallet (data ini TIDAK disimpan di DB). Setelah transfer: `select mark_creator_reward_paid('<id>', 'GoPay, 20 Des');`
+- Tolak: `select review_creator_reward_claim('<id>', false, 'alasan');`
+- Anggaran: pakai baris Budget di sheet. Rp500.000 cukup untuk sekitar 20 grup tingkat pertama.
+

@@ -11,6 +11,7 @@ import { MatchCard } from "@/components/MatchCard"
 import { DeleteInternshipButton } from "@/components/DeleteInternshipButton"
 import { csx } from "@/lib/csx"
 import { guessDomain, statusMeta, fmtShort, fmtRange, externalHref, timingLabel, type Internship } from "@/lib/helpers"
+import { getT } from "@/lib/i18n/server"
 
 export const dynamic = "force-dynamic"
 
@@ -27,6 +28,7 @@ const STEP_BY_STATUS: Record<string, number> = {
 }
 
 export default async function DetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getT()
   const { id } = await params
   const supabase = await createClient()
   const user = await getAuthUser()
@@ -57,7 +59,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
   return (
     <section className="iq-screen is-active">
       <Link href="/internships" className="row muted mb-6" style={csx("font-weight:700")}>
-        <Icon name="ic-back" className="ic ic-18" /> Back to list
+        <Icon name="ic-back" className="ic ic-18" /> {t("Back to list")}
       </Link>
       <div className="iq-grid iq-grid--dash">
         <div className="stack-6">
@@ -66,54 +68,54 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
               <div className="row">
                 <CompanyLogo domain={guessDomain(item.company_name)} name={item.company_name} large />
                 <div>
-                  <h2 style={csx("font-size:22px")}>{item.role || "Role"}</h2>
+                  <h2 style={csx("font-size:22px")}>{item.role || t("Role")}</h2>
                   <div className="muted">{item.company_name} · {item.location || "—"}</div>
                 </div>
               </div>
-              <span className={"iq-chip " + sm.chip} style={csx("flex-shrink:0;white-space:nowrap;align-self:flex-start")}>{sm.label}</span>
+              <span className={"iq-chip " + sm.chip} style={csx("flex-shrink:0;white-space:nowrap;align-self:flex-start")}>{t(sm.label)}</span>
             </div>
             <div className="iq-stepper mb-6">
               {STEPS.map((label, i) => (
                 <div key={label} className={"iq-step iq-step--" + i + (i < current ? " is-done" : i === current ? " is-current" : "")}>
                   <span className="iq-step__dot">{i < current ? <Icon name="ic-check" className="ic ic-16" /> : i + 1}</span>
-                  <span className="iq-step__label">{label}</span>
+                  <span className="iq-step__label">{t(label)}</span>
                 </div>
               ))}
             </div>
             {regRange && (
-              <div className="iq-field"><span className="iq-field__k">Registration window</span><span className="iq-field__v">{regRange}</span></div>
+              <div className="iq-field"><span className="iq-field__k">{t("Registration window")}</span><span className="iq-field__v">{regRange}</span></div>
             )}
-            <div className="iq-field"><span className="iq-field__k">Registration opens</span><span className="iq-field__v">{fmtShort(item.open_date)}</span></div>
-            <div className="iq-field"><span className="iq-field__k">Application deadline</span><span className="iq-field__v">{timingLabel(item)}</span></div>
-            <div className="iq-field"><span className="iq-field__k">Start date</span><span className="iq-field__v">{fmtShort(item.start_date)}</span></div>
-            <div className="iq-field"><span className="iq-field__k">Duration</span><span className="iq-field__v">{item.duration_months ? item.duration_months + " months" : "—"}</span></div>
-            <div className="iq-field"><span className="iq-field__k">Location</span><span className="iq-field__v">{item.location || "—"}</span></div>
-            <div className="iq-field"><span className="iq-field__k">Employment</span><span className="iq-field__v">{(item.work_type || "—")}{item.is_paid ? " · Paid" : ""}</span></div>
+            <div className="iq-field"><span className="iq-field__k">{t("Registration opens")}</span><span className="iq-field__v">{fmtShort(item.open_date)}</span></div>
+            <div className="iq-field"><span className="iq-field__k">{t("Application deadline")}</span><span className="iq-field__v">{timingLabel(item)}</span></div>
+            <div className="iq-field"><span className="iq-field__k">{t("Start date")}</span><span className="iq-field__v">{fmtShort(item.start_date)}</span></div>
+            <div className="iq-field"><span className="iq-field__k">{t("Duration")}</span><span className="iq-field__v">{item.duration_months ? item.duration_months + " months" : "—"}</span></div>
+            <div className="iq-field"><span className="iq-field__k">{t("Location")}</span><span className="iq-field__v">{item.location || "—"}</span></div>
+            <div className="iq-field"><span className="iq-field__k">{t("Employment")}</span><span className="iq-field__v">{(item.work_type || "—")}{item.is_paid ? " · Paid" : ""}</span></div>
             {item.source_url && (
               <a className="iq-btn iq-btn--blue iq-btn--block" style={csx("margin-top:14px")} href={externalHref(item.source_url)} target="_blank" rel="noopener">
-                <Icon name="ic-link" className="ic ic-18" /> Open application page
+                <Icon name="ic-link" className="ic ic-18" /> {t("Open application page")}
               </a>
             )}
             {item.notes && (
-              <div style={csx("margin-top:12px")}><span className="muted" style={csx("font-size:12px")}>Notes</span><p className="mt-2 iq-justify">{item.notes}</p></div>
+              <div style={csx("margin-top:12px")}><span className="muted" style={csx("font-size:12px")}>{t("Notes")}</span><p className="mt-2 iq-justify">{item.notes}</p></div>
             )}
           </div>
           <ChecklistCard internshipId={item.id} items={rows} done={done} />
         </div>
         <div className="stack-6">
           <div className="iq-card iq-card__pad">
-            <div className="row mb-4"><HeroMascot src="/mascot-ai.png" size={56} /><h3>AI Helper</h3></div>
-            <p className="muted mb-4" style={csx("font-size:13px")}>Draft a motivation letter, cover letter, or an email to HR — all tailored to this role and your CV, in one place.</p>
+            <div className="row mb-4"><HeroMascot src="/mascot-ai.png" size={56} /><h3>{t("AI Helper")}</h3></div>
+            <p className="muted mb-4" style={csx("font-size:13px")}>{t("Draft a motivation letter, cover letter, or an email to HR — all tailored to this role and your CV, in one place.")}</p>
             <Link className="iq-btn iq-btn--primary iq-btn--block" href={"/ai?internship=" + item.id}>
-              <Icon name="ic-ai" className="ic ic-18" /> Generate with AI
+              <Icon name="ic-ai" className="ic ic-18" /> {t("Generate with AI")}
             </Link>
           </div>
           <MatchCard internshipId={item.id} initialScore={item.match_score} initialReasons={item.match_reasons} hasCv={hasCv} />
           <div className="iq-card iq-card__pad">
-            <h3 className="mb-4">Progress</h3>
+            <h3 className="mb-4">{t("Progress")}</h3>
             <div className="center big-num" style={csx("color:var(--blue-text)")}>{stagePct}%</div>
             <div className="iq-progress mt-4"><div className="iq-progress__fill" style={csx("width:" + stagePct + "%")} /></div>
-            <p className="muted center mt-2" style={csx("font-size:12px")}>Stage {current + 1} of {STEPS.length} · {STEPS[current]}</p>
+            <p className="muted center mt-2" style={csx("font-size:12px")}>{t("Stage {n} of {total}", { n: current + 1, total: STEPS.length })} · {t(STEPS[current])}</p>
             <StatusActions id={item.id} status={item.status} />
             <div className="mt-4"><DeleteInternshipButton id={item.id} name={item.company_name} /></div>
           </div>

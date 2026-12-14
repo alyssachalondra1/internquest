@@ -5,6 +5,9 @@ import { Icon } from "@/components/Icons"
 import { ThemeSelect } from "@/components/ThemeToggle"
 import { LogoutButton } from "@/components/LogoutButton"
 import { csx } from "@/lib/csx"
+import { useLang, useT } from "@/lib/i18n/client"
+import { storeLang, type Lang } from "@/lib/i18n/core"
+import { useRouter } from "next/navigation"
 
 function Switch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -24,8 +27,16 @@ const NOTIF = [
 ]
 
 export default function SettingsPage() {
+  const t = useT()
+  const lang = useLang()
+  const router = useRouter()
+  function pickLang(l: Lang) {
+    if (l === lang) return
+    storeLang(l)
+    router.refresh()
+  }
   const [notif, setNotif] = useState<Record<string, boolean>>(
-    Object.fromEntries(NOTIF.map((t) => [t.key, t.def])),
+    Object.fromEntries(NOTIF.map((n) => [n.key, n.def])),
   )
   const [sound, setSound] = useState(true)
   const [saved, setSaved] = useState(false)
@@ -49,31 +60,38 @@ export default function SettingsPage() {
       <div className="iq-set-grid">
         <div>
           <div className="iq-card iq-card__pad iq-set-sec">
-            <div className="iq-set-head"><span className="iq-set-ic"><Icon name="ic-sun" className="ic ic-18" /></span><h3>Appearance</h3></div>
+            <div className="iq-set-head"><span className="iq-set-ic"><Icon name="ic-sun" className="ic ic-18" /></span><h3>{t("Appearance")}</h3></div>
             <div className="iq-set-row">
-              <div className="iq-set-row__t"><b>Theme</b><span>System follows your device setting</span></div>
+              <div className="iq-set-row__t"><b>{t("Theme")}</b><span>{t("System follows your device setting")}</span></div>
               <ThemeSelect />
+            </div>
+            <div className="iq-set-row">
+              <div className="iq-set-row__t"><b>{t("App language")}</b><span>{t("Changes the language of the app and the login page.")}</span></div>
+              <div className="iq-seg" role="group" aria-label={t("Language")}>
+                <button type="button" className={lang === "en" ? "on" : ""} aria-pressed={lang === "en"} onClick={() => pickLang("en")}>English</button>
+                <button type="button" className={lang === "id" ? "on" : ""} aria-pressed={lang === "id"} onClick={() => pickLang("id")}>Bahasa Indonesia</button>
+              </div>
             </div>
           </div>
 
           <div className="iq-card iq-card__pad iq-set-sec">
-            <div className="iq-set-head"><span className="iq-set-ic"><Icon name="ic-bell" className="ic ic-18" /></span><h3>Notifications</h3></div>
-            {NOTIF.map((t) => (
-              <div key={t.key} className="iq-set-row">
-                <div className="iq-set-row__t"><b>{t.label}</b></div>
-                <Switch on={notif[t.key]} onChange={(v) => { setNotif((s) => ({ ...s, [t.key]: v })); setSaved(false) }} />
+            <div className="iq-set-head"><span className="iq-set-ic"><Icon name="ic-bell" className="ic ic-18" /></span><h3>{t("Notifications")}</h3></div>
+            {NOTIF.map((n) => (
+              <div key={n.key} className="iq-set-row">
+                <div className="iq-set-row__t"><b>{t(n.label)}</b></div>
+                <Switch on={notif[n.key]} onChange={(v) => { setNotif((s) => ({ ...s, [n.key]: v })); setSaved(false) }} />
               </div>
             ))}
             <div className="iq-set-row">
-              <div className="iq-set-row__t"><b>Email notifications</b><span>Coming soon</span></div>
+              <div className="iq-set-row__t"><b>{t("Email notifications")}</b><span>{t("Coming soon")}</span></div>
               <Switch on={false} onChange={() => {}} />
             </div>
           </div>
 
           <div className="iq-card iq-card__pad iq-set-sec">
-            <div className="iq-set-head"><span className="iq-set-ic"><Icon name="ic-ai" className="ic ic-18" /></span><h3>Sound &amp; Effects</h3></div>
+            <div className="iq-set-head"><span className="iq-set-ic"><Icon name="ic-ai" className="ic ic-18" /></span><h3>{t("Sound & Effects")}</h3></div>
             <div className="iq-set-row">
-              <div className="iq-set-row__t"><b>Sound effects</b><span>Play a sound when you earn XP, level up, and apply</span></div>
+              <div className="iq-set-row__t"><b>{t("Sound effects")}</b><span>{t("Play a sound when you earn XP, level up, and apply")}</span></div>
               <Switch on={sound} onChange={(v) => { setSound(v); setSaved(false) }} />
             </div>
           </div>
@@ -81,17 +99,17 @@ export default function SettingsPage() {
 
         <div>
           <div className="iq-card iq-card__pad iq-set-sec">
-            <div className="iq-set-head"><span className="iq-set-ic"><Icon name="ic-star" className="ic ic-18" /></span><h3>About</h3></div>
-            <div className="iq-set-row"><div className="iq-set-row__t"><b className="iq-wordmark">Sloe</b><span>Your AI companion for the job hunt</span></div><span className="iq-chip iq-chip--blue">v1.0</span></div>
+            <div className="iq-set-head"><span className="iq-set-ic"><Icon name="ic-star" className="ic ic-18" /></span><h3>{t("About")}</h3></div>
+            <div className="iq-set-row"><div className="iq-set-row__t"><b className="iq-wordmark">{t("Sloe")}</b><span>{t("Your AI companion for the job hunt")}</span></div><span className="iq-chip iq-chip--blue">v1.0</span></div>
           </div>
 
           <div className="iq-card iq-card__pad iq-set-sec">
-            <div className="iq-set-head"><span className="iq-set-ic"><Icon name="ic-logout" className="ic ic-18" /></span><h3>Account</h3></div>
+            <div className="iq-set-head"><span className="iq-set-ic"><Icon name="ic-logout" className="ic ic-18" /></span><h3>{t("Account")}</h3></div>
             <LogoutButton />
           </div>
 
-          <button className="iq-btn iq-btn--primary" onClick={save}>Save settings</button>
-          {saved && <span className="muted" style={csx("margin-left:12px")}>Saved</span>}
+          <button className="iq-btn iq-btn--primary" onClick={save}>{t("Save settings")}</button>
+          {saved && <span className="muted" style={csx("margin-left:12px")}>{t("Saved")}</span>}
         </div>
       </div>
     </section>

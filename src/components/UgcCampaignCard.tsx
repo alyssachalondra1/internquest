@@ -6,6 +6,7 @@ import { submitUgcClaim } from "@/app/actions/ugc"
 import { tierForViews, tierLabel, UGC_PLATFORMS, UGC_TIERS } from "@/lib/ugc"
 import { fmtDate } from "@/lib/plans"
 import { csx } from "@/lib/csx"
+import { useT } from "@/lib/i18n/client"
 
 export type UgcClaimRow = {
   id: string
@@ -27,6 +28,7 @@ const STATUS: Record<UgcClaimRow["status"], string> = {
 /* Kartu kampanye UGC di Profile: aturan singkat, tingkat hadiah, form klaim,
    dan riwayat klaim milik pengguna. Hadiah diberikan setelah tim meninjau. */
 export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
+  const t = useT()
   const router = useRouter()
   const [platform, setPlatform] = useState("tiktok")
   const [url, setUrl] = useState("")
@@ -45,7 +47,7 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
     try {
       const res = await submitUgcClaim({ platform, postUrl: url, views: viewsNum })
       if (res.ok) {
-        setMsg({ tone: "ok", text: "Claim sent. The Sloe team reviews it within 1 to 2 working days." })
+        setMsg({ tone: "ok", text: t("Claim sent. The Sloe team reviews it within 1 to 2 working days.") })
         setUrl("")
         setViews("")
         router.refresh()
@@ -53,7 +55,7 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
         setMsg({ tone: "err", text: res.message })
       }
     } catch {
-      setMsg({ tone: "err", text: "The claim cannot be sent right now. Try again in a moment." })
+      setMsg({ tone: "err", text: t("The claim cannot be sent right now. Try again in a moment.") })
     } finally {
       setBusy(false)
     }
@@ -61,31 +63,29 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
 
   return (
     <div className="iq-card iq-card__pad" id="campaign">
-      <h3 className="mb-2">Post about Sloe, get Premium free</h3>
+      <h3 className="mb-2">{t("Post about Sloe, get Premium free")}</h3>
       <p className="muted mb-4" style={csx("font-size:13px")}>
-        Make an honest video, photo or thread about using Sloe on TikTok, Instagram, X, Threads or YouTube. Mention or tag
-        Sloe (@sloe.my.id). When your views pass a target, claim the reward here.
+        {t("Make an honest video, photo or thread about using Sloe on TikTok, Instagram, X, Threads or YouTube. Mention or tag Sloe (@sloe.my.id). When your views pass a target, claim the reward here.")}
       </p>
 
       <ul className="iq-ugc__tiers">
-        {UGC_TIERS.map((t) => (
-          <li key={t.id} className={tier === t.id ? "is-hit" : undefined}>
-            <b>{t.minViews.toLocaleString("en-US")}+ views</b>
-            <span>{t.reward}</span>
+        {UGC_TIERS.map((u) => (
+          <li key={u.id} className={tier === u.id ? "is-hit" : undefined}>
+            <b>{t("{n}+ views", { n: u.minViews.toLocaleString("en-US") })}</b>
+            <span>{t(u.reward)}</span>
           </li>
         ))}
       </ul>
       <p className="muted mb-4" style={csx("font-size:12px")}>
-        Reached the next tier? Claim again with a new post and you get the extra days. Each post can be claimed once. The post
-        must be public and still live when we review it.
+        {t("Reached the next tier? Claim again with a new post and you get the extra days. Each post can be claimed once. The post must be public and still live when we review it.")}
       </p>
 
       {pending ? (
-        <p className="iq-promo__msg is-ok">Your claim is in review. You can send a new one once it has a result.</p>
+        <p className="iq-promo__msg is-ok">{t("Your claim is in review. You can send a new one once it has a result.")}</p>
       ) : (
         <form className="iq-ugc__form" onSubmit={submit}>
           <label className="iq-promo__label" htmlFor="ugc-platform">
-            Platform
+            {t("Platform")}
           </label>
           <select id="ugc-platform" className="iq-input" value={platform} onChange={(e) => setPlatform(e.target.value)}>
             {UGC_PLATFORMS.map((p) => (
@@ -95,7 +95,7 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
             ))}
           </select>
           <label className="iq-promo__label" htmlFor="ugc-url">
-            Post link
+            {t("Post link")}
           </label>
           <input
             id="ugc-url"
@@ -104,12 +104,12 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
             inputMode="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://www.tiktok.com/@you/video/..."
+            placeholder={t("https://www.tiktok.com/@you/video/...")}
             maxLength={500}
             required
           />
           <label className="iq-promo__label" htmlFor="ugc-views">
-            Views right now
+            {t("Views right now")}
           </label>
           <input
             id="ugc-views"
@@ -124,7 +124,7 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
             {tier ? `You can claim: ${tierLabel(tier)}` : `You need at least ${UGC_TIERS[0].minViews.toLocaleString("en-US")} views to claim.`}
           </p>
           <button className="iq-btn iq-btn--primary iq-btn--sm" type="submit" disabled={busy || !tier || url.trim().length < 12}>
-            {busy ? "Sending..." : "Send claim"}
+            {busy ? t("Sending...") : t("Send claim")}
           </button>
         </form>
       )}
@@ -137,7 +137,7 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
 
       {claims.length > 0 && (
         <div className="mt-4">
-          <h4 className="mb-2" style={csx("font-size:14px")}>Your claims</h4>
+          <h4 className="mb-2" style={csx("font-size:14px")}>{t("Your claims")}</h4>
           <ul className="iq-ugc__claims">
             {claims.map((c) => (
               <li key={c.id}>
@@ -145,7 +145,7 @@ export function UgcCampaignCard({ claims }: { claims: UgcClaimRow[] }) {
                   {UGC_PLATFORMS.find((p) => p.id === c.platform)?.label ?? c.platform}
                 </a>
                 <span>{tierLabel(c.status === "approved" ? c.granted_tier : c.claimed_tier)}</span>
-                <span className={"iq-ugc__status is-" + c.status}>{STATUS[c.status]}</span>
+                <span className={"iq-ugc__status is-" + c.status}>{t(STATUS[c.status])}</span>
                 <small className="muted">
                   {fmtDate(c.created_at)}
                   {c.review_note ? ` · ${c.review_note}` : ""}

@@ -6,11 +6,13 @@ import { csx } from "@/lib/csx"
 import { searchJobs, importFoundJobs } from "@/app/actions/jobs"
 import { COMPANY_TYPES, FIELDS, LEVELS, type CompanyType, type FoundJob } from "@/lib/jobfind"
 import { LoadingTips } from "@/components/LoadingTips"
+import { useT } from "@/lib/i18n/client"
 
 /* AI Job Finder (BETA): pick filters, search the live web, then keep only what
    you want. Built from the same modal and form classes the rest of the app uses,
    so nothing about the existing layout changes. */
 export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useT()
   const [types, setTypes] = useState<CompanyType[]>([])
   const [level, setLevel] = useState<string>("Magang")
   const [major, setMajor] = useState("")
@@ -60,23 +62,22 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
       if (res.jobs.length === 0) {
         // Honest empty state: say what was thrown away and that nothing was billed.
         const parts: string[] = []
-        if (res.dropped.dead) parts.push(`${res.dropped.dead} tautan sudah mati atau lowongannya ditutup`)
-        if (res.dropped.unreputable) parts.push(`${res.dropped.unreputable} hasil dari sumber yang tidak tepercaya`)
-        if (res.dropped.malformed) parts.push(`${res.dropped.malformed} data tidak lengkap`)
+        if (res.dropped.dead) parts.push(t("{n} links were dead or the role had closed", { n: res.dropped.dead }))
+        if (res.dropped.unreputable) parts.push(t("{n} results came from untrusted sources", { n: res.dropped.unreputable }))
+        if (res.dropped.malformed) parts.push(t("{n} results were incomplete", { n: res.dropped.malformed }))
         setNotice(
-          "Belum ditemukan lowongan aktif yang cocok." +
-            (parts.length ? ` Yang dibuang: ${parts.join(", ")}.` : "") +
-            " Kuota AI tidak dipotong karena tidak ada hasil. Coba perluas filter: tambah Tipe perusahaan, ubah Tingkat jabatan, atau kosongkan Penempatan.",
+          t("No matching open roles found yet.") +
+            (parts.length ? " " + t("Left out: {list}.", { list: parts.join(", ") }) : "") +
+            " " + t("No AI action was used because nothing was found. Try a wider search: add a company type, change the job level, or leave the location empty."),
         )
       } else {
         setNotice(
-          `${res.jobs.length} lowongan aktif ditemukan, tautannya sudah diperiksa.${
-            res.spent ? " 1 aksi AI terpakai untuk pencarian ini." : ""
-          }`,
+          t("{n} open roles found, links checked.", { n: res.jobs.length }) +
+            (res.spent ? " " + t("This search used 1 AI action.") : ""),
         )
       }
     } catch {
-      setError("The search could not run. Please try again.")
+      setError(t("The search could not run. Please try again."))
     } finally {
       setBusy(false)
       setSearching(false)
@@ -98,7 +99,7 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
       }
       if (res.error) setError(res.error)
     } catch {
-      setError("Could not add the jobs. Please try again.")
+      setError(t("Could not add the jobs. Please try again."))
     } finally {
       setImporting(false)
     }
@@ -111,7 +112,7 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
       <div className="iq-modal" style={csx("max-width:720px")}>
         <div className="iq-modal__head">
           <h3>
-            Job Finder <span className="iq-chip iq-chip--blue">BETA</span>
+            {t("Job Finder")} <span className="iq-chip iq-chip--blue">{t("BETA")}</span>
           </h3>
           <button className="iq-modal__x" onClick={onClose}>
             <Icon name="ic-close" className="ic ic-16" />
@@ -119,25 +120,24 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
         </div>
         <div className="iq-modal__body">
           <p className="muted" style={csx("font-size:13px;margin-bottom:14px")}>
-            Sloe searches the live web for openings that are still accepting applications, across official company
-            career pages, job portals and LinkedIn. One AI action per search, and one more for each job you add.
+            {t("Sloe searches the live web for openings that are still accepting applications, across official company career pages, job portals and LinkedIn. One AI action per search, and one more for each job you add.")}
           </p>
 
           <label className="iq-form-row" style={csx("display:block;margin-bottom:10px")}>
             <span className="muted" style={csx("font-size:12px;display:block;margin-bottom:6px")}>
-              Tipe perusahaan (bisa pilih beberapa)
+              {t("Company type (pick one or more)")}
             </span>
             <span className="row" style={csx("gap:8px;flex-wrap:wrap")}>
-              {COMPANY_TYPES.map((t) => (
+              {COMPANY_TYPES.map((ct) => (
                 <button
-                  key={t}
+                  key={ct}
                   type="button"
-                  onClick={() => toggleType(t)}
-                  className={"iq-chip " + (types.includes(t) ? "iq-chip--blue" : "")}
-                  aria-pressed={types.includes(t)}
+                  onClick={() => toggleType(ct)}
+                  className={"iq-chip " + (types.includes(ct) ? "iq-chip--blue" : "")}
+                  aria-pressed={types.includes(ct)}
                 >
-                  {types.includes(t) ? "✓ " : ""}
-                  {t}
+                  {types.includes(ct) ? "✓ " : ""}
+                  {ct}
                 </button>
               ))}
             </span>
@@ -146,18 +146,18 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
           <div className="row" style={csx("gap:10px;flex-wrap:wrap;margin-bottom:10px")}>
             <label style={csx("flex:1;min-width:170px")}>
               <span className="muted" style={csx("font-size:12px;display:block;margin-bottom:6px")}>
-                Jurusan (opsional)
+                {t("Major (optional)")}
               </span>
               <input
                 className="iq-input"
-                placeholder="Ilmu Komunikasi, Teknik Industri..."
+                placeholder={t("Communication, Industrial Engineering...")}
                 value={major}
                 onChange={(e) => setMajor(e.target.value)}
               />
             </label>
             <label style={csx("flex:1;min-width:170px")}>
               <span className="muted" style={csx("font-size:12px;display:block;margin-bottom:6px")}>
-                Bidang / Role (opsional)
+                {t("Field or role (optional)")}
               </span>
               <select className="iq-select" value={field} onChange={(e) => setField(e.target.value)}>
                 {FIELDS.map((f) => (
@@ -169,7 +169,7 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
             </label>
             <label style={csx("flex:1;min-width:150px")}>
               <span className="muted" style={csx("font-size:12px;display:block;margin-bottom:6px")}>
-                Tingkat jabatan
+                {t("Job level")}
               </span>
               <select className="iq-select" value={level} onChange={(e) => setLevel(e.target.value)}>
                 {LEVELS.map((l) => (
@@ -181,19 +181,17 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
             </label>
           </div>
           <p className="muted" style={csx("font-size:12px;margin:-4px 0 12px")}>
-            Jurusan dan Bidang opsional. Cukup pilih Tipe perusahaan dan Tingkat jabatan untuk mulai. Kalau Jurusan
-            diisi, Sloe mencari dua jenis sekaligus: lowongan yang menyebut jurusan itu, dan posisi lain yang relevan
-            untuk lulusannya.
+            {t("Major and field are optional. Pick a company type and a job level to start. With a major, Sloe looks for two kinds of roles: ones that name that major, and other roles that suit its graduates.")}
           </p>
 
           <div className="row" style={csx("gap:10px;flex-wrap:wrap;margin-bottom:14px")}>
             <label style={csx("flex:2;min-width:180px")}>
               <span className="muted" style={csx("font-size:12px;display:block;margin-bottom:6px")}>
-                Penempatan (kosongkan untuk seluruh Indonesia)
+                {t("Location (leave empty for all of Indonesia)")}
               </span>
               <input
                 className="iq-input"
-                placeholder="Jakarta, Surabaya, Remote..."
+                placeholder={t("Jakarta, Surabaya, Remote...")}
                 value={placement}
                 onChange={(e) => setPlacement(e.target.value)}
               />
@@ -215,7 +213,7 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
           </div>
 
           <button className="iq-btn iq-btn--primary iq-btn--block" onClick={run} disabled={busy}>
-            <Icon name="ic-ai" className="ic ic-18" /> {busy ? "Searching live openings..." : "Find openings"}
+            <Icon name="ic-ai" className="ic ic-18" /> {busy ? t("Searching live openings...") : t("Find openings")}
           </button>
           <LoadingTips active={busy} compact />
 
@@ -235,7 +233,7 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
                   {dropped.unreputable > 0 ? ` · ${dropped.unreputable} sumber tidak tepercaya` : ""}
                 </b>
                 <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setPicked(jobs.map(key))} disabled={importing}>
-                  Select all
+                  {t("Select all")}
                 </button>
               </div>
               <div className="stack-2">
@@ -250,8 +248,8 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
                       <span className="row" style={csx("gap:6px;margin-top:6px;flex-wrap:wrap")}>
                         <span className="iq-chip">{j.level}</span>
                         <span className="iq-chip iq-chip--blue">{j.companyType}</span>
-                        {j.matchType === "jurusan" && <span className="iq-chip iq-chip--green">menyebut jurusan</span>}
-                        {j.matchType === "relevan" && <span className="iq-chip iq-chip--yellow">relevan jurusan</span>}
+                        {j.matchType === "jurusan" && <span className="iq-chip iq-chip--green">{t("names the major")}</span>}
+                        {j.matchType === "relevan" && <span className="iq-chip iq-chip--yellow">{t("fits the major")}</span>}
                         <span className={"iq-chip " + (j.verified ? "iq-chip--green" : "")}>
                           {j.verified ? `${j.source} · aktif` : `${j.source} · belum terverifikasi`}
                         </span>
@@ -269,14 +267,14 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
                       className="iq-btn iq-btn--ghost iq-btn--sm"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <Icon name="ic-link" className="ic ic-16" /> Open
+                      <Icon name="ic-link" className="ic ic-16" /> {t("Open")}
                     </a>
                   </label>
                 ))}
               </div>
               <div className="row" style={csx("gap:10px;margin-top:14px;flex-wrap:wrap")}>
                 <button className="iq-btn iq-btn--primary" onClick={() => add(chosen)} disabled={importing || chosen.length === 0}>
-                  <Icon name="ic-plus" className="ic ic-18" /> Add selected ({chosen.length})
+                  <Icon name="ic-plus" className="ic ic-18" /> {t("Add selected ({n})", { n: chosen.length })}
                 </button>
                 <button className="iq-btn iq-btn--ghost" onClick={() => add(jobs)} disabled={importing}>
                   Add all ({jobs.length})

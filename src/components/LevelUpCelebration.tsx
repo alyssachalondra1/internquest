@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { MascotLottie } from "@/components/MascotLottie"
 import { playLevelUp } from "@/lib/sound"
+import { useT } from "@/lib/i18n/client"
 
 /**
  * Level-up celebration popup.
@@ -16,6 +17,7 @@ import { playLevelUp } from "@/lib/sound"
  * caused the level up (e.g. passing a recruitment stage that grants XP).
  */
 export function LevelUpCelebration({ level }: { level: number }) {
+  const t = useT()
   const [popupLevel, setPopupLevel] = useState<number | null>(null)
 
   useEffect(() => {
@@ -48,9 +50,9 @@ export function LevelUpCelebration({ level }: { level: number }) {
           className="iq-streakpop__mascot"
         />
         <b>Level {popupLevel}!</b>
-        <p>You reached Level {popupLevel}. Great progress on your job hunt, keep it going!</p>
+        <p>{t("You reached Level {n}. Great progress on your job hunt, keep it going!", { n: popupLevel })}</p>
         <button className="iq-btn iq-btn--primary iq-btn--block mt-6" onClick={() => setPopupLevel(null)}>
-          Continue
+          {t("Continue")}
         </button>
       </div>
     </div>

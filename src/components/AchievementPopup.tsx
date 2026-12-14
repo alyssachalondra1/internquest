@@ -6,11 +6,13 @@ import { HeroMascot } from "@/components/HeroMascot"
 import { Icon } from "@/components/Icons"
 import { markAchievementsSeen } from "@/app/actions/gamification"
 import { csx } from "@/lib/csx"
+import { useT } from "@/lib/i18n/client"
 
 // Celebrates achievements the user has just unlocked but not seen yet.
 // The list comes from the server (unseen unlocked badges). On dismiss we mark
 // them as seen, which also clears the sidebar count badge.
 export function AchievementPopup({ achievements }: { achievements: string[] }) {
+  const t = useT()
   const router = useRouter()
   const pathname = usePathname()
   const [show, setShow] = useState(false)
@@ -46,16 +48,16 @@ export function AchievementPopup({ achievements }: { achievements: string[] }) {
             "display:inline-block;margin-bottom:8px;background:var(--yellow-15);color:var(--yellow-text);font-weight:800;font-size:12px;padding:5px 12px;border-radius:999px",
           )}
         >
-          <Icon name="ic-trophy" className="ic" /> Achievement unlocked
+          <Icon name="ic-trophy" className="ic" /> {t("Achievement unlocked")}
         </span>
-        <b>{title}</b>
+        <b>{t(title)}</b>
         <p>
           {more > 0
             ? "And " + more + " more achievement" + (more > 1 ? "s" : "") + " unlocked. You're on a roll!"
-            : "Nice work. Keep hunting and unlock even more!"}
+            : t("Nice work. Keep hunting and unlock even more!")}
         </p>
         <button className="iq-btn iq-btn--primary iq-btn--block mt-6" onClick={close}>
-          Awesome
+          {t("Awesome")}
         </button>
       </div>
     </div>

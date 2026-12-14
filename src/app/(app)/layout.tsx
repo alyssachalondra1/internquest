@@ -4,6 +4,8 @@ import { getAuthUser } from "@/lib/supabase/user"
 import { AppShell, type ProfileStats } from "@/components/AppShell"
 import { getUnseenAchievements } from "@/app/actions/gamification"
 import { readQuota, quotaLabel } from "@/lib/quota"
+import { getLang } from "@/lib/i18n/server"
+import { LangProvider } from "@/lib/i18n/client"
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -12,13 +14,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   // Semua bacaan berjalan bersamaan: tiap kueri ke database adalah satu
   // perjalanan jaringan, jadi berurutan berarti layout menunggu jumlahnya.
-  const [{ data: profile }, { count }, newAchievements, quota] = await Promise.all([
+  const [{ data: profile }, { count }, newAchievements, quota, lang] = await Promise.all([
     supabase.from("profiles").select("full_name, level, xp, streak_count, avatar_url").eq("id", user.id).single(),
     supabase.from("internships").select("id", { count: "exact", head: true }).eq("user_id", user.id),
     getUnseenAchievements(),
     // The pill shows the AI actions that actually get spent: this month's
     // allowance plus any purchased top-up actions.
     readQuota(supabase, user.id),
+    getLang(),
   ])
 
   const stats: ProfileStats = {
@@ -32,6 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
+    <LangProvider lang={lang}>
     <AppShell
       profile={stats}
       internshipCount={count ?? 0}
@@ -40,5 +44,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     >
       {children}
     </AppShell>
+    </LangProvider>
   )
 }

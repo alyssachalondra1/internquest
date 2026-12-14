@@ -17,6 +17,7 @@ import { MomoFace } from "@/components/MascotAvatar"
 import { ThemeButton } from "@/components/ThemeToggle"
 import { isMascot, moodOf } from "@/lib/mascot"
 import { csx } from "@/lib/csx"
+import { useT } from "@/lib/i18n/client"
 
 export type ProfileStats = {
   full_name: string | null
@@ -72,6 +73,7 @@ export function AppShell({
   newAchievements?: string[]
   children: React.ReactNode
 }) {
+  const t = useT()
   const pathname = usePathname()
   const router = useRouter()
   const [addOpen, setAddOpen] = useState(false)
@@ -82,11 +84,11 @@ export function AppShell({
   const title =
     TITLES[pathname] ||
     (pathname.startsWith("/internships/")
-      ? "Internship Detail"
+      ? "Job detail"
       : pathname.startsWith("/groups/")
       ? "Group"
       : "Sloe")
-  const name = profile.full_name || "You"
+  const name = profile.full_name || t("You")
   const lvTarget = profile.level * 200
   const lvPct = Math.min(100, Math.max(0, Math.round(((profile.xp - (profile.level - 1) * 200) / 200) * 100)))
 
@@ -104,7 +106,7 @@ export function AppShell({
       className={"iq-nav__item" + (isActive(item.href) ? " is-active" : "")}
     >
       <Icon name={item.icon} />
-      <span style={csx("flex:1")}>{item.label}</span>
+      <span style={csx("flex:1")}>{t(item.label)}</span>
       {badge ? <span className="iq-nav__badge">{badge}</span> : null}
     </Link>
   )
@@ -122,7 +124,7 @@ export function AppShell({
           {navItem(NAV[3])}
           {navItem(NAV[4], achievementCount)}
           {navItem(NAV[5])}
-          <div className="iq-nav__label">Account</div>
+          <div className="iq-nav__label">{t("Account")}</div>
           {navItem(NAV_ACCOUNT[0])}
           {navItem(NAV_ACCOUNT[1])}
         </nav>
@@ -144,14 +146,14 @@ export function AppShell({
             <span>Lv {profile.level} · Applicant</span>
           </div>
         </Link>
-        <button className="iq-nav__item iq-signout" onClick={signOut} title="Log out">
-          <Icon name="ic-logout" /> <span style={csx("flex:1")}>Log out</span>
+        <button className="iq-nav__item iq-signout" onClick={signOut} title={t("Log out")}>
+          <Icon name="ic-logout" /> <span style={csx("flex:1")}>{t("Log out")}</span>
         </button>
       </aside>
 
       <main className="iq-main">
         <header className="iq-topbar">
-          <div className="iq-topbar__title">{title}</div>
+          <div className="iq-topbar__title">{t(title)}</div>
           <span className="iq-stat-pill" style={csx("color:#FF7A3D;background:rgba(255,122,61,.14);border-color:transparent")}>
             <StatIcon name="streak" />
             <span style={csx("color:var(--ink)")}>{profile.streak_count}</span>
@@ -164,12 +166,12 @@ export function AppShell({
             <StatIcon name="actions" />
             <span style={csx("color:var(--ink)")}>{profile.aiActionsLabel ?? profile.aiActions}</span>
           </span>
-          <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setFinderOpen(true)} title="Find internships with AI">
-            <Icon name="ic-ai" className="ic ic-18" /> <span className="iq-btn__text">Job Finder</span>
-            <span className="iq-chip iq-chip--blue">BETA</span>
+          <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setFinderOpen(true)} title={t("Find internships with AI")}>
+            <Icon name="ic-ai" className="ic ic-18" /> <span className="iq-btn__text">{t("Job Finder")}</span>
+            <span className="iq-chip iq-chip--blue">{t("BETA")}</span>
           </button>
           <button className="iq-btn iq-btn--primary" onClick={() => setAddOpen(true)}>
-            <Icon name="ic-plus" className="ic ic-18" /> <span className="iq-btn__text">Add job</span>
+            <Icon name="ic-plus" className="ic ic-18" /> <span className="iq-btn__text">{t("Add job")}</span>
           </button>
           <ThemeButton />
           <Link
@@ -180,7 +182,7 @@ export function AppShell({
             <span className="iq-lvlmini__lv">Lv {profile.level}</span>
             <span className="iq-lvlmini__track"><i style={csx("width:" + lvPct + "%")} /></span>
           </Link>
-          <Link href="/profile" className="iq-topbar__av" aria-label="Profile">
+          <Link href="/profile" className="iq-topbar__av" aria-label={t("Profile")}>
             {profile.avatar_url && !isMascot(profile.avatar_url) ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={profile.avatar_url} alt="Profile photo" />
@@ -199,7 +201,7 @@ export function AppShell({
         {MOBILE_NAV.map((m) => (
           <Link key={m.href} href={m.href} className={isActive(m.href) ? "is-active" : ""}>
             <Icon name={m.icon} />
-            <span>{m.label}</span>
+            <span>{t(m.label)}</span>
           </Link>
         ))}
       </nav>

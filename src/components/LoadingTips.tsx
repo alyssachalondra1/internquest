@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { SLOE_TIPS } from "@/lib/tips"
+import { useT } from "@/lib/i18n/client"
 
 /* Tips penggunaan Sloe saat menunggu lama (pindah halaman, AI bekerja).
    - Muncul setelah `delayMs`, jadi muatan yang cepat tidak berkedip.
@@ -18,6 +19,7 @@ export function LoadingTips({
   everyMs?: number
   compact?: boolean
 }) {
+  const t = useT()
   const [i, setI] = useState<number | null>(null)
 
   useEffect(() => {
@@ -38,9 +40,9 @@ export function LoadingTips({
   if (!active || i === null) return null
   return (
     <p className={"iq-tips" + (compact ? " iq-tips--compact" : "")} role="status" aria-live="polite">
-      <b>Momo tip</b>
+      <b>{t("Momo tip")}</b>
       <span key={i} className="iq-tips__txt">
-        {SLOE_TIPS[i]}
+        {t(SLOE_TIPS[i])}
       </span>
     </p>
   )

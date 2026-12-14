@@ -6,6 +6,8 @@ import { Icon } from "@/components/Icons"
 import { csx } from "@/lib/csx"
 import { UpgradeNotice } from "@/components/UpgradeNotice"
 import { createGroup, joinGroup } from "@/app/actions/groups"
+import type { GroupLimits } from "@/lib/creator-rewards"
+import { useT } from "@/lib/i18n/client"
 
 type G = {
   id: string
@@ -20,11 +22,14 @@ export function GroupsClient({
   groups,
   currentUserId,
   initialJoinCode = "",
+  limits = null,
 }: {
   groups: G[]
   currentUserId: string
   initialJoinCode?: string
+  limits?: GroupLimits | null
 }) {
+  const t = useT()
   const router = useRouter()
   const [pending, start] = useTransition()
   const [mode, setMode] = useState<"none" | "create" | "join">(initialJoinCode ? "join" : "none")
@@ -40,7 +45,7 @@ export function GroupsClient({
       router.push("/groups/" + res.id)
       return
     }
-    setErr(res.error || `Could not ${verb} group`)
+    setErr(res.error || (verb === "create" ? t("Could not create the group") : t("Could not join the group")))
     setUpsell(res.needsUpgrade ? res.error : null)
   }
 
@@ -76,10 +81,9 @@ export function GroupsClient({
         <div className="row">
           <span className="iq-rec__ic"><Icon name="ic-users" className="ic ic-20" /></span>
           <div>
-            <h3 style={csx("margin:0")}>Groups</h3>
+            <h3 style={csx("margin:0")}>{t("Groups")}</h3>
             <p className="muted iq-justify" style={csx("margin:2px 0 0;font-size:13px")}>
-              Share a collection of jobs with friends who share the same interest using a join code. Only the shared
-              job list is visible to members. Your CV, portfolio, and AI results always stay private.
+              {t("Share a collection of jobs with friends who share the same interest using a join code. Only the shared job list is visible to members. Your CV, portfolio, and AI results always stay private.")}
             </p>
           </div>
         </div>
@@ -88,13 +92,13 @@ export function GroupsClient({
             className={"iq-btn iq-btn--sm " + (mode === "create" ? "iq-btn--primary" : "iq-btn--ghost")}
             onClick={() => setMode(mode === "create" ? "none" : "create")}
           >
-            <Icon name="ic-plus" className="ic ic-16" /> Create group
+            <Icon name="ic-plus" className="ic ic-16" /> {t("Create group")}
           </button>
           <button
             className={"iq-btn iq-btn--sm " + (mode === "join" ? "iq-btn--primary" : "iq-btn--ghost")}
             onClick={() => setMode(mode === "join" ? "none" : "join")}
           >
-            <Icon name="ic-arrow-right" className="ic ic-16" /> Join with code
+            <Icon name="ic-arrow-right" className="ic ic-16" /> {t("Join with code")}
           </button>
         </div>
         {mode === "create" && (
@@ -103,11 +107,11 @@ export function GroupsClient({
               className="iq-input"
               autoFocus
               value={name}
-              placeholder="Group name, e.g. Finance Interns 2026"
+              placeholder={t("Group name, e.g. Finance Interns 2026")}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && doCreate()}
             />
-            <button className="iq-btn iq-btn--primary iq-btn--sm" onClick={doCreate} disabled={pending}>Create</button>
+            <button className="iq-btn iq-btn--primary iq-btn--sm" onClick={doCreate} disabled={pending}>{t("Create")}</button>
           </div>
         )}
         {mode === "join" && (
@@ -116,12 +120,25 @@ export function GroupsClient({
               className="iq-input"
               autoFocus
               value={code}
-              placeholder="Enter 6-character code"
+              placeholder={t("Enter the group code")}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               onKeyDown={(e) => e.key === "Enter" && doJoin()}
             />
-            <button className="iq-btn iq-btn--primary iq-btn--sm" onClick={doJoin} disabled={pending}>Join</button>
+            <button className="iq-btn iq-btn--primary iq-btn--sm" onClick={doJoin} disabled={pending}>{t("Join")}</button>
           </div>
+        )}
+        {limits && (
+          <p className="muted iq-glimits">
+            {limits.plan === "pro"
+              ? t("Pro: unlimited groups and members.")
+              : t("Created {created} of {cl} · joined {joined} of {jl} · {members} per group you own", {
+                  created: limits.created,
+                  cl: limits.create_limit,
+                  joined: limits.joined,
+                  jl: limits.join_limit,
+                  members: limits.member_limit < 0 ? t("unlimited members") : t("up to {n} members", { n: limits.member_limit }),
+                })}
+          </p>
         )}
         {upsell ? (
           <div className="mt-4">
@@ -132,9 +149,21 @@ export function GroupsClient({
         )}
       </div>
 
+      <div className="iq-card iq-card__pad mb-4 iq-creator">
+        <div className="iq-creator__head">
+          <span className="iq-rec__ic"><Icon name="ic-trophy" className="ic ic-18" /></span>
+          <div>
+            <h3>{t("Group Creator Program: get paid for a busy group")}</h3>
+            <p className="muted">
+              {t("Build a job group people actually use. At 50 active members you get Rp25.000, at 150 Rp75.000, at 500 Rp250.000 in total, paid in rupiah. Groups on Plus or Pro have no member cap.")}
+            </p>
+          </div>
+        </div>
+      </div>
+
       {groups.length === 0 ? (
         <div className="iq-card iq-card__pad muted">
-          You are not in any group yet. Create one and share the code with friends who share your interest, or join with a code you received.
+          {t("You are not in any group yet. Create one and share the code with friends who share your interest, or join with a code you received.")}
         </div>
       ) : (
         <div className="iq-grid iq-grid--3">
@@ -149,12 +178,12 @@ export function GroupsClient({
                 <span className="iq-rec__ic"><Icon name="ic-users" className="ic ic-18" /></span>
                 <div>
                   <div className="iq-icard__title">{g.name}</div>
-                  <div className="iq-icard__sub">{g.owner_id === currentUserId ? "Owner" : "Member"}</div>
+                  <div className="iq-icard__sub">{g.owner_id === currentUserId ? t("Owner") : t("Member")}</div>
                 </div>
               </div>
-              <div className="iq-icard__meta">Code {g.join_code} · {g.member_count} members · {g.internship_count} jobs</div>
+              <div className="iq-icard__meta">{t("Code {code} · {members} members · {jobs} jobs", { code: g.join_code, members: g.member_count, jobs: g.internship_count })}</div>
               <div className="iq-icard__foot">
-                <span className="iq-open-btn">Open group</span>
+                <span className="iq-open-btn">{t("Open group")}</span>
                 <Icon name="ic-arrow-right" className="ic ic-18" />
               </div>
             </div>

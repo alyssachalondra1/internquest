@@ -8,6 +8,7 @@ import "../../public.css"
 import { Mascot, preloadMascots } from "@/components/Mascot"
 import { MascotLottie } from "@/components/MascotLottie"
 import { LoadingTips } from "@/components/LoadingTips"
+import { storeLang, LANG_EVENT } from "@/lib/i18n/core"
 import { LOGIN_COPY, type Lang } from "@/lib/login-copy"
 import { Icon } from "@/components/Icons"
 import { createClient } from "@/lib/supabase/client"
@@ -47,7 +48,7 @@ const HERO_IMAGE = "/welcomee.png"
 
 // Login page language: localStorage `sloe-lang`, English by default like the app.
 const LANG_KEY = "sloe-lang"
-const LANG_EVT = "sloe:lang"
+const LANG_EVT = LANG_EVENT
 function readLang(): Lang {
   try {
     return localStorage.getItem(LANG_KEY) === "id" ? "id" : "en"
@@ -64,10 +65,9 @@ function subscribeLang(cb: () => void) {
   }
 }
 function setLang(l: Lang) {
-  try {
-    localStorage.setItem(LANG_KEY, l)
-  } catch {}
-  window.dispatchEvent(new Event(LANG_EVT))
+  // Same key as the app's language setting: localStorage for this page, a cookie for
+  // the server-rendered app pages.
+  storeLang(l)
 }
 
 export default function LoginPage() {

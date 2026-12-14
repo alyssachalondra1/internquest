@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client"
 import { addGroupInternship, listMyInternships, type NewGroupInternship, type PickInternship } from "@/app/actions/groups"
 import { csx } from "@/lib/csx"
 import { ALL_MAJORS, COMPANY_TYPE_OPTIONS, parseMajorInput } from "@/lib/group-tags"
+import { useT } from "@/lib/i18n/client"
 
 type Step = "method" | "extracting" | "picker" | "review"
 type Mode = "poster" | "link" | "jd" | "manual" | "mine"
@@ -70,6 +71,7 @@ export function GroupAddModal({
   onClose: () => void
   onAdded: () => void
 }) {
+  const t = useT()
   const fileRef = useRef<HTMLInputElement>(null)
   const [step, setStep] = useState<Step>("method")
   const [mode, setMode] = useState<Mode>("manual")
@@ -139,7 +141,7 @@ export function GroupAddModal({
         body: JSON.stringify(payload),
       })
       const json = await res.json()
-      if (!json.ok) throw new Error(json.error || "Could not read the posting")
+      if (!json.ok) throw new Error(json.error || t("Could not read the posting"))
       const d = json.data || {}
       setForm({
         ...EMPTY,
@@ -156,7 +158,7 @@ export function GroupAddModal({
       if (json.warning) setError(json.warning)
       setStep("review")
     } catch (e: any) {
-      setError(e?.message || "Something went wrong")
+      setError(e?.message || t("Something went wrong"))
       setStep("method")
     }
   }
@@ -178,7 +180,7 @@ export function GroupAddModal({
       const { data: pub } = supabase.storage.from("posters").getPublicUrl(path)
       await runExtract({ poster_url: pub.publicUrl })
     } catch (e: any) {
-      setError(e?.message || "Upload failed")
+      setError(e?.message || t("Upload failed"))
       setStep("method")
     }
   }
@@ -205,7 +207,7 @@ export function GroupAddModal({
       onAdded()
       close()
     } catch (e: any) {
-      setError(e?.message || "Could not save")
+      setError(e?.message || t("Could not save"))
     } finally {
       setSaving(false)
     }
@@ -218,37 +220,37 @@ export function GroupAddModal({
       {step === "method" && (
         <div className="iq-modal">
           <div className="iq-modal__head">
-            <h3>Add job to group</h3>
+            <h3>{t("Add job to group")}</h3>
             <button className="iq-modal__x" onClick={close}><Icon name="ic-close" className="ic ic-16" /></button>
           </div>
           <div className="iq-modal__body">
             {error && <p style={csx("color:var(--red-text);margin-bottom:12px")}>{error}</p>}
-            <p className="muted mb-6">Choose how you want to add it. Only the job details are shared with the group.</p>
+            <p className="muted mb-6">{t("Choose how you want to add it. Only the job details are shared with the group.")}</p>
             <div className="iq-grid iq-grid--2">
               <button className="iq-method" onClick={openMine}>
                 <span className="iq-method__ic" style={csx("background:var(--pink-15);color:var(--pink-text)")}><Icon name="ic-list" /></span>
-                <b>From my saved jobs</b>
-                <span className="muted">Pick one you already saved</span>
+                <b>{t("From my saved jobs")}</b>
+                <span className="muted">{t("Pick one you already saved")}</span>
               </button>
               <button className="iq-method" onClick={() => { setMode("poster"); fileRef.current?.click() }}>
                 <span className="iq-method__ic" style={csx("background:var(--yellow-15);color:var(--yellow-text)")}><Icon name="ic-upload" /></span>
-                <b>Upload Poster</b>
-                <span className="muted">Photo / image of the posting</span>
+                <b>{t("Upload Poster")}</b>
+                <span className="muted">{t("Photo / image of the posting")}</span>
               </button>
               <button className="iq-method" onClick={() => { setMode("link"); setForm(EMPTY); setText(""); setStep("review") }}>
                 <span className="iq-method__ic" style={csx("background:var(--blue-15);color:var(--blue-text)")}><Icon name="ic-link" /></span>
-                <b>Paste Link</b>
-                <span className="muted">LinkedIn / website</span>
+                <b>{t("Paste Link")}</b>
+                <span className="muted">{t("LinkedIn / website")}</span>
               </button>
               <button className="iq-method" onClick={() => { setMode("jd"); setForm(EMPTY); setText(""); setStep("review") }}>
                 <span className="iq-method__ic" style={csx("background:var(--green-15);color:var(--green-text)")}><Icon name="ic-doc" /></span>
-                <b>Paste JD</b>
-                <span className="muted">Copy and paste the text</span>
+                <b>{t("Paste JD")}</b>
+                <span className="muted">{t("Copy and paste the text")}</span>
               </button>
               <button className="iq-method" onClick={() => { setMode("manual"); setForm(EMPTY); setStep("review") }}>
                 <span className="iq-method__ic" style={csx("background:var(--pink-15);color:var(--pink-text)")}><Icon name="ic-edit" /></span>
-                <b>Fill Manually</b>
-                <span className="muted">Type it yourself</span>
+                <b>{t("Fill Manually")}</b>
+                <span className="muted">{t("Type it yourself")}</span>
               </button>
             </div>
           </div>
@@ -260,8 +262,8 @@ export function GroupAddModal({
           <div className="iq-modal__body center">
             <div className="iq-loader-ring mb-6" />
             <Momo size={70} className="mb-4" />
-            <h3 className="mb-2">Reading the details…</h3>
-            <p className="muted">One moment, AI is putting the posting details together.</p>
+            <h3 className="mb-2">{t("Reading the details…")}</h3>
+            <p className="muted">{t("One moment, AI is putting the posting details together.")}</p>
           </div>
         </div>
       )}
@@ -269,17 +271,17 @@ export function GroupAddModal({
       {step === "picker" && (
         <div className="iq-modal">
           <div className="iq-modal__head">
-            <h3>Pick from your saved jobs</h3>
+            <h3>{t("Pick from your saved jobs")}</h3>
             <button className="iq-modal__x" onClick={close}><Icon name="ic-close" className="ic ic-16" /></button>
           </div>
           <div className="iq-modal__body">
             <button className="iq-btn iq-btn--ghost iq-btn--sm mb-4" onClick={() => setStep("method")}>
-              <Icon name="ic-back" className="ic ic-16" /> Back
+              <Icon name="ic-back" className="ic ic-16" /> {t("Back")}
             </button>
             {loadingMine ? (
-              <p className="muted">Loading your jobs…</p>
+              <p className="muted">{t("Loading your jobs…")}</p>
             ) : mine.length === 0 ? (
-              <p className="muted">You have not saved any jobs yet.</p>
+              <p className="muted">{t("You have not saved any jobs yet.")}</p>
             ) : (
               <div className="stack-2">
                 {mine.map((it) => (
@@ -300,47 +302,47 @@ export function GroupAddModal({
       {step === "review" && (
         <div className="iq-modal">
           <div className="iq-modal__head">
-            <h3>{mode === "manual" || mode === "mine" ? "Confirm the details" : "Review & Save"}</h3>
+            <h3>{mode === "manual" || mode === "mine" ? t("Confirm the details") : t("Review & Save")}</h3>
             <button className="iq-modal__x" onClick={close}><Icon name="ic-close" className="ic ic-16" /></button>
           </div>
           <div className="iq-modal__body">
             {error && <p style={csx("color:var(--red-text);margin-bottom:12px")}>{error}</p>}
             {(mode === "link" || mode === "jd") && (
               <div className="iq-form-row">
-                <label>{mode === "link" ? "Paste the posting link" : "Paste the job description text"}</label>
-                <textarea className="iq-textarea" value={text} onChange={(e) => setText(e.target.value)} placeholder={mode === "link" ? "https://…" : "Paste the JD here…"} />
+                <label>{mode === "link" ? t("Paste the posting link") : t("Paste the job description text")}</label>
+                <textarea className="iq-textarea" value={text} onChange={(e) => setText(e.target.value)} placeholder={mode === "link" ? "https://…" : t("Paste the JD here…")} />
                 <button className="iq-btn iq-btn--blue iq-btn--sm mt-2" onClick={() => runExtract(mode === "link" ? { source_url: text } : { text })}>
-                  <Icon name="ic-ai" className="ic ic-16" /> Read with AI
+                  <Icon name="ic-ai" className="ic ic-16" /> {t("Read with AI")}
                 </button>
               </div>
             )}
             <div className="iq-grid iq-grid--2">
-              <div className="iq-form-row"><label>Company</label><input className="iq-input" value={form.company_name} onChange={(e) => upd("company_name", e.target.value)} /></div>
-              <div className="iq-form-row"><label>Role</label><input className="iq-input" value={form.role} onChange={(e) => upd("role", e.target.value)} /></div>
-              <div className="iq-form-row"><label>Location</label><input className="iq-input" value={form.location} onChange={(e) => upd("location", e.target.value)} /></div>
-              <div className="iq-form-row"><label>Registration opens</label><input className="iq-input" type="date" value={form.open_date} onChange={(e) => upd("open_date", e.target.value)} /></div>
-              <div className="iq-form-row"><label>Registration closes / Deadline</label><input className="iq-input" type="date" value={form.deadline} onChange={(e) => upd("deadline", e.target.value)} /></div>
-              <div className="iq-form-row"><label>Job start</label><input className="iq-input" type="date" value={form.start_date} onChange={(e) => upd("start_date", e.target.value)} /></div>
-              <div className="iq-form-row"><label>Duration (months)</label><input className="iq-input" type="number" value={form.duration_months} onChange={(e) => upd("duration_months", e.target.value)} /></div>
+              <div className="iq-form-row"><label>{t("Company")}</label><input className="iq-input" value={form.company_name} onChange={(e) => upd("company_name", e.target.value)} /></div>
+              <div className="iq-form-row"><label>{t("Role")}</label><input className="iq-input" value={form.role} onChange={(e) => upd("role", e.target.value)} /></div>
+              <div className="iq-form-row"><label>{t("Location")}</label><input className="iq-input" value={form.location} onChange={(e) => upd("location", e.target.value)} /></div>
+              <div className="iq-form-row"><label>{t("Registration opens")}</label><input className="iq-input" type="date" value={form.open_date} onChange={(e) => upd("open_date", e.target.value)} /></div>
+              <div className="iq-form-row"><label>{t("Registration closes / Deadline")}</label><input className="iq-input" type="date" value={form.deadline} onChange={(e) => upd("deadline", e.target.value)} /></div>
+              <div className="iq-form-row"><label>{t("Job start")}</label><input className="iq-input" type="date" value={form.start_date} onChange={(e) => upd("start_date", e.target.value)} /></div>
+              <div className="iq-form-row"><label>{t("Duration (months)")}</label><input className="iq-input" type="number" value={form.duration_months} onChange={(e) => upd("duration_months", e.target.value)} /></div>
               <div className="iq-form-row">
-                <label>Company type</label>
+                <label>{t("Company type")}</label>
                 <select className="iq-input" value={form.company_type} onChange={(e) => upd("company_type", e.target.value)}>
-                  <option value="">— not set —</option>
-                  {COMPANY_TYPE_OPTIONS.map((t) => (
-                    <option key={t} value={t}>{t}</option>
+                  <option value="">{t("— not set —")}</option>
+                  {COMPANY_TYPE_OPTIONS.map((ct) => (
+                    <option key={ct} value={ct}>{ct}</option>
                   ))}
                 </select>
               </div>
             </div>
             <div className="iq-form-row">
-              <label>Majors (comma separated, e.g. Teknik Industri, Teknik Mesin)</label>
+              <label>{t("Majors (comma separated, e.g. Teknik Industri, Teknik Mesin)")}</label>
               <input className="iq-input" value={form.major_tags} onChange={(e) => upd("major_tags", e.target.value)} placeholder={ALL_MAJORS} />
             </div>
-            <div className="iq-form-row"><label>Application link (optional)</label><input className="iq-input" value={form.source_url} onChange={(e) => upd("source_url", e.target.value)} placeholder="https://… apply / register link" /></div>
-            <div className="iq-form-row"><label>Notes / Requirements</label><textarea className="iq-textarea" value={form.notes} onChange={(e) => upd("notes", e.target.value)} /></div>
+            <div className="iq-form-row"><label>{t("Application link (optional)")}</label><input className="iq-input" value={form.source_url} onChange={(e) => upd("source_url", e.target.value)} placeholder={t("https://… apply / register link")} /></div>
+            <div className="iq-form-row"><label>{t("Notes / Requirements")}</label><textarea className="iq-textarea" value={form.notes} onChange={(e) => upd("notes", e.target.value)} /></div>
             <div className="row" style={csx("justify-content:flex-end;gap:10px")}>
-              <button className="iq-btn iq-btn--ghost" onClick={close}>Cancel</button>
-              <button className="iq-btn iq-btn--primary" onClick={save} disabled={saving}>{saving ? "Saving…" : "Add to group"}</button>
+              <button className="iq-btn iq-btn--ghost" onClick={close}>{t("Cancel")}</button>
+              <button className="iq-btn iq-btn--primary" onClick={save} disabled={saving}>{saving ? t("Saving…") : t("Add to group")}</button>
             </div>
           </div>
         </div>

@@ -10,6 +10,7 @@ import { AiErrorState } from "@/components/AiErrorState"
 import { UpgradeNotice } from "@/components/UpgradeNotice"
 import { csx } from "@/lib/csx"
 import { LoadingTips } from "@/components/LoadingTips"
+import { useT } from "@/lib/i18n/client"
 
 const TYPES: Array<{ value: string; label: string }> = [
   { value: "motivation_letter", label: "Motivation Letter" },
@@ -31,6 +32,7 @@ const TYPES: Array<{ value: string; label: string }> = [
 ]
 
 function AiInner() {
+  const t = useT()
   const params = useSearchParams()
   const router = useRouter()
   const internshipId = params.get("internship")
@@ -73,7 +75,7 @@ function AiInner() {
 
   async function generate() {
     if (!company.trim() || !role.trim()) {
-      setFormErr("Please fill in both Company and Role first so the result stays relevant.")
+      setFormErr(t("Please fill in both Company and Role first so the result stays relevant."))
       return
     }
     setFormErr(null)
@@ -92,11 +94,11 @@ function AiInner() {
         setOutput(json.content)
         router.refresh() // refresh the AI actions balance shown in the top bar
       } else {
-        setGenError(json.error || "We couldn't generate that just now. Please try again in a moment.")
+        setGenError(json.error || t("We couldn't generate that just now. Please try again in a moment."))
         setGenUpsell(Boolean(json.needUpgrade))
       }
     } catch {
-      setGenError("We couldn't reach the AI service. Please check your connection and try again.")
+      setGenError(t("We couldn't reach the AI service. Please check your connection and try again."))
     } finally {
       setLoading(false)
     }
@@ -108,7 +110,7 @@ function AiInner() {
       setSaved(true)
     } catch {
       setSaved(false)
-      setGenError("We couldn't save this generation. Please try again.")
+      setGenError(t("We couldn't save this generation. Please try again."))
     }
   }
 
@@ -116,10 +118,10 @@ function AiInner() {
     <section className="iq-screen is-active">
       <div className="iq-grid iq-grid--dash">
         <div className="iq-card iq-card__pad">
-          <div className="row mb-6"><HeroMascot src="/mascot-ai.png" size={62} /><h2 style={csx("font-size:20px")}>Generate with AI</h2></div>
+          <div className="row mb-6"><HeroMascot src="/mascot-ai.png" size={62} /><h2 style={csx("font-size:20px")}>{t("Generate with AI")}</h2></div>
           {internships.length > 0 && (
             <div className="iq-form-row">
-              <label>Prefill from a saved job</label>
+              <label>{t("Prefill from a saved job")}</label>
               <select
                 className="iq-select"
                 value={picked}
@@ -129,7 +131,7 @@ function AiInner() {
                   if (it) { setCompany(it.company_name || ""); setRole(it.role || ""); setFormErr(null) }
                 }}
               >
-                <option value="">Choose a saved job…</option>
+                <option value="">{t("Choose a saved job…")}</option>
                 {internships.map((it) => (
                   <option key={it.id} value={it.id}>{it.company_name}{it.role ? " · " + it.role : ""}</option>
                 ))}
@@ -137,26 +139,26 @@ function AiInner() {
             </div>
           )}
           <div className="iq-grid iq-grid--2 mb-4">
-            <div className="iq-form-row"><label>Company</label><input className="iq-input" value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Company name" /></div>
-            <div className="iq-form-row"><label>Role</label><input className="iq-input" value={role} onChange={(e) => setRole(e.target.value)} placeholder="Role" /></div>
+            <div className="iq-form-row"><label>{t("Company")}</label><input className="iq-input" value={company} onChange={(e) => setCompany(e.target.value)} placeholder={t("Company name")} /></div>
+            <div className="iq-form-row"><label>{t("Role")}</label><input className="iq-input" value={role} onChange={(e) => setRole(e.target.value)} placeholder={t("Role")} /></div>
           </div>
           <div className="iq-grid iq-grid--3 mb-4">
-            <div className="iq-form-row"><label>Type</label><select className="iq-select" value={type} onChange={(e) => setType(e.target.value)}>{TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></div>
-            <div className="iq-form-row"><label>Tone</label><select className="iq-select" value={tone} onChange={(e) => setTone(e.target.value)}><option>Professional</option><option>Friendly</option><option>Confident</option></select></div>
-            <div className="iq-form-row"><label>Length</label><select className="iq-select" value={length} onChange={(e) => setLength(e.target.value)}><option>Medium</option><option>Short</option><option>Long</option></select></div>
+            <div className="iq-form-row"><label>{t("Type")}</label><select className="iq-select" value={type} onChange={(e) => setType(e.target.value)}>{TYPES.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}</select></div>
+            <div className="iq-form-row"><label>{t("Tone")}</label><select className="iq-select" value={tone} onChange={(e) => setTone(e.target.value)}><option>{t("Professional")}</option><option>{t("Friendly")}</option><option>{t("Confident")}</option></select></div>
+            <div className="iq-form-row"><label>{t("Length")}</label><select className="iq-select" value={length} onChange={(e) => setLength(e.target.value)}><option>{t("Medium")}</option><option>{t("Short")}</option><option>{t("Long")}</option></select></div>
           </div>
           <div className="iq-form-row mb-4">
-            <label>Additional info (optional)</label>
+            <label>{t("Additional info (optional)")}</label>
             <textarea
               className="iq-textarea"
               value={context}
               onChange={(e) => setContext(e.target.value)}
-              placeholder="For example: highlight my organization and data project experience; mention my interest in sustainability…"
+              placeholder={t("For example: highlight my organization and data project experience; mention my interest in sustainability…")}
             />
           </div>
           {formErr && <p style={csx("color:var(--red-text);font-size:13px;margin-bottom:10px")}>{formErr}</p>}
           <button className="iq-btn iq-btn--primary iq-btn--block mb-6" onClick={generate} disabled={loading}>
-            <Icon name="ic-ai" className="ic ic-18" /> {loading ? "Generating…" : "Generate · 1 action"}
+            <Icon name="ic-ai" className="ic ic-18" /> {loading ? "Generating…" : t("Generate · 1 action")}
           </button>
           <LoadingTips active={loading} compact />
           <div className="iq-card iq-card__pad" style={csx("background:var(--surface-2);border-style:dashed;overflow-wrap:anywhere;word-break:break-word")}>
@@ -169,25 +171,25 @@ function AiInner() {
             ) : output ? (
               <p style={csx("line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word")} className="iq-justify">{output}</p>
             ) : (
-              <p className="muted">Your AI result will appear here. Pick a type and click Generate.</p>
+              <p className="muted">{t("Your AI result will appear here. Pick a type and click Generate.")}</p>
             )}
             {output && !genError && (
               <div className="row wrap mt-6" style={csx("gap:8px")}>
-                <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => navigator.clipboard.writeText(output)}><Icon name="ic-copy" className="ic ic-16" /> Copy</button>
-                <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={generate}><Icon name="ic-refresh" className="ic ic-16" /> Regenerate</button>
-                <button className="iq-btn iq-btn--green iq-btn--sm" onClick={save}><Icon name="ic-save" className="ic ic-16" /> {saved ? "Saved" : "Save"}</button>
+                <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => navigator.clipboard.writeText(output)}><Icon name="ic-copy" className="ic ic-16" /> {t("Copy")}</button>
+                <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={generate}><Icon name="ic-refresh" className="ic ic-16" /> {t("Regenerate")}</button>
+                <button className="iq-btn iq-btn--green iq-btn--sm" onClick={save}><Icon name="ic-save" className="ic ic-16" /> {saved ? t("Saved") : t("Save")}</button>
               </div>
             )}
           </div>
         </div>
         <div className="stack-6">
           <div className="iq-card iq-card__pad">
-            <div className="row mb-4"><Icon name="ic-doc" className="ic ic-22" style={csx("color:var(--pink-text)")} /><h3>Personalization</h3></div>
-            <p className="muted iq-justify">AI results are automatically tailored to the <b>CV</b> you upload on the <b>Profile</b> page. Add “Additional info” on the left for a result that fits exactly what you want.</p>
+            <div className="row mb-4"><Icon name="ic-doc" className="ic ic-22" style={csx("color:var(--pink-text)")} /><h3>{t("Personalization")}</h3></div>
+            <p className="muted iq-justify">{t("AI results are automatically tailored to the")} <b>{t("CV")}</b> {t("you upload on the")} <b>{t("Profile")}</b> {t("page. Add “Additional info” on the left for a result that fits exactly what you want.")}</p>
           </div>
           <div className="iq-card iq-card__pad">
-            <div className="row mb-4"><Icon name="ic-target" className="ic ic-22" style={csx("color:var(--green-text)")} /><h3>Tips</h3></div>
-            <p className="muted iq-justify">Open a saved job and click the AI helper button so Company and Role are filled in here automatically.</p>
+            <div className="row mb-4"><Icon name="ic-target" className="ic ic-22" style={csx("color:var(--green-text)")} /><h3>{t("Tips")}</h3></div>
+            <p className="muted iq-justify">{t("Open a saved job and click the AI helper button so Company and Role are filled in here automatically.")}</p>
           </div>
         </div>
       </div>
@@ -196,8 +198,9 @@ function AiInner() {
 }
 
 export default function AiPage() {
+  const t = useT()
   return (
-    <Suspense fallback={<div className="iq-card iq-card__pad">Loading…</div>}>
+    <Suspense fallback={<div className="iq-card iq-card__pad">{t("Loading…")}</div>}>
       <AiInner />
     </Suspense>
   )

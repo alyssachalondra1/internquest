@@ -4,8 +4,10 @@ import { useState } from "react"
 import { csx } from "@/lib/csx"
 import { Icon } from "@/components/Icons"
 import { sendFeedback } from "@/app/actions/feedback"
+import { useT } from "@/lib/i18n/client"
 
 export function ContactForm() {
+  const t = useT()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [subject, setSubject] = useState("")
@@ -20,7 +22,7 @@ export function ContactForm() {
     const res = await sendFeedback({ name, email, subject, message })
     setLoading(false)
     if (!res.ok) {
-      setMsg(res.error || "Something went wrong. Please try again.")
+      setMsg(res.error || t("Something went wrong. Please try again."))
       return
     }
     setDone(true)
@@ -34,8 +36,8 @@ export function ContactForm() {
           style={csx("background:var(--green-15);border-color:var(--green-40)")}
         >
           <div>
-            <b><Icon name="ic-mail" className="ic ic-18" /> Thanks for reaching out</b>
-            <p className="mt-2">Your message has been sent. We&apos;ll get back to you soon.</p>
+            <b><Icon name="ic-mail" className="ic ic-18" /> {t("Thanks for reaching out")}</b>
+            <p className="mt-2">{t("Your message has been sent. We'll get back to you soon.")}</p>
           </div>
         </div>
       </div>
@@ -48,7 +50,7 @@ export function ContactForm() {
         <div className="iq-form-row" style={csx("flex:1;min-width:160px")}>
           <input
             className="iq-input"
-            placeholder="Your Name"
+            placeholder={t("Your Name")}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -57,7 +59,7 @@ export function ContactForm() {
           <input
             className="iq-input"
             type="email"
-            placeholder="Your Email"
+            placeholder={t("Your Email")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -66,7 +68,7 @@ export function ContactForm() {
       <div className="iq-form-row">
         <input
           className="iq-input"
-          placeholder="Subject"
+          placeholder={t("Subject")}
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
         />
@@ -75,7 +77,7 @@ export function ContactForm() {
         <textarea
           className="iq-textarea"
           style={csx("height:120px;padding:12px 14px")}
-          placeholder="Your Message"
+          placeholder={t("Your Message")}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
@@ -88,7 +90,7 @@ export function ContactForm() {
         onClick={submit}
         disabled={loading}
       >
-        {loading ? "Sending…" : "Send Message"}
+        {loading ? t("Sending…") : t("Send Message")}
       </button>
     </div>
   )

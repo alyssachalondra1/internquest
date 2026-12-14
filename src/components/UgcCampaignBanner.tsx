@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { Mascot } from "@/components/Mascot"
 import { Icon } from "@/components/Icons"
 import { UGC_TIERS } from "@/lib/ugc"
+import { useT } from "@/lib/i18n/client"
 
 /* Pita kampanye UGC di bagian atas semua halaman aplikasi, supaya pengguna tahu
    mereka bisa dapat Plus/Pro gratis dengan memposting soal Sloe.
@@ -34,6 +35,7 @@ function subscribe(cb: () => void) {
 }
 
 export function UgcCampaignBanner() {
+  const t = useT()
   const pathname = usePathname()
   // Server dan render pertama menganggap tersembunyi, lalu browser membaca localStorage.
   const hidden = useSyncExternalStore(subscribe, isHidden, () => true)
@@ -50,21 +52,25 @@ export function UgcCampaignBanner() {
   const first = UGC_TIERS[0]
   const top = UGC_TIERS[UGC_TIERS.length - 1]
   return (
-    <div className="iq-ugcband" role="region" aria-label="Sloe creator campaign">
+    <div className="iq-ugcband" role="region" aria-label={t("Sloe creator campaign")}>
       <span className="iq-ugcband__momo" aria-hidden="true">
         <Mascot src="/momoface5.png" fluid alt="" />
       </span>
       <p className="iq-ugcband__txt">
-        <b>Post about Sloe, get Premium free.</b>{" "}
+        <b>{t("Post about Sloe, get Premium free.")}</b>{" "}
         <span>
-          Pass {first.minViews.toLocaleString("en-US")} views for {first.reward}, up to {top.reward} at{" "}
-          {top.minViews.toLocaleString("en-US")} views.
+          {t("Pass {a} views for {ra}, up to {rb} at {b} views.", {
+            a: first.minViews.toLocaleString("en-US"),
+            ra: t(first.reward),
+            rb: t(top.reward),
+            b: top.minViews.toLocaleString("en-US"),
+          })}
         </span>
       </p>
       <Link className="iq-btn iq-btn--primary iq-btn--sm" href="/profile#campaign">
-        Join the campaign
+        {t("Join the campaign")}
       </Link>
-      <button className="iq-ugcband__x" onClick={close} aria-label="Hide for 7 days">
+      <button className="iq-ugcband__x" onClick={close} aria-label={t("Hide for 7 days")}>
         <Icon name="ic-close" className="ic ic-16" />
       </button>
     </div>

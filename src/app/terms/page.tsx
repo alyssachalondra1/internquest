@@ -8,7 +8,7 @@ export default function TermsPage() {
     <main style={csx("max-width:780px;margin:0 auto;padding:48px 20px;line-height:1.7")}>
       <p><Link href="/">Back to Sloe</Link></p>
       <h1>Terms of Service</h1>
-      <p className="muted">Last updated: November 22, 2026</p>
+      <p className="muted">Last updated: December 14, 2026</p>
 
       <p>Welcome to Sloe. These Terms of Service (“Terms”) govern your use of the Sloe website and app (the “Service”). By creating an account or using the Service, you agree to these Terms. If you do not agree, please do not use the Service.</p>
 
@@ -68,7 +68,16 @@ export default function TermsPage() {
       </ul>
       <p>Refunds and cancellation are described in our <Link href="/refund">Refund &amp; Cancellation Policy</Link>.</p>
 
-      <h2>15. Contact</h2>
+      <h2>15. Creator campaign and Group Creator Program</h2>
+      <p>Two programs reward people who help Sloe grow. Both are reviewed by hand, and we may change or end them for future claims at any time.</p>
+      <ul>
+        <li><b>Creator campaign.</b> Post honestly about Sloe and claim free Plus or Pro time by the views of a public post. One post can be claimed once.</li>
+        <li><b>Group Creator Program.</b> The owner of a group with 50, 150 or 500 active members can claim Rp25.000, Rp75.000 or Rp250.000 in total for that group, paid in rupiah by bank transfer or e-wallet after review. Moving up a tier pays the difference. An active member has been in the group at least 3 days, has a verified email and has saved at least one job to their own tracker. The owner and Sloe&apos;s own groups do not count.</li>
+        <li>Members and views must be real. Fake, bought or duplicate accounts, or a group made only to collect rewards, void the claim, and we may remove the group or close the accounts involved.</li>
+        <li>We ask for payment details by email after a claim is approved and do not store them in the app. You are responsible for any tax on what you receive.</li>
+      </ul>
+
+      <h2>16. Contact</h2>
       <p>Questions about these Terms, an order, or a refund? Email <a href="mailto:support@sloe.my.id">support@sloe.my.id</a>. We answer within 2 business days.</p>
 
       <p style={csx("margin-top:32px")}>

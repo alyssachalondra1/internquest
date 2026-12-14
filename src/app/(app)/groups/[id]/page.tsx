@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server"
 import { getAuthUser } from "@/lib/supabase/user"
 import { readGroupSaveQuota } from "@/lib/group-save"
 import { GroupDetailClient } from "@/components/GroupDetailClient"
+import { CreatorRewardCard } from "@/components/CreatorRewardCard"
+import type { CreatorStatus } from "@/lib/creator-rewards"
 
 export const dynamic = "force-dynamic"
 
@@ -42,8 +44,17 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ id
       ).data
     : live.data
 
-  // Sisa kuota simpan harian (dorman/unlimited sebelum migrasi 0012).
-  const saveQuota = await readGroupSaveQuota(supabase)
+  // Sisa kuota simpan harian (dorman/unlimited sebelum migrasi 0012), batas anggota dan
+  // status Program Kreator (migrasi 0015; sebelum itu panggilannya gagal dan panelnya
+  // tidak tampil).
+  const isOwner = group.owner_id === user.id
+  const [saveQuota, capRes, creatorRes] = await Promise.all([
+    readGroupSaveQuota(supabase),
+    supabase.rpc("group_member_cap", { p_group: id }),
+    isOwner ? supabase.rpc("creator_reward_status", { p_group: id }) : Promise.resolve({ data: null, error: null }),
+  ])
+  const memberCap = capRes.error ? null : ((capRes.data as number | null) ?? null)
+  const creator = creatorRes.error ? null : ((creatorRes.data as CreatorStatus | null) ?? null)
 
   return (
     <GroupDetailClient
@@ -52,6 +63,8 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ id
       internships={internships || []}
       currentUserId={user.id}
       saveQuota={saveQuota}
+      memberCap={memberCap}
+      ownerPanel={creator && !creator.official ? <CreatorRewardCard groupId={group.id} status={creator} /> : null}
     />
   )
 }

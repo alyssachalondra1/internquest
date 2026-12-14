@@ -8,6 +8,7 @@ import { PublicFooter, PublicNav } from "@/components/public/PublicChrome"
 import { createClient } from "@/lib/supabase/server"
 import { getPublicTestimonials, getPublicUserCount, MIN_PUBLIC_USER_COUNT } from "@/lib/public-data"
 import { OFFICIAL_GROUPS, groupJoinPath } from "@/lib/official-groups"
+import { CREATOR_TIERS, rupiah } from "@/lib/creator-rewards"
 import { UGC_TIERS } from "@/lib/ugc"
 import { PLAN_PRICE_TEXT } from "@/lib/plans"
 
@@ -61,7 +62,7 @@ const PRICES = [
     price: "Rp0",
     cadence: "forever",
     blurb: "For your first handful of applications.",
-    features: ["3 AI actions a day", "3 poster reads a day", "Unlimited tracker, calendar and checklists"],
+    features: ["3 AI actions a day", "3 poster reads a day", "Join 3 groups, 10 members in yours"],
     hot: false,
     href: (u: boolean) => (u ? "/dashboard" : "/login?mode=signup"),
     cta: (u: boolean) => (u ? "Open dashboard" : "Start free"),
@@ -71,7 +72,7 @@ const PRICES = [
     price: PLAN_PRICE_TEXT.plus,
     cadence: "per month",
     blurb: "For the month you apply seriously.",
-    features: ["100 AI actions a month", "Unlimited screenshot reads", "Cover letters, HR emails, portfolio"],
+    features: ["100 AI actions a month", "Unlimited members in your groups", "Cover letters, HR emails, portfolio"],
     hot: true,
     href: (u: boolean) => (u ? "/pricing" : "/login?mode=signup&plan=plus"),
     cta: () => "Choose Plus",
@@ -124,7 +125,7 @@ const FAQ = [
   },
   {
     q: "How do I join a job group?",
-    a: "Sign in, open Groups, and type the code, for example SLOEFT. Free accounts can save 10 group jobs to their tracker every day.",
+    a: "Sign in, open Groups, and type the code, for example SLOEFT. Free accounts can join 3 groups and save 10 group jobs to their tracker every day.",
   },
   {
     q: "What is the difference between Free, Plus and Pro?",
@@ -268,7 +269,7 @@ export default async function Landing() {
               The Sloe team collects entry-level openings from LinkedIn into one group per faculty, plus one for internships.
               Search and filter by major, city or company type, then save the ones you like to your tracker. Free to join.
             </p>
-            <p className="slp-note">Free accounts can save 10 group jobs to their tracker every day.</p>
+            <p className="slp-note">Free accounts can join 3 groups and save 10 group jobs to their tracker every day.</p>
           </div>
           <div className="slp-codes">
             {OFFICIAL_GROUPS.map((g) => (
@@ -322,6 +323,30 @@ export default async function Landing() {
               {user ? "Claim in Profile" : "Sign up, then claim"}
             </Link>
             <span className="slp-note">Every claim is reviewed by the Sloe team within 1 to 2 working days.</span>
+          </div>
+
+          <div className="slp-campaign slp-creator" data-rv>
+            <div>
+              <span className="slp-tag slp-tag--blue">Group Creator Program</span>
+              <h3>Run a job group people use? Get paid in rupiah.</h3>
+              <p>
+                Create a group, fill it with good openings, and share the code. When your group reaches 50, 150 or 500
+                active members, claim Rp25.000, Rp75.000 or Rp250.000 in total. Active means a member who has stayed
+                3 days and saves jobs to their own tracker.
+              </p>
+              <p className="slp-note">
+                Free groups hold up to 10 members. Plus and Pro remove the cap, so a growing group needs one of them.
+              </p>
+            </div>
+            <div className="slp-tiers slp-tiers--3">
+              {CREATOR_TIERS.map((c) => (
+                <div key={c.id} className="slp-tier">
+                  <b>{c.minMembers}</b>
+                  <small>active members</small>
+                  <span>{rupiah(c.amountIdr)}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

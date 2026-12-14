@@ -22,7 +22,7 @@ export const PLAN_PRICE_USD_TEXT: Record<PlanId, string> = { plus: "$4.99", pro:
 
 /** One line per plan, shown at the moment a free user is stopped by a limit. */
 export const PLAN_PERK: Record<SubPlanId, string> = {
-  plus: "Plus Rp19.900 a month: 100 AI actions, unlimited screenshot reads, 10 groups and the portfolio builder.",
+  plus: "Plus Rp19.900 a month: 100 AI actions, unlimited screenshot reads, 10 groups with no member cap and the portfolio builder.",
   pro: "Pro Rp39.900 a month: 300 AI actions, unlimited groups and members.",
 }
 

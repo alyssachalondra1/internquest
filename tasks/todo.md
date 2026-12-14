@@ -320,7 +320,7 @@ Detail dan cara admin: `docs/growth/official-groups-and-ugc.md`.
 - [x] **T17-8** `ai-development` di-merge (fast-forward) ke `main` atas persetujuan user, 14 Des 2026 17.15 WIB.
 - [x] **T17-9** Login didesain ulang dengan gaya landing (`.slp-lg__*` di `public.css`), Momo bergelayut di tepi kartu (`.slp-hang`), tips Momo selama proses masuk, pilihan bahasa ID/EN (bawaan ID, `localStorage sloe-lang`). Aturan `.iq-lg` lama dihapus dari `globals.css`.
 - [x] **T17-10** Landing: bagian harga ringkas (`#harga`), Momo penutup bergelayut di kartu.
-- [ ] **T17-11** Versi Bahasa Indonesia untuk halaman di dalam aplikasi (dashboard, lamaran, AI, grup, profil, settings) dengan pilihan ID/EN yang sama dengan login.
+- [x] **T17-11** Versi Bahasa Indonesia untuk halaman di dalam aplikasi (dashboard, lamaran, AI, grup, profil, settings) dengan pilihan ID/EN yang sama dengan login. Selesai di T19-3.
 
 ## T18 Halaman publik berbahasa Inggris, grup Magang, filter grup (14 Des 2026 malam)
 
@@ -330,4 +330,12 @@ Detail dan cara admin: `docs/growth/official-groups-and-ugc.md`.
 - [x] **T18-4** Filter grup: pencarian teks + kota (`lib/group-tags.ts`, `GroupDetailClient`). Tanpa filter gaji/remote/tanggal seperti Job Finder beta.
 - [x] **T18-5** Metrik sheet mengecualikan 6 akun milik owner (semua plan aktif adalah akun uji). Tugas terjadwal harian ikut mengecualikan.
 - [x] **T18-6** `tips.ts` (tips saat memuat) ke Bahasa Inggris, termasuk kode SLOEMAGANG dan filter grup baru.
+
+## T19 Batas grup per paket, Program Kreator Grup, bahasa ID di aplikasi (14 Des 2026 malam)
+
+- [x] **T19-1** Migrasi `0015_group_caps_creator_rewards.sql`: Free gabung 3 / buat 2 / maks 10 anggota per grup miliknya, Plus 10/30/anggota tanpa batas, Pro tanpa batas. Batas dibaca dari langganan yang masih aktif (`paid_plan_active`), grup milik sendiri tidak dihitung sebagai gabung, grup resmi tanpa batas anggota. Diuji di PGlite bersama 0001 sampai 0015 (dua kali, idempoten).
+- [ ] **T19-1b** Jalankan 0015 di produksi. Konektor Supabase meminta konfirmasi pemilik; secret `SUPABASE_DB_URL` di GitHub belum diisi, jadi workflow db-migrate gagal. Sampai dijalankan, aplikasi tetap jalan dengan batas lama (semua panggilan RPC baru punya fallback).
+- [x] **T19-2** Program Kreator Grup: tabel `creator_reward_claims`, RPC `creator_reward_status`, `submit_creator_reward_claim`, admin `review_creator_reward_claim`, `mark_creator_reward_paid`, view `creator_reward_review_queue`. Tingkat 50/150/500 anggota aktif = Rp25.000/75.000/250.000 total per grup, naik tingkat dibayar selisih. Panel pemilik di halaman grup, teaser di Groups, blok di landing (#kampanye), FAQ pricing, Terms §15.
+- [x] **T19-3** i18n aplikasi: `src/lib/i18n` (core, server `getT`, client `useT`, `id.ts`). Kunci = teks Inggris, cookie `sloe-lang` (+ localStorage untuk login). Pilihan bahasa di Settings. Halaman publik tetap Inggris.
+- [ ] **T19-4** Tag data dari DB (jurusan, jenis perusahaan grup resmi, tingkat jabatan Job Finder) masih Bahasa Indonesia di mode Inggris. Tanggal (fmtShort) masih singkatan bulan Inggris di mode ID. Bahasa hasil AI belum mengikuti pilihan bahasa.
 

@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { createCheckout, createPolarCheckout } from "@/app/actions/payments"
 import type { PlanId } from "@/lib/plans"
+import { useT } from "@/lib/i18n/client"
 
 /* Starts a paid checkout. The server action returns a redirect URL; we never
    mark anything as paid on the client. `provider` picks the rail: Midtrans for
@@ -20,6 +21,7 @@ export function UpgradeButton({
   className?: string
   provider?: "midtrans" | "polar"
 }) {
+  const t = useT()
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState("")
 
@@ -38,20 +40,20 @@ export function UpgradeButton({
       }
       if (res.error === "already_subscribed" || res.error === "not_upgrade") {
         // A business rule, not a failure: show the server's sentence as it is.
-        setMsg(res.message ?? "This purchase is not available right now.")
+        setMsg(res.message ?? t("This purchase is not available right now."))
         return
       }
       // Show what the server actually said. A generic message hides the reason
       // (wrong key, sandbox vs live, account not approved) and costs a round trip.
       setMsg(
         res.error === "not_configured"
-          ? "Checkout is not switched on yet. Your free plan keeps working."
+          ? t("Checkout is not switched on yet. Your free plan keeps working.")
           : res.message
-            ? `Checkout could not start: ${res.message.slice(0, 160)}`
-            : "Could not start checkout. Please try again in a moment.",
+            ? t("Checkout could not start: {reason}", { reason: res.message.slice(0, 160) })
+            : t("Could not start checkout. Please try again in a moment."),
       )
     } catch {
-      setMsg("Could not start checkout. Please try again in a moment.")
+      setMsg(t("Could not start checkout. Please try again in a moment."))
     } finally {
       setBusy(false)
     }
@@ -65,7 +67,7 @@ export function UpgradeButton({
         disabled={busy}
         className={"iq-btn " + (featured ? "iq-btn--primary" : "iq-btn--ghost") + (className ? " " + className : "")}
       >
-        {busy ? "Starting…" : label}
+        {busy ? t("Starting…") : label}
       </button>
       {msg && <p className="iq-upgrade__msg">{msg}</p>}
     </div>

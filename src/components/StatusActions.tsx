@@ -7,6 +7,7 @@ import { HeroMascot } from "@/components/HeroMascot"
 import { Icon } from "@/components/Icons"
 import { playApply, playLevelUp, playSad } from "@/lib/sound"
 import { csx } from "@/lib/csx"
+import { useT } from "@/lib/i18n/client"
 
 // Forward-only application flow. Each stage asks about the next gate.
 // There is no way to move backwards, which is why every step is confirmed.
@@ -55,6 +56,7 @@ const POP: Record<string, Pop> = {
 }
 
 export function StatusActions({ id, status }: { id: string; status: string }) {
+  const t = useT()
   const router = useRouter()
   const [pending, start] = useTransition()
   const [confirmTo, setConfirmTo] = useState<string | null>(null)
@@ -87,23 +89,23 @@ export function StatusActions({ id, status }: { id: string; status: string }) {
         <>
           <p className="muted iq-justify" style={csx("font-size:13px")}>{stage.prompt}</p>
           <button className="iq-btn iq-btn--green iq-btn--block" disabled={pending} onClick={() => setConfirmTo(stage.yes.to)}>
-            {stage.yes.label}
+            {t(stage.yes.label)}
           </button>
           {stage.no && (
             <button className="iq-btn iq-btn--ghost iq-btn--block" disabled={pending} onClick={() => setConfirmTo(stage.no!.to)}>
-              {stage.no.label}
+              {t(stage.no.label)}
             </button>
           )}
         </>
       ) : curStatus === "offer" ? (
         <div className="iq-callout" style={csx("align-items:center")}>
           <HeroMascot src="/mascot-success.png" size={54} />
-          <div><b>Offer secured</b><p className="mt-2" style={csx("font-size:13px")}>This journey is complete. Congratulations on landing the offer!</p></div>
+          <div><b>{t("Offer secured")}</b><p className="mt-2" style={csx("font-size:13px")}>{t("This journey is complete. Congratulations on landing the offer!")}</p></div>
         </div>
       ) : curStatus === "rejected" ? (
         <div className="iq-callout" style={csx("align-items:center;background:var(--red-15);border-color:var(--red-40)")}>
           <HeroMascot src="/mascot-sad.png" size={54} />
-          <div><b>Marked as not selected</b><p className="mt-2" style={csx("font-size:13px")}>Keep going. The next opportunity could be the one.</p></div>
+          <div><b>{t("Marked as not selected")}</b><p className="mt-2" style={csx("font-size:13px")}>{t("Keep going. The next opportunity could be the one.")}</p></div>
         </div>
       ) : null}
 
@@ -112,11 +114,11 @@ export function StatusActions({ id, status }: { id: string; status: string }) {
           <div className="iq-pop" onClick={(e) => e.stopPropagation()}>
             <button className="iq-pop__x" onClick={() => setConfirmTo(null)}><Icon name="ic-close" className="ic ic-16" /></button>
             <HeroMascot src="/mascot-confirm.png" size={104} className="iq-pop__mascot" />
-            <h3>{isReject ? "Mark as not selected?" : "Are you sure?"}</h3>
-            <p>{isReject ? "This job will move to Rejected. You cannot change it back afterwards." : "You cannot undo this step later, so only confirm when it is official."}</p>
+            <h3>{isReject ? t("Mark as not selected?") : t("Are you sure?")}</h3>
+            <p>{isReject ? t("This job will move to Rejected. You cannot change it back afterwards.") : t("You cannot undo this step later, so only confirm when it is official.")}</p>
             <div className="row mt-6" style={csx("gap:10px")}>
-              <button className="iq-btn iq-btn--ghost iq-btn--block" onClick={() => setConfirmTo(null)}>Cancel</button>
-              <button className={"iq-btn iq-btn--block " + (isReject ? "iq-btn--ghost" : "iq-btn--primary")} disabled={pending} onClick={() => apply(confirmTo)}>Confirm</button>
+              <button className="iq-btn iq-btn--ghost iq-btn--block" onClick={() => setConfirmTo(null)}>{t("Cancel")}</button>
+              <button className={"iq-btn iq-btn--block " + (isReject ? "iq-btn--ghost" : "iq-btn--primary")} disabled={pending} onClick={() => apply(confirmTo)}>{t("Confirm")}</button>
             </div>
           </div>
         </div>
@@ -131,12 +133,12 @@ export function StatusActions({ id, status }: { id: string; status: string }) {
             ) : (
               <HeroMascot src="/mascot-sad.png" size={112} className="iq-pop__mascot" />
             )}
-            <h3>{p.title}</h3>
-            <p>{p.body}</p>
+            <h3>{t(p.title)}</h3>
+            <p>{t(p.body)}</p>
             <div>
-              <span className={"iq-pop__badge " + p.cls}>{p.badge}</span>
+              <span className={"iq-pop__badge " + p.cls}>{t(p.badge)}</span>
             </div>
-            <button className="iq-btn iq-btn--primary iq-btn--block mt-6" onClick={() => setPop(null)}>Continue</button>
+            <button className="iq-btn iq-btn--primary iq-btn--block mt-6" onClick={() => setPop(null)}>{t("Continue")}</button>
           </div>
         </div>
       )}

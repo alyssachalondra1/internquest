@@ -15,6 +15,7 @@ import { readQuota } from "@/lib/quota"
 import { syncUserPasses } from "@/lib/pass-settle"
 import { isConfigured } from "@/lib/midtrans"
 import { PLAN_PRICE, discountPrice, prorataCharge } from "@/lib/plans"
+import { getT } from "@/lib/i18n/server"
 
 export const dynamic = "force-dynamic"
 
@@ -33,6 +34,7 @@ function safeName(url: string | null | undefined, prefix: RegExp): string | null
 }
 
 export default async function ProfilePage() {
+  const t = await getT()
   const supabase = await createClient()
   const user = await getAuthUser()
   if (!user) redirect("/login")
@@ -117,29 +119,29 @@ export default async function ProfilePage() {
         <div className="iq-progress mt-4 mb-3"><div className="iq-progress__fill" style={csx("width:" + levelPct + "%")} /></div>
         <div className="muted" style={csx("font-size:12px")}>{xp} / {target} XP</div>
         <div className="iq-levelstats">
-          <div><span className="big-num">{profile?.streak_count ?? 0}</span><small>Day Streak</small></div>
-          <div><span className="big-num">{quota.credits}</span><small>AI Actions</small></div>
-          <div><span className="big-num">{applied ?? 0}</span><small>Saved jobs</small></div>
+          <div><span className="big-num">{profile?.streak_count ?? 0}</span><small>{t("Day Streak")}</small></div>
+          <div><span className="big-num">{quota.credits}</span><small>{t("AI Actions")}</small></div>
+          <div><span className="big-num">{applied ?? 0}</span><small>{t("Saved jobs")}</small></div>
         </div>
       </div>
       <div className="iq-grid iq-grid--dash">
         <div className="stack-6">
           <div className="iq-card iq-card__pad">
-            <h3 className="mb-4">Personal Information</h3>
-            <div className="iq-field"><span className="iq-field__k">Name</span><span className="iq-field__v">{profile?.full_name || "—"}</span></div>
-            <div className="iq-field"><span className="iq-field__k">Email</span><span className="iq-field__v">{profile?.email || user?.email}</span></div>
-            <div className="iq-field"><span className="iq-field__k">Level</span><span className="iq-field__v">{level}</span></div>
+            <h3 className="mb-4">{t("Personal Information")}</h3>
+            <div className="iq-field"><span className="iq-field__k">{t("Name")}</span><span className="iq-field__v">{profile?.full_name || "—"}</span></div>
+            <div className="iq-field"><span className="iq-field__k">{t("Email")}</span><span className="iq-field__v">{profile?.email || user?.email}</span></div>
+            <div className="iq-field"><span className="iq-field__k">{t("Level")}</span><span className="iq-field__v">{level}</span></div>
           </div>
           <SubscriptionCard plan={plan} planEndsAt={quota.planEndsAt} discountPercent={discountPercent} credits={quota.credits} dailyLeft={quota.dailyAiLeft} upgrade={upgrade} />
           <UgcCampaignCard claims={ugcClaims} />
           <ProfileExtras hasCv={hasCv} cvName={cvName} interests={extra?.interests ?? null} hasPortfolio={hasPortfolio} portfolioName={portfolioName} avatarUrl={profile?.avatar_url ?? null} plan={plan} />
           <div className="iq-card iq-card__pad iq-mobile-only">
-            <h3 className="mb-4">Account</h3>
+            <h3 className="mb-4">{t("Account")}</h3>
             <LogoutButton />
           </div>
           <div className="iq-card iq-card__pad">
-            <h3 className="mb-4">Danger Zone</h3>
-            <p className="muted mb-4" style={csx("font-size:13px")}>Deleting your account removes everything permanently: saved roles, CV, progress and AI actions. It cannot be undone.</p>
+            <h3 className="mb-4">{t("Danger Zone")}</h3>
+            <p className="muted mb-4" style={csx("font-size:13px")}>{t("Deleting your account removes everything permanently: saved roles, CV, progress and AI actions. It cannot be undone.")}</p>
             <DeleteAccountButton />
           </div>
         </div>

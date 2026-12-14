@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icons"
 import { toggleChecklistItem, addChecklistItem } from "@/app/actions/internships"
 import { playXp } from "@/lib/sound"
 import { csx } from "@/lib/csx"
+import { useT } from "@/lib/i18n/client"
 
 type Row = { id: string; label: string; is_done: boolean }
 
@@ -17,6 +18,7 @@ export function ChecklistCard({
   items: Row[]
   done?: number
 }) {
+  const t = useT()
   const router = useRouter()
   const [, start] = useTransition()
   const [rows, setRows] = useState<Row[]>(items)
@@ -59,24 +61,24 @@ export function ChecklistCard({
 
   return (
     <div className="iq-card iq-card__pad">
-      <div className="iq-sec-title"><h3>Checklist</h3><span className="muted">{done} / {rows.length} done</span></div>
+      <div className="iq-sec-title"><h3>{t("Checklist")}</h3><span className="muted">{done} / {rows.length} done</span></div>
       <div className="stack-2">
         {rows.map((row) => (
           <div key={row.id} className={"iq-check" + (row.is_done ? " is-done" : "")} onClick={() => toggle(row)}>
             <span className="iq-check__box"><Icon name="ic-check" /></span>
-            <span className="iq-check__label">{row.label}</span>
+            <span className="iq-check__label">{t(row.label)}</span>
           </div>
         ))}
-        {rows.length === 0 && <p className="muted">No items yet. Add one below.</p>}
+        {rows.length === 0 && <p className="muted">{t("No items yet. Add one below.")}</p>}
       </div>
       {adding ? (
         <div className="row mt-4" style={csx("gap:8px")}>
-          <input className="iq-input" autoFocus value={label} placeholder="Document name…" onChange={(e) => setLabel(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
-          <button className="iq-btn iq-btn--primary iq-btn--sm" onClick={add}>Add</button>
+          <input className="iq-input" autoFocus value={label} placeholder={t("Document name…")} onChange={(e) => setLabel(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
+          <button className="iq-btn iq-btn--primary iq-btn--sm" onClick={add}>{t("Add")}</button>
         </div>
       ) : (
         <button className="iq-btn iq-btn--ghost iq-btn--sm mt-4" onClick={() => setAdding(true)}>
-          <Icon name="ic-plus" className="ic ic-16" /> Add item
+          <Icon name="ic-plus" className="ic ic-16" /> {t("Add item")}
         </button>
       )}
     </div>

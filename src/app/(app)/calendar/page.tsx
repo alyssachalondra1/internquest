@@ -5,6 +5,7 @@ import { getAuthUser } from "@/lib/supabase/user"
 import { Icon } from "@/components/Icons"
 import { csx } from "@/lib/csx"
 import { fmtShort, fmtRange, daysUntil, timingLabel, type Internship } from "@/lib/helpers"
+import { getT } from "@/lib/i18n/server"
 
 export const dynamic = "force-dynamic"
 
@@ -18,6 +19,7 @@ export default async function CalendarPage({
 }: {
   searchParams: Promise<{ y?: string; m?: string }>
 }) {
+  const t = await getT()
   const supabase = await createClient()
   const user = await getAuthUser()
   if (!user) redirect("/login")
@@ -60,9 +62,9 @@ export default async function CalendarPage({
     }
   }
   for (const it of items) {
-    push(it.open_date, "Opens: " + it.company_name, "#1FAE70")
-    push(it.deadline, "Deadline: " + it.company_name, "#FB5C93")
-    push(it.start_date, "Starts: " + it.company_name, "#2F6BFF")
+    push(it.open_date, t("Opens:") + " " + it.company_name, "#1FAE70")
+    push(it.deadline, t("Deadline:") + " " + it.company_name, "#FB5C93")
+    push(it.start_date, t("Starts:") + " " + it.company_name, "#2F6BFF")
   }
 
   const cells: Array<{ day: number | null }> = []
@@ -88,27 +90,27 @@ export default async function CalendarPage({
     <section className="iq-screen is-active">
       <div className="iq-calhead mb-6">
         <div className="row-between" style={csx("gap:10px")}>
-          <h2 style={csx("font-size:22px")}>Calendar</h2>
+          <h2 style={csx("font-size:22px")}>{t("Calendar")}</h2>
           <div className="iq-monthnav">
-            <Link href={href(prev)} aria-label="Previous month">‹</Link>
-            <span>{MONTHS[month]} {year}</span>
-            <Link href={href(next)} aria-label="Next month">›</Link>
+            <Link href={href(prev)} aria-label={t("Previous month")}>‹</Link>
+            <span>{t(MONTHS[month])} {year}</span>
+            <Link href={href(next)} aria-label={t("Next month")}>›</Link>
             {!isCurrentMonth && (
-              <Link href="/calendar" className="iq-monthnav__today">Today</Link>
+              <Link href="/calendar" className="iq-monthnav__today">{t("Today")}</Link>
             )}
           </div>
         </div>
-        <div className="muted mt-1">Built automatically from your job dates.</div>
+        <div className="muted mt-1">{t("Built automatically from your job dates.")}</div>
       </div>
       <div className="iq-calwrap">
         <div className="iq-card iq-card__pad">
           <div className="row wrap mb-4" style={csx("gap:8px")}>
-            <span className="iq-chip iq-chip--green">Registration opens</span>
-            <span className="iq-chip iq-chip--pink">Deadline</span>
-            <span className="iq-chip iq-chip--blue">Job starts</span>
+            <span className="iq-chip iq-chip--green">{t("Registration opens")}</span>
+            <span className="iq-chip iq-chip--pink">{t("Deadline")}</span>
+            <span className="iq-chip iq-chip--blue">{t("Job starts")}</span>
           </div>
           <div className="iq-cal">
-            {DOW.map((d) => <div key={d} className="iq-cal__h">{d}</div>)}
+            {DOW.map((d) => <div key={d} className="iq-cal__h">{t(d)}</div>)}
             {cells.map((c, i) => (
               <div key={i} className={"iq-cal__d" + (c.day === null ? " is-muted" : "") + (c.day === today && isCurrentMonth ? " is-today" : "")}>
                 {c.day}
@@ -122,7 +124,7 @@ export default async function CalendarPage({
         <div className="stack-6">
           {rolling.length > 0 && (
             <div className="iq-card iq-card__pad">
-              <div className="row mb-4"><Icon name="ic-clock" className="ic ic-18" style={csx("color:var(--yellow-text)")} /><h3>Apply anytime</h3></div>
+              <div className="row mb-4"><Icon name="ic-clock" className="ic ic-18" style={csx("color:var(--yellow-text)")} /><h3>{t("Apply anytime")}</h3></div>
               <div className="stack-2">
                 {rolling.map((i) => (
                   <div key={i.id} className="iq-rem iq-rem--info">
@@ -137,9 +139,9 @@ export default async function CalendarPage({
             </div>
           )}
           <div className="iq-card iq-card__pad">
-            <div className="row mb-4"><Icon name="ic-bell" className="ic ic-18" style={csx("color:var(--pink-text)")} /><h3>Active reminders</h3></div>
+            <div className="row mb-4"><Icon name="ic-bell" className="ic ic-18" style={csx("color:var(--pink-text)")} /><h3>{t("Active reminders")}</h3></div>
             <div className="stack-2">
-              {reminders.length === 0 && <p className="muted">No deadlines in the next 7 days.</p>}
+              {reminders.length === 0 && <p className="muted">{t("No deadlines in the next 7 days.")}</p>}
               {reminders.map(({ i, n }) => (
                 <div key={i.id} className={"iq-rem " + (n <= 1 ? "iq-rem--warn" : "iq-rem--info")}>
                   <Icon name="ic-clock" className="ic iq-rem__ic" style={csx(n <= 1 ? "color:var(--red-text)" : "color:var(--blue-text)")} />
@@ -152,8 +154,8 @@ export default async function CalendarPage({
             </div>
           </div>
           <div className="iq-card iq-card__pad">
-            <h3 className="mb-4">Upcoming schedule</h3>
-            {upcoming.length === 0 && <p className="muted">Nothing scheduled yet.</p>}
+            <h3 className="mb-4">{t("Upcoming schedule")}</h3>
+            {upcoming.length === 0 && <p className="muted">{t("Nothing scheduled yet.")}</p>}
             {upcoming.map(({ i }) => {
               const range = fmtRange(i.open_date, i.deadline)
               return (
@@ -161,7 +163,7 @@ export default async function CalendarPage({
                   <span className="iq-dot" style={csx("background:var(--pink)")} />
                   <div>
                     <b>{i.company_name}</b>
-                    <div className="iq-rem__s">{range ? "Registration " + range : "Deadline " + fmtShort(i.deadline)}</div>
+                    <div className="iq-rem__s">{range ? t("Registration") + " " + range : t("Deadline") + " " + fmtShort(i.deadline)}</div>
                     {i.start_date && <div className="iq-rem__s">Starts {fmtShort(i.start_date)}</div>}
                   </div>
                 </div>

@@ -6,6 +6,7 @@ import { HeroMascot } from "@/components/HeroMascot"
 import { Icon } from "@/components/Icons"
 import { saveTestimonial } from "@/app/actions/testimonials"
 import { csx } from "@/lib/csx"
+import { useT } from "@/lib/i18n/client"
 
 // Gentle "leave a review" popup.
 // Frequency control (so it never annoys):
@@ -17,6 +18,7 @@ const DONE_KEY = "sloe:reviewed"
 const COOLDOWN_MS = 45 * 24 * 60 * 60 * 1000 // 45 days
 
 export function ReviewPrompt({ profileName }: { profileName: string | null }) {
+  const t = useT()
   const pathname = usePathname()
   const [show, setShow] = useState(false)
   const [rating, setRating] = useState(0)
@@ -52,18 +54,18 @@ export function ReviewPrompt({ profileName }: { profileName: string | null }) {
   async function submit() {
     setErr(null)
     if (rating < 1) {
-      setErr("Please pick a star rating first.")
+      setErr(t("Please pick a star rating first."))
       return
     }
     setBusy(true)
     const res = await saveTestimonial({
-      displayName: name.trim() || "Sloe user",
+      displayName: name.trim() || t("Sloe user"),
       rating,
-      body: body.trim() || "Love using Sloe!",
+      body: body.trim() || t("Love using Sloe!"),
     })
     setBusy(false)
     if (!res.ok) {
-      setErr(res.error || "Could not save your review. Please try again.")
+      setErr(res.error || t("Could not save your review. Please try again."))
       return
     }
     try {
@@ -88,7 +90,7 @@ export function ReviewPrompt({ profileName }: { profileName: string | null }) {
       >
         <button
           className="iq-pop__x"
-          aria-label="Close"
+          aria-label={t("Close")}
           onClick={dismiss}
           style={csx(
             "position:absolute;top:12px;right:14px;background:none;border:none;color:var(--ink-3);cursor:pointer",
@@ -100,19 +102,19 @@ export function ReviewPrompt({ profileName }: { profileName: string | null }) {
         {done ? (
           <div style={csx("text-align:center")}>
             <HeroMascot src="/mascot-success.png" size={130} className="iq-streakpop__mascot" />
-            <b>Thank you</b>
-            <p>Your review means a lot and helps other students discover Sloe.</p>
+            <b>{t("Thank you")}</b>
+            <p>{t("Your review means a lot and helps other students discover Sloe.")}</p>
             <button className="iq-btn iq-btn--primary iq-btn--block mt-6" onClick={() => setShow(false)}>
-              Close
+              {t("Close")}
             </button>
           </div>
         ) : (
           <>
             <div style={csx("text-align:center")}>
               <HeroMascot src="/mascot-hero.png" size={110} className="iq-streakpop__mascot" />
-              <b>Enjoying Sloe?</b>
+              <b>{t("Enjoying Sloe?")}</b>
               <p style={csx("margin-bottom:10px")}>
-                Mind leaving a quick review? It helps other people find Sloe.
+                {t("Mind leaving a quick review? It helps other people find Sloe.")}
               </p>
             </div>
 
@@ -139,20 +141,20 @@ export function ReviewPrompt({ profileName }: { profileName: string | null }) {
             </div>
 
             <div className="iq-form-row">
-              <label>Display name</label>
+              <label>{t("Display name")}</label>
               <input
                 className="iq-input"
-                placeholder="How your name shows on the review"
+                placeholder={t("How your name shows on the review")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
             </div>
             <div className="iq-form-row">
-              <label>Your review (optional)</label>
+              <label>{t("Your review (optional)")}</label>
               <textarea
                 className="iq-input"
                 rows={3}
-                placeholder="What do you like about Sloe?"
+                placeholder={t("What do you like about Sloe?")}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
               />
@@ -164,14 +166,14 @@ export function ReviewPrompt({ profileName }: { profileName: string | null }) {
 
             <div className="row" style={csx("gap:10px;margin-top:4px")}>
               <button className="iq-btn iq-btn--ghost iq-btn--block" onClick={dismiss}>
-                Maybe later
+                {t("Maybe later")}
               </button>
               <button
                 className="iq-btn iq-btn--primary iq-btn--block"
                 disabled={busy}
                 onClick={submit}
               >
-                {busy ? "Sending…" : "Submit review"}
+                {busy ? t("Sending…") : t("Submit review")}
               </button>
             </div>
           </>

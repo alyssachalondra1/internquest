@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server"
 import { consumeGroupSave } from "@/lib/group-save"
 import { normalizeMajors } from "@/lib/group-tags"
 import { createInternship } from "./internships"
+import { getT } from "@/lib/i18n/server"
+import type { T } from "@/lib/i18n/core"
 
 export type NewGroupInternship = {
   company_name: string
@@ -38,37 +40,48 @@ export type GroupResult =
 /* Business rejections (plan limits) are RETURNED, never thrown: Next replaces any
    error thrown out of a Server Action with a generic "Server Components render"
    message in production, so a thrown limit is indistinguishable from a crash.
-   SQL raises GROUP_CREATE_LIMIT / GROUP_JOIN_LIMIT with the plan's allowance. */
-function planLimit(message: string): { error: string; needsUpgrade: true } | null {
-  const hit = message.match(/^GROUP_(CREATE|JOIN)_LIMIT: your plan allows (?:joining )?(\d+) groups/)
+   SQL raises GROUP_CREATE_LIMIT / GROUP_JOIN_LIMIT with the plan's allowance, and
+   GROUP_MEMBER_LIMIT when the group is full on its owner's Free plan (0015). */
+function planLimit(message: string, t: T): { error: string; needsUpgrade?: boolean } | null {
+  const full = message.match(/GROUP_MEMBER_LIMIT: this group allows (\d+) members/)
+  if (full) {
+    return {
+      error: t("This group is full. Its owner is on Free, which allows {n} members per group. Ask the owner to upgrade, or join another group.", { n: full[1] }),
+    }
+  }
+  const hit = message.match(/GROUP_(CREATE|JOIN)_LIMIT: your plan allows (?:joining )?(\d+) groups/)
   if (!hit) return null
-  const verb = hit[1] === "CREATE" ? "create" : "join"
   return {
-    error: `Your current plan lets you ${verb} ${hit[2]} groups and you have used all of them. Move to a paid plan.`,
+    error:
+      hit[1] === "CREATE"
+        ? t("Your plan lets you create {n} groups and you have used all of them. Move to a paid plan for more.", { n: hit[2] })
+        : t("Your plan lets you join {n} groups and you have used all of them. Leave one, or move to a paid plan for more.", { n: hit[2] }),
     needsUpgrade: true,
   }
 }
 
 export async function createGroup(name: string): Promise<GroupResult> {
   const { supabase } = await requireUser()
-  const clean = name.trim()
-  if (!clean) return { ok: false, error: "Give the group a name first." }
+  const t = await getT()
+  const clean = name.trim().slice(0, 80)
+  if (!clean) return { ok: false, error: t("Give the group a name first.") }
   const { data, error } = await supabase.rpc("create_group", { p_name: clean })
-  if (error) return { ok: false, ...(planLimit(error.message) ?? { error: error.message }) }
+  if (error) return { ok: false, ...(planLimit(error.message, t) ?? { error: t("The group was not created. Please try again.") }) }
   const row = Array.isArray(data) ? data[0] : data
-  if (!row?.id) return { ok: false, error: "The group was not created. Please try again." }
+  if (!row?.id) return { ok: false, error: t("The group was not created. Please try again.") }
   revalidatePath("/groups")
   return { ok: true, id: row.id as string }
 }
 
 export async function joinGroup(code: string): Promise<GroupResult> {
   const { supabase } = await requireUser()
-  const clean = code.trim().toUpperCase()
-  if (!clean) return { ok: false, error: "Enter the code you were given." }
+  const t = await getT()
+  const clean = code.trim().toUpperCase().slice(0, 16)
+  if (!clean) return { ok: false, error: t("Enter the code you were given.") }
   const { data, error } = await supabase.rpc("join_group_by_code", { p_code: clean })
   if (error) {
-    if (/not found/i.test(error.message)) return { ok: false, error: "No group found for that code." }
-    return { ok: false, ...(planLimit(error.message) ?? { error: error.message }) }
+    if (/not found/i.test(error.message)) return { ok: false, error: t("No group found for that code.") }
+    return { ok: false, ...(planLimit(error.message, t) ?? { error: t("Could not join the group. Please try again.") }) }
   }
   revalidatePath("/groups")
   return { ok: true, id: data as string }

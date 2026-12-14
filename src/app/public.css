@@ -373,3 +373,11 @@
   .slp-lg__cardwrap{padding-top:140px}
 }
 @media (max-width:420px){.slp-lg__card{padding:36px 20px 22px}}
+
+/* Group Creator Program block inside #kampanye */
+.slp-creator{margin-top:40px;padding:28px;border-radius:32px;background:var(--s-card);box-shadow:var(--s-shadow)}
+.slp-creator h3{font:800 clamp(22px,2.6vw,30px)/1.15 var(--s-hd);font-size:clamp(22px,2.6vw,30px);margin:10px 0 8px;color:var(--s-ink)}
+.slp-creator p{color:var(--s-muted);margin:0 0 10px}
+.slp-tiers--3{grid-template-columns:repeat(3,1fr);margin:0}
+@media (max-width:900px){.slp-creator{grid-template-columns:1fr}.slp-tiers--3{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.slp-tiers--3{grid-template-columns:1fr}}

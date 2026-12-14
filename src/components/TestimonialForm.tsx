@@ -6,6 +6,7 @@ import Link from "next/link"
 import { csx } from "@/lib/csx"
 import { Icon } from "@/components/Icons"
 import { saveTestimonial } from "@/app/actions/testimonials"
+import { useT } from "@/lib/i18n/client"
 
 export function TestimonialForm({
   loggedIn,
@@ -16,6 +17,7 @@ export function TestimonialForm({
   defaultName: string
   existing: { display_name: string; rating: number; body: string } | null
 }) {
+  const t = useT()
   const router = useRouter()
   const [name, setName] = useState(existing?.display_name || defaultName || "")
   const [rating, setRating] = useState(existing?.rating || 5)
@@ -28,9 +30,9 @@ export function TestimonialForm({
   if (!loggedIn) {
     return (
       <div className="iq-tm__gate">
-        <p>Masuk ke akunmu untuk berbagi pengalaman memakai Sloe.</p>
+        <p>{t("Log in to share how Sloe has worked for you.")}</p>
         <Link className="iq-btn iq-btn--primary" href="/login">
-          Masuk untuk menulis ulasan
+          {t("Log in to write a review")}
         </Link>
       </div>
     )
@@ -40,9 +42,9 @@ export function TestimonialForm({
     return (
       <div className="iq-tm__gate">
         <p>
-          <b>Terima kasih atas ulasanmu</b>
+          <b>{t("Thanks for your review")}</b>
         </p>
-        <p className="muted">Ulasanmu sekarang tampil di halaman ini.</p>
+        <p className="muted">{t("Your review now shows on this page.")}</p>
       </div>
     )
   }
@@ -53,7 +55,7 @@ export function TestimonialForm({
     const res = await saveTestimonial({ displayName: name, rating, body })
     setLoading(false)
     if (!res.ok) {
-      setMsg(res.error || "Ada yang salah. Coba lagi.")
+      setMsg(res.error || t("Something went wrong. Please try again."))
       return
     }
     setDone(true)
@@ -62,22 +64,22 @@ export function TestimonialForm({
 
   return (
     <div className="iq-tm__form">
-      <h3 style={csx("margin-bottom:4px")}>{existing ? "Perbarui ulasanmu" : "Tulis ulasan"}</h3>
+      <h3 style={csx("margin-bottom:4px")}>{existing ? t("Update your review") : t("Write a review")}</h3>
       <p className="muted" style={csx("font-size:13px;margin-bottom:14px")}>
-        You can use a custom pen name if you&apos;d rather stay anonymous.
+        {t("You can use a custom pen name if you'd rather stay anonymous.")}
       </p>
       <div className="iq-form-row">
-        <label>Nama tampilan (nama pena)</label>
+        <label>{t("Display name (pen name)")}</label>
         <input
           className="iq-input"
           value={name}
           maxLength={60}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Sloth Fan"
+          placeholder={t("e.g. Sloth Fan")}
         />
       </div>
       <div className="iq-form-row">
-        <label>Rating</label>
+        <label>{t("Rating")}</label>
         <div className="iq-stars-pick">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
@@ -95,21 +97,21 @@ export function TestimonialForm({
         </div>
       </div>
       <div className="iq-form-row">
-        <label>Ulasanmu</label>
+        <label>{t("Your review")}</label>
         <textarea
           className="iq-textarea"
           style={csx("height:110px;padding:12px 14px")}
           value={body}
           maxLength={600}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Apa yang paling membantu dari Sloe?"
+          placeholder={t("What has helped you most in Sloe?")}
         />
       </div>
       {msg && (
         <p style={csx("color:var(--red-text);font-size:13px;margin-bottom:8px")}>{msg}</p>
       )}
       <button className="iq-btn iq-btn--primary" onClick={submit} disabled={loading}>
-        {loading ? "Menyimpan…" : existing ? "Perbarui ulasan" : "Kirim ulasan"}
+        {loading ? t("Saving…") : existing ? t("Update review") : t("Send review")}
       </button>
     </div>
   )

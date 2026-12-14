@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client"
 import { saveCv, saveInterests, saveAvatar, savePortfolio } from "@/app/actions/profile"
 import { isMascot } from "@/lib/mascot"
 import { csx } from "@/lib/csx"
+import { useT } from "@/lib/i18n/client"
 
 // Profile-picture options built from the user's own uploaded Momo artwork in /public.
 // Selecting one stores its path in avatar_url and renders as a normal image.
@@ -38,15 +39,16 @@ export function ProfileExtras({
   avatarUrl: string | null
   plan: string
 }) {
+  const t = useT()
   const router = useRouter()
   const cvRef = useRef<HTMLInputElement>(null)
   const pfRef = useRef<HTMLInputElement>(null)
   const avaRef = useRef<HTMLInputElement>(null)
   const [cvBusy, setCvBusy] = useState(false)
-  const [cvLabel, setCvLabel] = useState(hasCv ? cvName || "CV saved" : "")
+  const [cvLabel, setCvLabel] = useState(hasCv ? cvName || t("CV saved") : "")
   const [cvErr, setCvErr] = useState<string | null>(null)
   const [pfBusy, setPfBusy] = useState(false)
-  const [pfLabel, setPfLabel] = useState(hasPortfolio ? portfolioName || "Portfolio saved" : "")
+  const [pfLabel, setPfLabel] = useState(hasPortfolio ? portfolioName || t("Portfolio saved") : "")
   const [pfErr, setPfErr] = useState<string | null>(null)
   const [interests, setInterests] = useState(initialInterests || "")
   const [savedInt, setSavedInt] = useState(false)
@@ -71,7 +73,7 @@ export function ProfileExtras({
       body: JSON.stringify({ cv_url: pub.publicUrl }),
     })
     const json = await res.json()
-    if (!json.ok) throw new Error(json.error || "Could not read the PDF")
+    if (!json.ok) throw new Error(json.error || t("Could not read the PDF"))
     return { url: pub.publicUrl as string, text: json.text as string }
   }
 
@@ -86,7 +88,7 @@ export function ProfileExtras({
       setCvLabel(file.name)
       router.refresh()
     } catch (e: any) {
-      setCvErr(e?.message || "Upload failed")
+      setCvErr(e?.message || t("Upload failed"))
     } finally {
       setCvBusy(false)
     }
@@ -94,7 +96,7 @@ export function ProfileExtras({
 
   async function onPickPortfolio(e: React.ChangeEvent<HTMLInputElement>) {
     if (isFree) {
-      setPfErr("Portfolio upload is a Sloe Plus/Pro feature. Upgrade to unlock it.")
+      setPfErr(t("Portfolio upload is a Sloe Plus/Pro feature. Upgrade to unlock it."))
       return
     }
     const file = e.target.files?.[0]
@@ -107,7 +109,7 @@ export function ProfileExtras({
       setPfLabel(file.name)
       router.refresh()
     } catch (e: any) {
-      setPfErr(e?.message || "Upload failed")
+      setPfErr(e?.message || t("Upload failed"))
     } finally {
       setPfBusy(false)
     }
@@ -132,7 +134,7 @@ export function ProfileExtras({
       setAvaErr(null)
       router.refresh()
     } catch (e: any) {
-      setAvaErr(e?.message || "Upload failed. Make sure the 'avatars' storage bucket exists and is public.")
+      setAvaErr(e?.message || t("Upload failed. Make sure the 'avatars' storage bucket exists and is public."))
     } finally {
       setAvaBusy(false)
     }
@@ -153,26 +155,26 @@ export function ProfileExtras({
 
   return (
     <div className="iq-card iq-card__pad">
-      <h3 className="mb-4">CV, Portfolio &amp; Preferences</h3>
+      <h3 className="mb-4">{t("CV, Portfolio & Preferences")}</h3>
 
       <div className="iq-form-row">
-        <label>CV (PDF), used by AI for personalized results</label>
+        <label>{t("CV (PDF), used by AI for personalized results")}</label>
         <input ref={cvRef} type="file" accept="application/pdf" hidden onChange={onPickCv} />
         <div className={"iq-cvbox" + (cvLabel ? " is-set" : "")} onClick={() => !cvBusy && cvRef.current?.click()}>
-          {cvBusy ? "Reading your CV with AI…" : cvLabel ? (<><Icon name="ic-check" className="ic ic-16" /> {cvLabel} · click to replace</>) : "Click to upload your CV (PDF)"}
+          {cvBusy ? t("Reading your CV with AI…") : cvLabel ? (<><Icon name="ic-check" className="ic ic-16" /> {cvLabel} · click to replace</>) : t("Click to upload your CV (PDF)")}
         </div>
         {cvErr && <p style={csx("color:var(--red-text);font-size:12px;margin-top:6px")}>{cvErr}</p>}
       </div>
 
       <div className="iq-form-row">
-        <label>Portfolio (PDF), also read by AI for more relevant results</label>
+        <label>{t("Portfolio (PDF), also read by AI for more relevant results")}</label>
         {isFree ? (
-          <UpgradeNotice reason="Portfolio upload is a Plus/Pro feature. It reads your portfolio with AI so results match your real work." />
+          <UpgradeNotice reason={t("Portfolio upload is a Plus/Pro feature. It reads your portfolio with AI so results match your real work.")} />
         ) : (
           <>
             <input ref={pfRef} type="file" accept="application/pdf" hidden onChange={onPickPortfolio} />
             <div className={"iq-cvbox" + (pfLabel ? " is-set" : "")} onClick={() => !pfBusy && pfRef.current?.click()}>
-              {pfBusy ? "Reading your portfolio with AI…" : pfLabel ? (<><Icon name="ic-check" className="ic ic-16" /> {pfLabel} · click to replace</>) : "Click to upload your Portfolio (PDF)"}
+              {pfBusy ? t("Reading your portfolio with AI…") : pfLabel ? (<><Icon name="ic-check" className="ic ic-16" /> {pfLabel} · click to replace</>) : t("Click to upload your Portfolio (PDF)")}
             </div>
             {pfErr && <p style={csx("color:var(--red-text);font-size:12px;margin-top:6px")}>{pfErr}</p>}
           </>
@@ -180,7 +182,7 @@ export function ProfileExtras({
       </div>
 
       <div className="iq-form-row">
-        <label>Interests &amp; target fields (optional)</label>
+        <label>{t("Interests & target fields (optional)")}</label>
         <textarea
           className="iq-textarea"
           style={csx("min-height:80px")}
@@ -189,16 +191,16 @@ export function ProfileExtras({
             setInterests(e.target.value)
             setSavedInt(false)
           }}
-          placeholder="Example: interested in data analysis, supply chain, and digital marketing…"
+          placeholder={t("Example: interested in data analysis, supply chain, and digital marketing…")}
         />
         <button className="iq-btn iq-btn--ghost iq-btn--sm mt-2" onClick={saveInt}>
-          <Icon name="ic-save" className="ic ic-16" /> {savedInt ? "Saved" : "Save interests"}
+          <Icon name="ic-save" className="ic ic-16" /> {savedInt ? t("Saved") : t("Save interests")}
         </button>
       </div>
 
       <div className="iq-form-row" style={csx("margin-bottom:0")}>
-        <label>Profile photo</label>
-        <p className="muted" style={csx("font-size:12px;margin:-2px 0 10px")}>Pick a Momo expression, or upload your own photo.</p>
+        <label>{t("Profile photo")}</label>
+        <p className="muted" style={csx("font-size:12px;margin:-2px 0 10px")}>{t("Pick a Momo expression, or upload your own photo.")}</p>
         <div className="iq-avatar-picker">
           {MASCOT_PHOTOS.map((m) => (
             <button
@@ -217,17 +219,17 @@ export function ProfileExtras({
             type="button"
             className={"iq-avatar-opt iq-avatar-opt--upload" + (ava && !isMascot(ava) && !isMascotPhoto(ava) ? " is-active" : "")}
             onClick={() => !avaBusy && avaRef.current?.click()}
-            title="Upload your own photo"
+            title={t("Upload your own photo")}
           >
             {ava && !isMascot(ava) && !isMascotPhoto(ava) ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={ava} alt="Your photo" />
+              <img src={ava} alt={t("Your photo")} />
             ) : (
               <Icon name="ic-upload" className="ic ic-18" />
             )}
           </button>
         </div>
-        {avaBusy && <p className="muted" style={csx("font-size:12px;margin-top:8px")}>Uploading…</p>}
+        {avaBusy && <p className="muted" style={csx("font-size:12px;margin-top:8px")}>{t("Uploading…")}</p>}
         {avaErr && <p style={csx("color:var(--red-text);font-size:12px;margin-top:8px")}>{avaErr}</p>}
       </div>
     </div>

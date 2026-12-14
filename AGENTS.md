@@ -98,6 +98,11 @@ Aturan wajib:
 7. **Dokumen nilai yang baru.** Setiap perubahan angka XP/Gems harus punya satu tempat kebenaran (konstanta bernama seperti `ACHIEVEMENT_GEMS`, bukan magic number tersebar).
 8. **Jangan pernah menambah mekanisme "reset/refund/free grant"** Gems/XP di UI tanpa otorisasi server + review.
 
+## 5b. Bahasa (i18n)
+
+- Aplikasi (area login) dua bahasa lewat `src/lib/i18n`: teks Inggris di kode adalah kunci, `t("...")` dari `useT()` (client) atau `await getT()` (server/action). Terjemahan Indonesia di `src/lib/i18n/id.ts`. Teks baru di aplikasi WAJIB lewat `t()` dan ditambahkan ke `id.ts`.
+- Halaman publik (landing, pricing) Bahasa Inggris saja. Login punya tombol ID/EN sendiri.
+
 ## 6. Bootstrap Sesi Baru & Sinkron Progres (WAJIB)
 
 Folder repo ini juga dibuka sebagai vault Obsidian; `tasks/todo.md` dan `docs/` adalah kanal pelacakan progres. Urutan wajib di **setiap awal sesi baru**, sebelum menyentuh kode:

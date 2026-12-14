@@ -46,7 +46,8 @@ const PLANS: Plan[] = [
     features: [
       "3 AI actions a day, refilled at midnight WIB",
       "3 automatic poster reads a day",
-      "Create 2 groups, join up to 10",
+      "Create 2 groups, join up to 3",
+      "Up to 10 members in each group you create",
       "Save 10 group jobs a day",
       "Unlimited job list, calendar and checklists",
       "CV match score on every role",
@@ -65,7 +66,7 @@ const PLANS: Plan[] = [
     features: [
       "100 AI actions a month",
       "Unlimited screenshot reads",
-      "Create 10 groups, join up to 30",
+      "Create 10 groups, join up to 30, no member cap",
       "Unlimited group job saves",
       "Portfolio builder",
       "Cover letters and HR emails from your CV",
@@ -95,7 +96,8 @@ const COMPARE: { k: string; free: string | boolean; plus: string | boolean; pro:
   { k: "AI actions", free: "3 a day", plus: "100 a month", pro: "300 a month" },
   { k: "Poster and screenshot reads", free: "3 a day", plus: "Unlimited", pro: "Unlimited" },
   { k: "Groups you can create", free: "2", plus: "10", pro: "Unlimited" },
-  { k: "Groups you can join", free: "10", plus: "30", pro: "Unlimited" },
+  { k: "Groups you can join", free: "3", plus: "30", pro: "Unlimited" },
+  { k: "Members in each group you create", free: "10", plus: "Unlimited", pro: "Unlimited" },
   { k: "Group job saves", free: "10 a day", plus: "Unlimited", pro: "Unlimited" },
   { k: "Job list, calendar, checklists", free: true, plus: true, pro: true },
   { k: "CV match score", free: true, plus: true, pro: true },
@@ -129,6 +131,10 @@ function questions(payText: string) {
     {
       q: "Is there a way to get Plus without paying?",
       a: `Two ways. Use a promo code below, or join the creator campaign: post about Sloe and pass ${UGC_TIERS[0].minViews.toLocaleString("en-US")} views for ${UGC_TIERS[0].reward}. Claim it from your Profile.`,
+    },
+    {
+      q: "Can I earn money from a group?",
+      a: "Yes, through the Group Creator Program. When a group you created reaches 50, 150 or 500 active members, you can claim Rp25.000, Rp75.000 or Rp250.000 in total from the group page. Free groups hold up to 10 members, so a growing group needs Plus or Pro.",
     },
     {
       q: "What if it is not for me?",

@@ -21,10 +21,12 @@ import {
 import { touchStreak } from "@/app/actions/gamification"
 import { readQuota } from "@/lib/quota"
 import { syncUserPasses } from "@/lib/pass-settle"
+import { getT } from "@/lib/i18n/server"
 
 export const dynamic = "force-dynamic"
 
 export default async function DashboardPage() {
+  const t = await getT()
   const supabase = await createClient()
   const user = await getAuthUser()
   // Layout and page render in parallel, so this page must guard too, not rely on AppLayout's redirect.
@@ -87,11 +89,10 @@ export default async function DashboardPage() {
     <section className="iq-screen is-active">
       <div className="iq-hero mb-6">
         <div className="iq-hero__text">
-          <p className="iq-hero__eyebrow">Hi, {name}</p>
-          <h1>This week</h1>
+          <p className="iq-hero__eyebrow">{t("Hi, {name}", { name })}</p>
+          <h1>{t("This week")}</h1>
           <p className="iq-hero__line">
-            {priority.length} deadline{priority.length === 1 ? "" : "s"}, {applied} in progress, {interviews} interview
-            {interviews === 1 ? "" : "s"}
+            {t("{d} deadlines, {a} in progress, {i} interviews", { d: priority.length, a: applied, i: interviews })}
           </p>
         </div>
         <MascotLottie size={168} className="iq-hero__mascot" fallback="/mascot-hero.png" />
@@ -100,18 +101,19 @@ export default async function DashboardPage() {
       <div className="iq-callout mb-6">
         <HeroMascot src="/mascot-insight.png" size={60} />
         <div>
-          <b>AI Insight</b>
+          <b>{t("AI Insight")}</b>
           <p className="mt-2 iq-justify">
-            You have saved <b>{items.length} jobs</b>, and <b>{applied}</b> are in progress.
+            {t("You have saved {n} jobs, and {active} are in progress.", { n: items.length, active: applied })}{" "}
             {priority[0]
-              ? " Your nearest deadline is at " + priority[0].company_name + ". Focus on finishing its checklist first."
-              : " Add your first job to get started."}
+              ? t("Your nearest deadline is at {company}. Focus on finishing its checklist first.", { company: priority[0].company_name })
+              : t("Add your first job to get started.")}
           </p>
           {closingSoon && closingDays !== null && (
             <p className="mt-2 iq-justify">
-              <b>{closingSoon.company_name}</b> closes {closingDays === 0 ? "today" : `in ${closingDays} day${closingDays === 1 ? "" : "s"}`}.{" "}
-              <Link href={"/internships/" + closingSoon.id}>Check your CV match score before you send it</Link>
-              {quota.plan === "free" ? " (1 AI action)." : "."}
+              <b>{closingSoon.company_name}</b>{" "}
+              {closingDays === 0 ? t("closes today.") : closingDays === 1 ? t("closes in 1 day.") : t("closes in {n} days.", { n: closingDays })}{" "}
+              <Link href={"/internships/" + closingSoon.id}>{t("Check your CV match score before you send it")}</Link>
+              {quota.plan === "free" ? " " + t("(1 AI action).") : "."}
             </p>
           )}
         </div>
@@ -119,10 +121,10 @@ export default async function DashboardPage() {
 
       <div className="iq-grid iq-grid--dash">
         <div className="stack-6">
-          <div className="iq-sec-title"><h3>Priority Deadlines</h3><Link href="/internships">See all</Link></div>
+          <div className="iq-sec-title"><h3>{t("Priority Deadlines")}</h3><Link href="/internships">{t("See all")}</Link></div>
           <div className="stack-4">
             {priority.length === 0 && (
-              <div className="iq-card iq-card__pad muted">No deadlines yet. Add a job with the Add job button.</div>
+              <div className="iq-card iq-card__pad muted">{t("No deadlines yet. Add a job with the Add job button.")}</div>
             )}
             {priority.map((it, idx) => {
               const a = accentAt(idx)
@@ -138,16 +140,16 @@ export default async function DashboardPage() {
                       <div className="iq-prio__sub">{it.role} · {it.location}</div>
                       {range && <div className="iq-range">{range}</div>}
                     </div>
-                    {chip && <span className={"iq-chip " + chip.cls}>{chip.label}</span>}
+                    {chip && <span className={"iq-chip " + chip.cls}>{t(chip.label)}</span>}
                   </div>
                   <div className="iq-progress"><div className="iq-progress__fill" style={csx("width:" + p.pct + "%")} /></div>
                   <div className="iq-prio__foot">
                     <span className="muted">Checklist {p.done}/{p.total}</span>
                     <div className="row" style={csx("gap:8px")}>
                       {it.source_url && (
-                        <a className="iq-apply-btn" href={externalHref(it.source_url)} target="_blank" rel="noopener">Apply</a>
+                        <a className="iq-apply-btn" href={externalHref(it.source_url)} target="_blank" rel="noopener">{t("Apply")}</a>
                       )}
-                      <Link className="iq-prio__btn" href={"/internships/" + it.id}>Continue</Link>
+                      <Link className="iq-prio__btn" href={"/internships/" + it.id}>{t("Continue")}</Link>
                     </div>
                   </div>
                 </div>
@@ -170,14 +172,14 @@ export default async function DashboardPage() {
             <div className="iq-progress mt-4 mb-4"><div className="iq-progress__fill" style={csx("width:" + levelPct + "%")} /></div>
             <div className="muted" style={csx("font-size:12px")}>{xp} / {target} XP to Level {level + 1}</div>
             <div className="iq-levelstats">
-              <div><div className="big-num">{profile?.streak_count ?? 0}</div><small className="muted">Day Streak</small></div>
-              <div><div className="big-num">{quota.credits}</div><small className="muted">AI Actions</small></div>
-              <div><div className="big-num">{applied}</div><small className="muted">Applied</small></div>
+              <div><div className="big-num">{profile?.streak_count ?? 0}</div><small className="muted">{t("Day Streak")}</small></div>
+              <div><div className="big-num">{quota.credits}</div><small className="muted">{t("AI Actions")}</small></div>
+              <div><div className="big-num">{applied}</div><small className="muted">{t("Applied")}</small></div>
             </div>
           </div>
           <div className="iq-card iq-card__pad">
-            <div className="iq-sec-title"><h3>Upcoming Deadlines</h3><Link href="/calendar">Calendar</Link></div>
-            {upcoming.length === 0 && <p className="muted">No upcoming deadlines.</p>}
+            <div className="iq-sec-title"><h3>{t("Upcoming Deadlines")}</h3><Link href="/calendar">{t("Calendar")}</Link></div>
+            {upcoming.length === 0 && <p className="muted">{t("No upcoming deadlines.")}</p>}
             {upcoming.map((it) => {
               const chip = deadlineChip(it.deadline)
               const range = fmtRange(it.open_date, it.deadline)
@@ -186,9 +188,9 @@ export default async function DashboardPage() {
                   <span className="iq-tag-dot" style={csx("background:var(--blue)")} />
                   <div style={csx("flex:1")}>
                     <div className="iq-dl__t">{it.company_name}</div>
-                    <div className="iq-dl__s">{range ? "Registration " + range : "Deadline · " + fmtShort(it.deadline)}</div>
+                    <div className="iq-dl__s">{range ? t("Registration") + " " + range : t("Deadline") + " · " + fmtShort(it.deadline)}</div>
                   </div>
-                  {chip && <span className={"iq-chip " + chip.cls}>{chip.label}</span>}
+                  {chip && <span className={"iq-chip " + chip.cls}>{t(chip.label)}</span>}
                 </div>
               )
             })}

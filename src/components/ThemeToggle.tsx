@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react"
 import { Icon } from "@/components/Icons"
+import { useT } from "@/lib/i18n/client"
 import { THEME_STORAGE_KEY } from "@/lib/theme-script"
 
 /* Theme: "system" follows the OS, "light"/"dark" are explicit user choices.
@@ -83,6 +84,7 @@ export function ThemeButton() {
 
 /** Segmented control for Settings: System / Light / Dark. */
 export function ThemeSelect() {
+  const t = useT()
   const choice = useChoice()
   const options: Array<{ key: ThemeChoice; label: string; icon: string }> = [
     { key: "system", label: "System", icon: "ic-settings" },
@@ -98,7 +100,7 @@ export function ThemeSelect() {
           className={choice === o.key ? "on" : ""}
           onClick={() => setChoice(o.key)}
         >
-          <Icon name={o.icon} className="ic ic-16" /> {o.label}
+          <Icon name={o.icon} className="ic ic-16" /> {t(o.label)}
         </button>
       ))}
     </div>

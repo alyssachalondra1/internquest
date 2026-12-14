@@ -17,12 +17,14 @@ import {
   externalHref,
   type Internship,
 } from "@/lib/helpers"
+import { useT } from "@/lib/i18n/client"
 
 type Prog = Record<string, { done: number; total: number; pct: number }>
 
 const ACTIVE = ["todo", "applied", "screening", "test", "interview", "offer"]
 
 export function InternshipsClient({ items, progress }: { items: Internship[]; progress: Prog }) {
+  const t = useT()
   const router = useRouter()
   const [, startTx] = useTransition()
   const [tab, setTab] = useState<string>("active")
@@ -53,10 +55,10 @@ export function InternshipsClient({ items, progress }: { items: Internship[]; pr
     <section className="iq-screen is-active">
       <div className="iq-tabs">
         <button className={"iq-tab" + (tab === "active" ? " is-active" : "")} onClick={() => setTab("active")}>
-          Active <span className="iq-tab__cnt">{counts.active}</span>
+          {t("Active")} <span className="iq-tab__cnt">{counts.active}</span>
         </button>
         <button className={"iq-tab" + (tab === "all" ? " is-active" : "")} onClick={() => setTab("all")}>
-          All <span className="iq-tab__cnt">{counts.all}</span>
+          {t("All")} <span className="iq-tab__cnt">{counts.all}</span>
         </button>
         {STATUSES.map((s) => (
           <button
@@ -64,13 +66,13 @@ export function InternshipsClient({ items, progress }: { items: Internship[]; pr
             className={"iq-tab " + s.tab + (tab === s.key ? " is-active" : "")}
             onClick={() => setTab(s.key)}
           >
-            {s.label} <span className="iq-tab__cnt">{counts[s.key]}</span>
+            {t(s.label)} <span className="iq-tab__cnt">{counts[s.key]}</span>
           </button>
         ))}
       </div>
 
       {shown.length === 0 ? (
-        <div className="iq-card iq-card__pad muted">No jobs in this category yet. Click “Add job” above to add one.</div>
+        <div className="iq-card iq-card__pad muted">{t("No jobs in this category yet. Click “Add job” above to add one.")}</div>
       ) : (
         <div className="iq-grid iq-grid--3">
           {shown.map((it, idx) => {
@@ -86,10 +88,10 @@ export function InternshipsClient({ items, progress }: { items: Internship[]; pr
                 onClick={() => router.push("/internships/" + it.id)}
                 onMouseEnter={() => router.prefetch("/internships/" + it.id)}
               >
-                <button className="iq-card-del" title="Delete" onClick={(e) => remove(e, it)}><Icon name="ic-close" className="ic ic-16" /></button>
+                <button className="iq-card-del" title={t("Delete")} onClick={(e) => remove(e, it)}><Icon name="ic-close" className="ic ic-16" /></button>
                 {chip && (
                   <span className="iq-timechip">
-                    <Icon name="ic-clock" className="ic ic-16" /> {chip.label}
+                    <Icon name="ic-clock" className="ic ic-16" /> {t(chip.label)}
                   </span>
                 )}
                 <div className="iq-icard__top">
@@ -107,7 +109,7 @@ export function InternshipsClient({ items, progress }: { items: Internship[]; pr
                 <div className="iq-progress"><div className="iq-progress__fill" style={csx("width:" + p.pct + "%")} /></div>
                 <div className="iq-icard__foot">
                   <span>Checklist {p.done}/{p.total}</span>
-                  <span className={"iq-chip " + sm.chip}>{sm.label}</span>
+                  <span className={"iq-chip " + sm.chip}>{t(sm.label)}</span>
                 </div>
                 {it.source_url && (
                   <button
@@ -117,7 +119,7 @@ export function InternshipsClient({ items, progress }: { items: Internship[]; pr
                       window.open(externalHref(it.source_url), "_blank", "noopener")
                     }}
                   >
-                    <Icon name="ic-link" className="ic ic-16" /> Apply
+                    <Icon name="ic-link" className="ic ic-16" /> {t("Apply")}
                   </button>
                 )}
               </div>
