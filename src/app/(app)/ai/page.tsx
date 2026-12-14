@@ -9,6 +9,7 @@ import { saveGeneration } from "@/app/actions/ai"
 import { AiErrorState } from "@/components/AiErrorState"
 import { UpgradeNotice } from "@/components/UpgradeNotice"
 import { csx } from "@/lib/csx"
+import { LoadingTips } from "@/components/LoadingTips"
 
 const TYPES: Array<{ value: string; label: string }> = [
   { value: "motivation_letter", label: "Motivation Letter" },
@@ -157,6 +158,7 @@ function AiInner() {
           <button className="iq-btn iq-btn--primary iq-btn--block mb-6" onClick={generate} disabled={loading}>
             <Icon name="ic-ai" className="ic ic-18" /> {loading ? "Generating…" : "Generate · 1 action"}
           </button>
+          <LoadingTips active={loading} compact />
           <div className="iq-card iq-card__pad" style={csx("background:var(--surface-2);border-style:dashed;overflow-wrap:anywhere;word-break:break-word")}>
             {genError ? (
               genUpsell ? (

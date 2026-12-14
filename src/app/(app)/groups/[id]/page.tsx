@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { getAuthUser } from "@/lib/supabase/user"
 import { readGroupSaveQuota } from "@/lib/group-save"
 import { GroupDetailClient } from "@/components/GroupDetailClient"
 
@@ -8,9 +9,7 @@ export const dynamic = "force-dynamic"
 export default async function GroupDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) redirect("/login")
 
   const { data: group } = await supabase

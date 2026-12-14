@@ -3,11 +3,18 @@
 import { useState } from "react"
 import Link from "next/link"
 import { PromoCodeForm } from "@/components/PromoCodeForm"
+import { UpgradeButton } from "@/components/UpgradeButton"
 import { Icon } from "@/components/Icons"
 import { csx } from "@/lib/csx"
-import { fmtDate, rupiah, type SubPlanId } from "@/lib/plans"
+import { fmtDate, rupiah, PLAN_PRICE, type SubPlanId } from "@/lib/plans"
 
 const PLAN_NAME: Record<string, string> = { free: "Free", plus: "Sloe Plus", pro: "Sloe Pro" }
+
+/* Opsi upgrade di Profile. Isi mengikuti halaman harga (lib/plans + quota). */
+const OPTIONS: { id: SubPlanId; name: string; perks: string[] }[] = [
+  { id: "plus", name: "Sloe Plus", perks: ["100 aksi AI per bulan", "Baca screenshot tanpa batas", "Portfolio builder, surat lamaran, email HR"] },
+  { id: "pro", name: "Sloe Pro", perks: ["300 aksi AI per bulan", "Grup tanpa batas", "Duluan mencoba fitur AI baru"] },
+]
 
 /* Subscription block on the Profile page (T12): what the account is on, how long
    it runs, where the AI actions come from, and a short education pop-up so the
@@ -19,6 +26,7 @@ export function SubscriptionCard({
   credits,
   dailyLeft,
   dailyLimit = 3,
+  upgrade,
 }: {
   plan: string
   planEndsAt: string | null
@@ -26,6 +34,8 @@ export function SubscriptionCard({
   credits: number
   dailyLeft: number | null
   dailyLimit?: number
+  /** Harga dari server (diskon akun + prorata sudah dihitung). */
+  upgrade?: { checkoutLive: boolean; plus: number; pro: number }
 }) {
   const [open, setOpen] = useState(false)
   const isFree = plan === "free"
@@ -72,6 +82,53 @@ export function SubscriptionCard({
         </div>
       </div>
 
+      {activePlan !== "pro" && (
+        <div className="iq-upgrade mt-4" id="upgrade">
+          <h4 className="iq-upgrade__title">Tingkatkan paket</h4>
+          <div className="iq-upgrade__grid">
+            {OPTIONS.filter((o) => isFree || o.id === "pro").map((o) => {
+              const price = upgrade ? upgrade[o.id] : PLAN_PRICE[o.id]
+              const prorata = activePlan === "plus" && o.id === "pro"
+              return (
+                <div key={o.id} className={"iq-upgrade__opt" + (o.id === "plus" ? " is-hot" : "")}>
+                  <div className="iq-upgrade__head">
+                    <b>{o.name}</b>
+                    <span className="iq-upgrade__price">
+                      {price < PLAN_PRICE[o.id] && <s>{rupiah(PLAN_PRICE[o.id])}</s>} {rupiah(price)}
+                      <small>{prorata ? " selisih sisa bulan" : " / bulan"}</small>
+                    </span>
+                  </div>
+                  <ul>
+                    {o.perks.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                  {upgrade?.checkoutLive ? (
+                    <UpgradeButton
+                      plan={o.id}
+                      label={prorata ? "Upgrade ke Pro" : "Pilih " + o.name.replace("Sloe ", "")}
+                      featured={o.id === "plus" || prorata}
+                    />
+                  ) : (
+                    <Link className="iq-btn iq-btn--ghost iq-btn--sm" href="/pricing">
+                      Lihat di halaman harga
+                    </Link>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          {upgrade?.checkoutLive && (
+            <div className="row mt-3" style={csx("gap:8px;align-items:center;flex-wrap:wrap")}>
+              <span className="muted" style={csx("font-size:13px;flex:1;min-width:180px")}>
+                Cuma butuh sedikit aksi lagi? Top-up 10 aksi AI seharga Rp10.000, paketmu tidak berubah.
+              </span>
+              <UpgradeButton plan="topup" label="Top-up 10 aksi" />
+            </div>
+          )}
+        </div>
+      )}
+
       {isFree && (
         <div className="mt-4">
           <PromoCodeForm loggedIn />
@@ -79,11 +136,9 @@ export function SubscriptionCard({
       )}
 
       <div className="row mt-4" style={csx("gap:8px;flex-wrap:wrap")}>
-        {activePlan !== "pro" && (
-          <Link className="iq-btn iq-btn--primary iq-btn--sm" href="/pricing">
-            {isFree ? "Lihat paket" : "Upgrade ke Pro"}
-          </Link>
-        )}
+        <Link className="iq-btn iq-btn--ghost iq-btn--sm" href="/pricing">
+          Bandingkan semua paket
+        </Link>
         <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={() => setOpen(true)}>
           <Icon name="ic-doc" className="ic ic-16" /> How subscriptions work
         </button>

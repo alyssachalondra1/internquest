@@ -308,3 +308,12 @@ Detail dan cara admin: `docs/growth/official-groups-and-ugc.md`.
 - [ ] **T16-5** Segarkan grup resmi tiap 1 sampai 2 minggu (FH paling cepat turun di bawah 100). Tambah grup berikutnya: Fasilkom/IT, FISIP, Psikologi.
 - [ ] **T16-6** Postingan induk kampanye UGC di X/TikTok + balasan publik untuk tiap klaim yang disetujui.
 - [ ] **T16-7** Akun/data demo supaya peserta UGC bisa merekam layar tanpa membuka data pribadi.
+
+## T17 — Desain baru landing + pricing, kampanye UGC terlihat, upgrade di Profile, performa (14 Des 2026)
+- [x] **T17-1** Kode promo produksi: `SLOE30` (Plus 30 hari, 50 slot, s/d 12 Feb 2027) dan `AMBASSADOR` (Pro 60 hari, 5 slot, s/d 14 Mar 2027).
+- [x] **T17-2** Landing dan pricing ditulis ulang dengan gaya pastel Momo dari referensi `sloe-landing.html` / `Plans | Sloe.html`. Satu berkas `src/app/public.css` (scope `.slp`), komponen `PublicNav`/`PublicFooter`/`PublicMotion`. 443 aturan `.iq-lp`/`.iq-pr` lama dihapus dari `globals.css`. Isi dicek ulang ke kode: XP (+10 tambah, +25 terkirim), batas grup (buat 2/10/tanpa batas, gabung 10/30/tanpa batas, tidak ada batas anggota), simpan grup Free 10/hari, kanal bayar dari `ENABLED_PAYMENTS`. Maskot dari `public/`. Kontras WCAG lolos terang dan gelap, nol overflow di 1440/1024/768/390.
+- [x] **T17-3** Kampanye UGC tampil di landing (`#kampanye`), pricing, pita `UgcCampaignBanner` di semua halaman aplikasi (bisa ditutup 7 hari, tidak tampil di Profile). Baris ajakan lama di dashboard dihapus supaya tidak dobel.
+- [x] **T17-4** Profile: blok "Tingkatkan paket" di kartu Subscription (Plus/Pro dengan harga diskon/prorata dari server, tombol checkout langsung, top-up 10 aksi).
+- [x] **T17-5** Tips Momo saat menunggu (`LoadingTips`, `src/lib/tips.ts`): loading halaman, generate AI, cek CV, Job Finder, baca poster (sekarang pakai Lottie `sloth-loading`).
+- [x] **T17-6** Performa: `vercel.json` region `hnd1` (Tokyo, sama dengan Supabase; sebelumnya iad1 Washington). `getAuthUser` (React cache) supaya auth dicek sekali per request. Layout, Profile, dan cek lencana menjalankan kueri bersamaan. `syncUserPasses` hanya memeriksa pesanan pending 48 jam terakhir.
+- [ ] **T17-7** Cek di produksi setelah deploy: Vercel → Project → Settings → Functions harus menunjukkan region hnd1. Bandingkan waktu buka dashboard sebelum/sesudah.

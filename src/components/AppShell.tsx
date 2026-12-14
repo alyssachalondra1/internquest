@@ -11,6 +11,7 @@ import { LevelUpCelebration } from "@/components/LevelUpCelebration"
 import { AchievementPopup } from "@/components/AchievementPopup"
 import { ReviewPrompt } from "@/components/ReviewPrompt"
 import { AttributionSync } from "@/components/AttributionSync"
+import { UgcCampaignBanner } from "@/components/UgcCampaignBanner"
 import { createClient } from "@/lib/supabase/client"
 import { MomoFace } from "@/components/MascotAvatar"
 import { ThemeButton } from "@/components/ThemeToggle"
@@ -188,7 +189,10 @@ export function AppShell({
             )}
           </Link>
         </header>
-        <div className="iq-content">{children}</div>
+        <div className="iq-content">
+          <UgcCampaignBanner />
+          {children}
+        </div>
       </main>
 
       <nav className="iq-botnav">

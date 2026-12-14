@@ -10,6 +10,8 @@ import { createInternship, type NewInternship } from "@/app/actions/internships"
 import { DEADLINE_TYPES } from "@/lib/helpers"
 import { playSuccess } from "@/lib/sound"
 import { csx } from "@/lib/csx"
+import { MascotLottie } from "@/components/MascotLottie"
+import { LoadingTips } from "@/components/LoadingTips"
 
 type Step = "method" | "extracting" | "posterMode" | "review" | "reviewList" | "success"
 type Mode = "poster" | "ig" | "link" | "jd" | "manual"
@@ -315,10 +317,12 @@ export function AddInternshipModal({ open, onClose }: { open: boolean; onClose: 
       {step === "extracting" && (
         <div className="iq-modal" style={csx("max-width:440px")}>
           <div className="iq-modal__body center">
-            <div className="iq-loader-ring mb-6" />
-            <HeroMascot src="/mascot-loading.png" size={120} className="mb-4 iq-modal__mascot" />
+            <div className="mb-4 iq-modal__mascot" style={csx("display:flex;justify-content:center")}>
+              <MascotLottie src="/sloth-loading.json" fallback="/mascot-loading.png" size={140} loop delayMs={0} />
+            </div>
             <h3 className="mb-2">Reading the details…</h3>
             <p className="muted">One moment, AI is putting the posting details together.</p>
+            <LoadingTips delayMs={1500} />
           </div>
         </div>
       )}

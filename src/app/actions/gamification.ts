@@ -1,6 +1,7 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
+import { getAuthUser } from "@/lib/supabase/user"
 import { computeBadges } from "@/lib/achievements"
 
 /** Award XP to the current user via the add_xp RPC (also recomputes level). */
@@ -54,23 +55,13 @@ export async function touchStreak() {
 export async function getUnseenAchievements(): Promise<string[]> {
   try {
     const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    const user = await getAuthUser()
     if (!user) return []
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("level, streak_count, last_seen_achievements")
-      .eq("id", user.id)
-      .single()
-    const { data: internships } = await supabase
-      .from("internships")
-      .select("status")
-      .eq("user_id", user.id)
-    const { count: genCount } = await supabase
-      .from("ai_generations")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
+    const [{ data: profile }, { data: internships }, { count: genCount }] = await Promise.all([
+      supabase.from("profiles").select("level, streak_count, last_seen_achievements").eq("id", user.id).single(),
+      supabase.from("internships").select("status").eq("user_id", user.id),
+      supabase.from("ai_generations").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+    ])
     const statuses = ((internships || []) as Array<{ status: string }>).map((i) => i.status)
     const badges = computeBadges({
       level: (profile?.level as number | null) ?? 1,

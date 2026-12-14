@@ -1,4 +1,5 @@
 import { MascotLottie } from "@/components/MascotLottie"
+import { LoadingTips } from "@/components/LoadingTips"
 
 export default function Loading() {
   return (
@@ -12,6 +13,7 @@ export default function Loading() {
           delayMs={0}
         />
       </div>
+      <LoadingTips delayMs={900} />
       <div className="iq-skel-head">
         <div className="iq-skel iq-skel--title" />
         <div className="iq-skel iq-skel--pill" />

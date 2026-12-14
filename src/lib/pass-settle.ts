@@ -86,6 +86,9 @@ export async function syncUserPasses(userId: string): Promise<number> {
     .select("id, order_id, payment_type")
     .eq("user_id", userId)
     .eq("status", "pending")
+    // Pesanan Midtrans kedaluwarsa dalam hitungan jam (GoPay 15 menit, VA 24 jam).
+    // Pesanan lama yang ditinggal tidak perlu dicek ulang setiap halaman dibuka.
+    .gte("created_at", new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString())
     .order("created_at", { ascending: false })
     .limit(3)
 

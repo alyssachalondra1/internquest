@@ -61,6 +61,13 @@ export const ENABLED_PAYMENTS: string[] = (() => {
   return list.length ? Array.from(new Set(list)) : DEFAULT_CHANNELS
 })()
 
+/** One chip label per enabled channel, e.g. ["GoPay", "Mandiri VA", ...]. */
+export function paymentChannelLabels(): string[] {
+  return ENABLED_PAYMENTS.map((c) =>
+    c.endsWith("_va") || c === "echannel" ? CHANNEL_LABEL[c] + " VA" : CHANNEL_LABEL[c],
+  )
+}
+
 /** "QRIS, GoPay atau transfer bank (Mandiri, BNI, ...)" in the buyer's words. */
 export function paymentChannelsText(): string {
   const direct = ENABLED_PAYMENTS.filter((c) => !c.endsWith("_va") && c !== "echannel").map((c) => CHANNEL_LABEL[c])

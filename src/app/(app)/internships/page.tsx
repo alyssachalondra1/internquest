@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { getAuthUser } from "@/lib/supabase/user"
 import { InternshipsClient } from "@/components/InternshipsClient"
 import type { Internship } from "@/lib/helpers"
 
@@ -7,9 +8,7 @@ export const dynamic = "force-dynamic"
 
 export default async function InternshipsPage() {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) redirect("/login")
 
   const { data: internships } = await supabase

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { getAuthUser } from "@/lib/supabase/user"
 import { Icon } from "@/components/Icons"
 import { csx } from "@/lib/csx"
 import { fmtShort, fmtRange, daysUntil, timingLabel, type Internship } from "@/lib/helpers"
@@ -18,9 +19,7 @@ export default async function CalendarPage({
   searchParams: Promise<{ y?: string; m?: string }>
 }) {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) redirect("/login")
   const { data: internships } = await supabase
     .from("internships")

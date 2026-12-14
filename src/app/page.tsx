@@ -1,113 +1,108 @@
 import Link from "next/link"
+import "./public.css"
+import { Mascot } from "@/components/Mascot"
 import { MascotLottie } from "@/components/MascotLottie"
-import { Icon } from "@/components/Icons"
 import { TestimonialForm } from "@/components/TestimonialForm"
+import { PublicMotion } from "@/components/public/PublicMotion"
+import { PublicFooter, PublicNav } from "@/components/public/PublicChrome"
 import { createClient } from "@/lib/supabase/server"
 import { getPublicTestimonials, getPublicUserCount, MIN_PUBLIC_USER_COUNT } from "@/lib/public-data"
-import { csx } from "@/lib/csx"
+import { OFFICIAL_GROUPS, groupJoinPath } from "@/lib/official-groups"
+import { UGC_TIERS } from "@/lib/ugc"
 
 export const metadata = {
-  title: "Sloe · Semua lamaran kerjamu di satu tempat",
+  title: "Sloe · Menangkan cari kerja, sambil rebahan",
   description:
-    "Screenshot poster lowongan, Sloe yang mencatat perusahaan, posisi, dan tanggal tutupnya. Pengingat deadline, skor kecocokan CV, dan draf surat lamaran. Gratis untuk mulai.",
+    "Screenshot poster lowongan, Sloe yang mencatat perusahaan, posisi, dan tanggal tutupnya. Pengingat deadline, skor kecocokan CV, draf surat lamaran, dan grup loker per fakultas. Gratis untuk mulai.",
 }
 
-/* Tiga hal yang dikerjakan Sloe, masing-masing bagian nyata dari proses melamar. */
-const GROUPS = [
+/* Tiga langkah satu lamaran. Angka XP mengikuti src/app/actions/internships.ts:
+   tambah lowongan +10 XP, status Terkirim +25 XP. Memasang tanggal tidak memberi XP. */
+const RUN = [
+  { t: "Tambah", d: "Tempel link, poster, atau screenshot lowongan. Sloe mengisi perusahaan, posisi, dan tanggal tutupnya.", xp: "+10 XP" },
+  { t: "Pasang tanggal", d: "Satu tanggal tutup, satu pengingat di kalender. Lowongan yang hampir tutup muncul di dashboard.", xp: "Pengingat otomatis" },
+  { t: "Kirim", d: "Cek checklist dan skor kecocokan CV, lalu kirim. Tandai Terkirim dan XP-nya masuk.", xp: "+25 XP" },
+]
+
+const FEATURES = [
   {
-    icon: "ic-upload",
+    art: "/mascot-auth-1.png",
     t: "Simpan lowongan sekali tempel",
-    d: "Tempel link, poster, atau screenshot lowongan. Sloe membaca nama perusahaan, posisi, dan tanggal tutupnya, jadi kamu tidak perlu mengetik ulang.",
-    meta: "Link · poster · screenshot",
+    d: "Sloe membaca poster atau screenshot, jadi kamu tidak perlu mengetik ulang nama perusahaan dan tanggal tutupnya.",
+    chip: "Link · poster · screenshot",
   },
   {
-    icon: "ic-list",
-    t: "Semua lamaran terlihat sekaligus",
-    d: "Setiap lamaran punya status, deadline, dan skor kecocokan dengan CV-mu. Kamu langsung tahu mana yang masih jalan dan mana yang sudah senyap.",
-    meta: "Daftar · status · skor CV",
+    art: "/mascot-ai.png",
+    t: "Skor kecocokan CV",
+    d: "Lihat seberapa nyambung CV-mu dengan tiap lowongan, lengkap dengan kata kunci yang masih kurang.",
+    chip: "1 aksi AI per cek",
   },
   {
-    icon: "ic-ai",
-    t: "Draf surat sudah siap",
-    d: "Sloe menyusun draf surat lamaran dan email ke HR dari CV-mu dan isi lowongannya, lalu checklist mengingatkan apa yang masih kurang sebelum kamu kirim.",
-    meta: "Draf · checklist",
+    art: "/mascot-quest.png",
+    t: "Draf surat dan email HR",
+    d: "Sloe menyusun draf surat lamaran dan email ke HR dari CV-mu dan isi lowongannya. Kamu tinggal merapikan.",
+    chip: "Dari CV-mu sendiri",
   },
 ]
 
-const STEPS = [
-  { t: "Tambah lowongan", d: "Tempel link atau screenshot. Sisanya Sloe isi." },
-  { t: "Pasang tanggal tutup", d: "Satu tanggal, satu pengingat yang tidak terlewat." },
-  { t: "Kirim lamaran", d: "Cek checklist dan skor CV, lalu kirim." },
+/* Lencana nyata dari src/lib/achievements.ts (nama sama dengan di aplikasi). */
+const BADGES = [
+  { art: "/icon-xp.png", t: "First Application", d: "Kirim lamaran pertamamu", lock: false },
+  { art: "/icon-streak.png", t: "7 Day Streak", d: "Aktif 7 hari berturut-turut", lock: false },
+  { art: "/mascot-streak.png", t: "Interview Star", d: "Sampai tahap wawancara", lock: false },
+  { art: "/mascot-confirm.png", t: "Offer Getter", d: "Terus main untuk membukanya", lock: true },
 ]
 
-/* Jawaban untuk keberatan yang paling sering muncul sebelum orang mendaftar:
-   data CV disimpan di mana, bisa dihapus atau tidak, dan bagaimana kalau tidak
-   cocok. Isinya harus selalu sama dengan /privacy dan /refund. */
 const TRUST = [
   {
-    icon: "ic-lock",
     t: "Datamu milikmu",
-    d: "CV dan daftar lamaranmu hanya bisa dibuka dari akunmu, dikirim lewat koneksi terenkripsi. Kami tidak menjual datamu dan tidak memakainya untuk iklan.",
+    d: "CV dan daftar lamaranmu hanya bisa dibuka dari akunmu, lewat koneksi terenkripsi. Kami tidak menjual datamu dan tidak memakainya untuk iklan.",
     href: "/privacy",
     link: "Baca kebijakan privasi",
   },
   {
-    icon: "ic-close",
     t: "Hapus kapan saja",
     d: "Akun bisa dihapus sendiri dari Settings. Profil, CV, lamaran, dan riwayat AI ikut terhapus permanen.",
     href: "/privacy",
     link: "Cara penghapusan data",
   },
   {
-    icon: "ic-check",
     t: "Gratis dulu, bayar kalau perlu",
-    d: "Paket gratis tidak butuh kartu. Paket berbayar tidak diperpanjang otomatis, dan bisa direfund dalam 14 hari selama aksi AI yang terpakai masih di bawah 10.",
+    d: "Paket gratis tidak butuh kartu. Paket berbayar tidak diperpanjang otomatis dan bisa direfund dalam 14 hari selama aksi AI yang terpakai masih di bawah 10.",
     href: "/refund",
     link: "Lihat kebijakan refund",
   },
 ]
 
-/* Isi pratinjau daftar lamaran di hero. Semua perusahaan, posisi, tempat, dan
-   tanggal di sini dikarang: brief 25 Nov 2026 melarang lowongan asli di halaman
-   publik. Campuran jenis kerja, karena Sloe bukan aplikasi khusus magang. */
-const DUMMY = {
-  head: { title: "Lamaran", meta: "3 aktif · 1 tutup minggu ini" },
-  rows: [
-    {
-      company: "Kiranawala Studio",
-      role: "Social Media Specialist",
-      meta: "Bandung · Hybrid · Penuh waktu",
-      pct: 25,
-      status: "Draf",
-      tone: "iq-lp__prow-status--warn",
-    },
-    {
-      company: "Arunika Labs",
-      role: "Data Analyst Intern",
-      meta: "Jakarta · On-site · 6 bulan",
-      pct: 75,
-      status: "Terkirim",
-      tone: "iq-lp__prow-status--accent",
-    },
-    {
-      company: "Bayu Ventures",
-      role: "Product Associate",
-      meta: "Remote · Kontrak",
-      pct: 0,
-      status: "Disimpan",
-      tone: "iq-lp__prow-status--quiet",
-    },
-  ],
-  foot: { left: "Baru saja disinkronkan", right: "Urut tanggal tutup" },
-}
+const FAQ = [
+  {
+    q: "Siapa Momo?",
+    a: "Pemandumu di Sloe. Kukang yang sangat santai, dengan rencana yang sangat rapi untuk membantumu dapat kerja.",
+  },
+  {
+    q: "Sloe benar-benar gratis?",
+    a: "Ya. Paket Free memberi 3 aksi AI dan 3 baca poster otomatis per hari, terisi lagi pukul 00.00 WIB. Daftar lamaran, kalender, dan checklist tidak dibatasi. Tidak perlu kartu.",
+  },
+  {
+    q: "Apakah Sloe khusus magang?",
+    a: "Tidak. Kamu bisa mencatat lowongan penuh waktu, paruh waktu, kontrak, remote, maupun magang.",
+  },
+  {
+    q: "Bagaimana cara gabung grup loker?",
+    a: "Masuk ke akunmu, buka menu Grup, lalu ketik kodenya, misalnya SLOEFT. Akun Free bisa menyimpan 10 lowongan grup ke tracker setiap hari.",
+  },
+  {
+    q: "Apa bedanya Free, Plus, dan Pro?",
+    a: "Tracker-nya sama. Plus (Rp19.900 per bulan) memberi 100 aksi AI dan Pro (Rp39.900 per bulan) memberi 300 aksi AI, plus batas grup yang lebih besar. Tanpa perpanjangan otomatis.",
+  },
+]
 
 function Stars({ n }: { n: number }) {
   const r = Math.max(0, Math.min(5, Math.round(n)))
   return (
-    <span className="iq-stars-row" aria-label={r + " dari 5"}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <Icon key={i} name="ic-star" className={"ic ic-16" + (i <= r ? " ic--fill" : "")} />
-      ))}
+    <span className="slp-stars" aria-label={r + " dari 5 bintang"}>
+      {"★".repeat(r)}
+      {"☆".repeat(5 - r)}
     </span>
   )
 }
@@ -118,7 +113,7 @@ export default async function Landing() {
     data: { user },
   } = await supabase.auth.getUser()
 
-  // Public lists are cached and shared between visitors (see lib/public-data).
+  // Daftar publik di-cache dan dibagi antarpengunjung (lib/public-data).
   const [list, rawCount] = await Promise.all([getPublicTestimonials(), getPublicUserCount()])
   const avg = list.length ? list.reduce((s, t) => s + (t.rating || 0), 0) / list.length : 0
   const userCount = rawCount !== null && rawCount >= MIN_PUBLIC_USER_COUNT ? rawCount : null
@@ -134,265 +129,299 @@ export default async function Landing() {
     myTestimonial = (mine as { display_name: string; rating: number; body: string } | null) ?? null
   }
 
+  const start = user ? "/dashboard" : "/login?mode=signup"
+  const claimHref = user ? "/profile#campaign" : "/login?mode=signup&next=" + encodeURIComponent("/profile#campaign")
+
   return (
-    <main className="iq-lp">
-      <div className="iq-lp__panel">
-        <nav className="iq-lp__nav">
-          <Link className="iq-lp__wordmark" href="/">
-            Sloe
-          </Link>
-          <div className="iq-lp__navlinks">
-            <a href="#features">Fitur</a>
-            <Link href="/pricing">Harga</Link>
-            <a href="#reviews">Ulasan</a>
-          </div>
-          <div className="iq-lp__navactions">
-            {user ? (
-              <Link className="iq-btn iq-btn--primary iq-btn--sm" href="/dashboard">
-                Buka dashboard
-              </Link>
-            ) : (
-              <>
-                <Link className="iq-lp__login" href="/login">
-                  Masuk
-                </Link>
-                <Link className="iq-btn iq-btn--primary iq-btn--sm" href="/login?mode=signup">
-                  Daftar gratis
-                </Link>
-              </>
-            )}
-          </div>
-        </nav>
+    <main className="slp" id="slp-home">
+      <PublicMotion rootId="slp-home" />
 
-        <div className="iq-lp__hero">
-          <div className="iq-lp__herotext">
-            <p className="iq-lp__eyebrow">Untuk pencari kerja, fresh graduate, dan mahasiswa</p>
-            <h1 className="iq-lp__title">
-              Semua lamaran, deadline, dan draf surat di{" "}
-              <span className="iq-lp__inline">
-                <Icon name="ic-pin" className="ic ic-20" />
-                satu tempat
-              </span>
-            </h1>
-            <p className="iq-lp__sub">
-              Screenshot poster lowongan, Sloe yang mencatat. Posisi, perusahaan, dan tanggal tutupnya masuk ke satu daftar
-              yang rapi, lengkap dengan pengingat sebelum deadline lewat.
-            </p>
-            <div className="iq-lp__cta">
-              <Link className="iq-btn iq-btn--primary" href={user ? "/dashboard" : "/login?mode=signup"}>
-                {user ? "Buka dashboard" : "Buat akun gratis"}
-              </Link>
-              <a className="iq-btn iq-btn--ghost" href="#features">
-                Lihat cara kerjanya
-              </a>
-            </div>
-            {userCount !== null && (
-              <p className="iq-lp__usercount">
-                <span className="iq-lp__livedot" aria-hidden="true" />
-                <b>{userCount.toLocaleString("id-ID")}</b>
-                <span>orang sudah menyimpan lamarannya di Sloe</span>
+      <header className="slp-hero" data-bg="#ffe9f7" data-bg-dark="#1c1229">
+        <div className="slp-wrap">
+          <PublicNav loggedIn={!!user} current="home" />
+          <div className="slp-hgrid">
+            <div data-rv>
+              <span className="slp-tag">Cari kerja, sekarang pakai XP</span>
+              <h1>Menangkan cari kerja. Sambil rebahan.</h1>
+              <p className="slp-hero__sub">
+                Simpan lowongan dari screenshot, pasang tanggal tutup, kirim lamaran, dan kumpulkan XP di tiap langkah. Momo
+                yang mengurus bagian membosankannya. Gratis 3 aksi AI per hari, tanpa kartu.
               </p>
-            )}
-            <p className="iq-lp__fineprint">Gratis untuk mulai · 3 aksi AI per hari · Tanpa kartu</p>
-          </div>
-
-          <div className="iq-lp__desk">
-            <MascotLottie
-              src="/sloth-beanbag.json"
-              fallback="/mascot-hero.png"
-              fluid
-              ratio={1.35}
-              size={620}
-              loop
-              className="iq-lp__sceneimg"
-            />
-          </div>
-
-          {/* Pratinjau daftar lamaran: baris lowongan + status, isinya data
-              dummy. Tombol tidak ada di sini, jadi tidak ada aksi mati. */}
-          <div className="iq-lp__previewwrap">
-            <div className="iq-lp__preview">
-              <div className="iq-lp__preview-head">
-                <span>{DUMMY.head.title}</span>
-                <span className="iq-lp__mono">{DUMMY.head.meta}</span>
+              <div className="slp-row">
+                <Link className="slp-btn slp-btn--light" href={start}>
+                  {user ? "Buka dashboard" : "Mulai gratis"}
+                </Link>
+                <a className="slp-btn slp-btn--soft" href="#momo">
+                  Kenalan sama Momo
+                </a>
               </div>
-              {DUMMY.rows.map((r) => (
-                <div key={r.company} className="iq-lp__prow">
-                  <span className="iq-lp__plogo" aria-hidden="true">
-                    {r.company
-                      .split(" ")
-                      .map((w) => w[0])
-                      .join("")
-                      .slice(0, 2)}
-                  </span>
-                  <div>
-                    <div className="iq-lp__prow-role">{r.role}</div>
-                    <div className="iq-lp__prow-company">
-                      {r.company} · {r.meta}
-                    </div>
-                    <div className="iq-lp__prow-bar">
-                      <i style={csx("width:" + r.pct + "%")} />
-                    </div>
-                  </div>
-                  <span className={"iq-lp__prow-status " + r.tone}>{r.status}</span>
-                </div>
-              ))}
-              <div className="iq-lp__preview-foot">
-                <span>{DUMMY.foot.left}</span>
-                <span>{DUMMY.foot.right}</span>
+              {userCount !== null && (
+                <p className="slp-proof">
+                  <b>{userCount.toLocaleString("id-ID")}</b> orang sudah punya akun Sloe
+                </p>
+              )}
+            </div>
+            <div className="slp-stage" data-rv>
+              <div className="slp-stage__momo">
+                <MascotLottie
+                  src="/sloth-beanbag.json"
+                  fallback="/mascot-hero.png"
+                  fluid
+                  ratio={1.35}
+                  size={560}
+                  loop
+                />
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="iq-lp__wrap">
-        <div className="iq-lp__stats">
-          <div className="iq-lp__stat iq-lp__stat--accent">
-            <span className="iq-lp__statkicker">Paket gratis</span>
-            <span className="iq-lp__statnum">3</span>
-            <span className="iq-lp__statlabel">aksi AI per hari, gratis</span>
-            <span className="iq-lp__statpill">Tanpa kartu</span>
+      <section className="slp-sec" id="cara-kerja" data-bg="#fff6e8" data-bg-dark="#1d1426">
+        <div className="slp-wrap">
+          <div className="slp-sh" data-rv>
+            <h2>Satu lamaran, tiga langkah</h2>
+            <p>Setiap lamaran adalah satu putaran pendek. Selesaikan langkahnya, kumpulkan XP-nya.</p>
           </div>
-          {userCount === null ? (
-            <div className="iq-lp__stat iq-lp__stat--quote">
-              <span className="iq-lp__statkicker">Apa itu Sloe</span>
-              <p className="iq-lp__statquote">
-                Satu daftar yang tenang untuk lowongan, tanggal tutup, dan draf surat yang biasanya tercecer di lima tempat.
-              </p>
-            </div>
-          ) : (
-            <div className="iq-lp__stat iq-lp__stat--live">
-              <span className="iq-lp__statkicker">Langsung dari database</span>
-              <span className="iq-lp__statnum">{userCount.toLocaleString("id-ID")}</span>
-              <span className="iq-lp__statlabel">orang punya akun Sloe saat ini</span>
-              <span className="iq-lp__statpill">Dihitung, bukan perkiraan</span>
-            </div>
-          )}
-          <div className="iq-lp__stat iq-lp__stat--tint">
-            <span className="iq-lp__statkicker">Tiga langkah</span>
-            <span className="iq-lp__statnum">3</span>
-            <span className="iq-lp__statlabel">dari lowongan tersimpan sampai lamaran terkirim</span>
-            <span className="iq-lp__statpill iq-lp__statpill--dark">Simpan · jadwal · kirim</span>
-          </div>
-        </div>
-
-        <section className="iq-lp__sec" id="features">
-          <div className="iq-lp__sechead">
-            <h2 className="iq-lp__h2">Yang Sloe catat untukmu</h2>
-            <p className="iq-lp__lead">
-              Tiga hal yang biasanya tersebar di lima tempat: galeri HP, chat ke diri sendiri, kalender, folder email, dan
-              draf surat yang belum selesai.
-            </p>
-          </div>
-          <div className="iq-lp__groups">
-            {GROUPS.map((g) => (
-              <div key={g.t} className="iq-lp__group">
-                <div className="iq-lp__group-top">
-                  <Icon name={g.icon} className="ic ic-18" />
-                </div>
-                <h3>{g.t}</h3>
-                <p>{g.d}</p>
-                <div className="iq-lp__group-meta">{g.meta}</div>
-              </div>
-            ))}
-          </div>
-          <div className="iq-lp__steps">
-            {STEPS.map((s, i) => (
-              <div key={s.t} className="iq-lp__step">
-                <div className="iq-lp__num iq-lp__mono">{i + 1}</div>
+          <div className="slp-runs">
+            {RUN.map((s, i) => (
+              <div key={s.t} className="slp-step" data-rv>
+                <div className={"slp-step__node slp-step__node--" + (i + 1)}>{i + 1}</div>
                 <h3>{s.t}</h3>
                 <p>{s.d}</p>
+                <span className="slp-xp">{s.xp}</span>
               </div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="iq-lp__sec" id="trust">
-          <div className="iq-lp__sechead">
-            <h2 className="iq-lp__h2">Datamu aman, keputusan tetap di tanganmu</h2>
-            <p className="iq-lp__lead">Tiga pertanyaan yang paling sering ditanyakan sebelum orang mengunggah CV-nya.</p>
+      <section className="slp-sec" id="fitur" data-bg="#f3e6ff" data-bg-dark="#1b1430">
+        <div className="slp-wrap">
+          <div className="slp-sh" data-rv>
+            <h2>Yang Momo kerjakan untukmu</h2>
+            <p>Hal-hal yang biasanya tersebar di galeri HP, chat ke diri sendiri, kalender, dan folder email.</p>
           </div>
-          <div className="iq-lp__groups">
-            {TRUST.map((g) => (
-              <div key={g.t} className="iq-lp__group">
-                <div className="iq-lp__group-top">
-                  <Icon name={g.icon} className="ic ic-18" />
+          <div className="slp-cards">
+            {FEATURES.map((f) => (
+              <article key={f.t} className="slp-card" data-rv>
+                <div className="slp-card__ic">
+                  <svg className="slp-card__rings" viewBox="0 0 200 170" aria-hidden="true">
+                    <ellipse cx="100" cy="85" rx="82" ry="58" transform="rotate(-18 100 85)" />
+                    <ellipse cx="100" cy="85" rx="68" ry="48" transform="rotate(14 100 85)" />
+                    <ellipse cx="100" cy="85" rx="54" ry="42" transform="rotate(-44 100 85)" />
+                  </svg>
+                  <div className="slp-card__art">
+                    <Mascot src={f.art} fluid alt="" />
+                  </div>
                 </div>
+                <h3>{f.t}</h3>
+                <p>{f.d}</p>
+                <span className="slp-chip">{f.chip}</span>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="slp-sec" id="grup" data-bg="#e6f1ff" data-bg-dark="#131a2c">
+        <div className="slp-wrap slp-split">
+          <div data-rv>
+            <span className="slp-tag slp-tag--blue">Baru</span>
+            <h2>Grup loker sejurusan, tinggal masukkan kode</h2>
+            <p>
+              Tim Sloe mengumpulkan lowongan entry level dari LinkedIn ke grup per fakultas. Bisa difilter per jurusan dan jenis
+              perusahaan, lalu simpan yang cocok ke tracker-mu. Gabung gratis.
+            </p>
+            <p className="slp-note">Akun Free bisa menyimpan 10 lowongan grup ke tracker setiap hari.</p>
+          </div>
+          <div className="slp-codes">
+            {OFFICIAL_GROUPS.map((g) => (
+              <Link key={g.code} className="slp-code" href={groupJoinPath(g.code)} data-rv>
+                <span className="slp-code__kode">{g.code}</span>
+                <span className="slp-code__txt">
+                  <b>{g.name}</b>
+                  <span>{g.majors}</span>
+                </span>
+                <span className="slp-code__go" aria-hidden="true">
+                  ↗
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="slp-sec" id="kampanye" data-bg="#fff4cf" data-bg-dark="#221a16">
+        <div className="slp-wrap">
+          <div className="slp-campaign">
+            <div data-rv>
+              <span className="slp-tag">Kampanye kreator</span>
+              <h2 className="slp-h2big">
+                Posting soal Sloe, dapat Premium gratis
+              </h2>
+              <ul className="slp-rules">
+                <li>Bikin video, foto, atau thread jujur soal pakai Sloe di TikTok, Instagram, X, Threads, atau YouTube.</li>
+                <li>Sebut atau tag Sloe di postinganmu, dan biarkan postingannya tetap publik.</li>
+                <li>Begitu views-nya tembus target, klaim hadiahnya dari menu Profile.</li>
+                <li>Naik tingkat? Klaim lagi, kamu dapat selisih harinya.</li>
+              </ul>
+            </div>
+            <div data-rv>
+              <div className="slp-campaign__art">
+                <Mascot src="/mascot-success.png" fluid alt="" />
+              </div>
+            </div>
+          </div>
+          <div className="slp-tiers">
+            {UGC_TIERS.map((t) => (
+              <div key={t.id} className="slp-tier" data-rv>
+                <b>{t.minViews >= 1000 ? t.minViews / 1000 + " rb" : t.minViews}</b>
+                <small>views</small>
+                <span>{t.reward}</span>
+              </div>
+            ))}
+          </div>
+          <div className="slp-row" data-rv>
+            <Link className="slp-btn" href={claimHref}>
+              {user ? "Klaim di Profile" : "Daftar, lalu klaim"}
+            </Link>
+            <span className="slp-note">Setiap klaim ditinjau tim Sloe dalam 1 sampai 2 hari kerja.</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="slp-sec" data-bg="#e6f1ff" data-bg-dark="#151a2e">
+        <div className="slp-wrap">
+          <div className="slp-sh" data-rv>
+            <h2>Rak lencana</h2>
+            <p>Kumpulkan semuanya. Iya, yang terakhir juga.</p>
+          </div>
+          <div className="slp-shelf">
+            {BADGES.map((b) => (
+              <div key={b.t} className={"slp-bdg" + (b.lock ? " slp-bdg--lock" : "")} data-rv>
+                <div className="slp-bdg__art">
+                  <Mascot src={b.art} fluid alt="" />
+                </div>
+                <h3>{b.t}</h3>
+                <p>{b.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="slp-sec" id="momo" data-bg="#fff4cf" data-bg-dark="#211a1a">
+        <div className="slp-wrap slp-split">
+          <div data-rv>
+            <span className="slp-tag slp-tag--blue">Pemandumu</span>
+            <h2>Kenalan sama Momo</h2>
+            <p>
+              Momo adalah kukang yang sudah lama tinggal di kota. Berita soal susahnya cari kerja bikin dia gemas, jadi dia turun
+              tangan. Otaknya tajam, tenaganya hemat, tidak ada gerakan yang terbuang. Dia membuat jalan pintas supaya kamu bisa
+              menang tanpa banyak angkat jari.
+            </p>
+            <span className="slp-quote">Malas yang disengaja.</span>
+          </div>
+          <div className="slp-tiles">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className={"slp-tile slp-tile--" + n} data-rv>
+                <Mascot src={"/momoface" + n + ".png"} fluid alt="" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="slp-sec" id="aman" data-bg="#f3e6ff" data-bg-dark="#1b1430">
+        <div className="slp-wrap">
+          <div className="slp-sh" data-rv>
+            <h2>Datamu aman, keputusan tetap di tanganmu</h2>
+            <p>Tiga pertanyaan yang paling sering muncul sebelum orang mengunggah CV-nya.</p>
+          </div>
+          <div className="slp-cards">
+            {TRUST.map((g) => (
+              <div key={g.t} className="slp-mini" data-rv>
                 <h3>{g.t}</h3>
                 <p>{g.d}</p>
-                <Link className="iq-lp__group-meta" href={g.href}>
-                  {g.link}
-                </Link>
+                <Link href={g.href}>{g.link}</Link>
               </div>
             ))}
           </div>
-        </section>
-
-        <section className="iq-lp__sec" id="reviews">
-          <div className="iq-lp__sechead">
-            <h2 className="iq-lp__h2">Kata mereka</h2>
-            <p className="iq-lp__lead">Ulasan dari orang yang memakai Sloe selama mencari kerja.</p>
-          </div>
-          {list.length > 0 && (
-            <div className="iq-tm__summary">
-              <span className="iq-tm__avg iq-lp__mono">{avg.toFixed(1)}</span>
-              <span className="iq-tm__avgstars">
-                <Stars n={avg} />
-              </span>
-              <span className="muted">{list.length} ulasan</span>
-            </div>
-          )}
-          {list.length > 0 ? (
-            <div className="iq-tm__grid">
-              {list.map((t) => (
-                <div key={t.id} className="iq-tm__card">
-                  <div className="iq-tm__stars">
-                    <Stars n={t.rating} />
-                  </div>
-                  <p className="iq-tm__body">{t.body}</p>
-                  <div className="iq-tm__by">— {t.display_name}</div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="iq-lp__lead" style={csx("margin-bottom:22px")}>
-              Belum ada ulasan. Jadilah yang pertama menceritakan pengalamanmu.
-            </p>
-          )}
-          <div className="iq-tm__formwrap iq-lp__formrow">
-            <TestimonialForm loggedIn={!!user} defaultName={myName} existing={myTestimonial} />
-            <p className="iq-lp__tmnote">
-              Ulasan tampil untuk umum. Hanya nama pena yang kamu pilih yang muncul di samping tulisanmu, dan ulasanmu bisa
-              diubah kapan saja.
-            </p>
-          </div>
-        </section>
-
-        <section className="iq-lp__cta-band">
-          <div className="iq-lp__cta-bandtext">
-            <h2>Mulai dari lowongan yang sudah kamu simpan</h2>
-            <p>Bawa screenshot, link, dan catatanmu. Sloe merapikannya jadi daftar yang bisa langsung kamu kerjakan.</p>
-            <div className="iq-lp__cta">
-              <Link className="iq-btn iq-btn--primary" href={user ? "/dashboard" : "/login?mode=signup"}>
-                {user ? "Buka dashboard" : "Buat akun gratis"}
-              </Link>
-              <Link className="iq-btn iq-btn--ghost iq-lp__bandghost" href="/pricing">
-                Lihat paket
-              </Link>
-            </div>
-          </div>
-          <div className="iq-lp__note iq-lp__note--band">
-            <span className="iq-lp__note-num">3</span>
-            <span className="iq-lp__note-label">aksi AI per hari, gratis</span>
-          </div>
-        </section>
-
-        <div className="iq-lp__foot">
-          Sloe · Untuk semua pencari kerja · <Link href="/pricing">Harga</Link> · <Link href="/terms">Syarat</Link> ·{" "}
-          <Link href="/privacy">Privasi</Link> · <Link href="/refund">Refund</Link> ·{" "}
-          <a href="mailto:support@sloe.my.id">support@sloe.my.id</a>
         </div>
+      </section>
+
+      <section className="slp-sec" id="ulasan" data-bg="#fff6e8" data-bg-dark="#1d1426">
+        <div className="slp-wrap">
+          <div className="slp-sh" data-rv>
+            <h2>Kata mereka</h2>
+            <p>Ulasan dari orang yang memakai Sloe selama mencari kerja.</p>
+          </div>
+          {list.length > 0 ? (
+            <>
+              <div className="slp-avg" data-rv>
+                <b>{avg.toFixed(1)}</b>
+                <Stars n={avg} />
+                <span>{list.length} ulasan</span>
+              </div>
+              <div className="slp-reviews">
+                {list.map((t) => (
+                  <div key={t.id} className="slp-review" data-rv>
+                    <Stars n={t.rating} />
+                    <p>{t.body}</p>
+                    <small>{t.display_name}</small>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="slp-note">Belum ada ulasan. Jadilah yang pertama menceritakan pengalamanmu.</p>
+          )}
+          <div className="slp-formcard" data-rv>
+            <TestimonialForm loggedIn={!!user} defaultName={myName} existing={myTestimonial} />
+            <p className="slp-formcard__note">
+              Ulasan tampil untuk umum. Hanya nama pena yang kamu pilih yang muncul, dan ulasanmu bisa diubah kapan saja.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="slp-sec" id="faq" data-bg="#e8f9ee" data-bg-dark="#13221b">
+        <div className="slp-wrap slp-fgrid">
+          <div data-rv>
+            <h2>Pertanyaan yang sering muncul</h2>
+            <div className="slp-fgrid__momo">
+              <Mascot src="/mascot-confirm.png" fluid alt="" />
+            </div>
+          </div>
+          <div className="slp-qa">
+            {FAQ.map((f, i) => (
+              <details key={f.q} open={i === 0} data-rv>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="slp-end" data-bg="#ffe6f6" data-bg-dark="#1f1129">
+        <div className="slp-end__peek" data-rv>
+          <Mascot src="/welcomee.png" fluid alt="" />
+        </div>
+        <div className="slp-end__card" data-rv>
+          <h2>Lamaran pertamamu sudah menunggu.</h2>
+          <p>Gratis untuk mulai. Momo sudah menyisakan tempat di beanbag untukmu.</p>
+          <div className="slp-ends">
+            <Link className="slp-btn" href={start}>
+              {user ? "Buka dashboard" : "Mulai gratis"}
+            </Link>
+            <Link className="slp-btn slp-btn--tint" href="/pricing">
+              Lihat paket
+            </Link>
+          </div>
+        </div>
+        <PublicFooter />
       </div>
     </main>
   )

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { getAuthUser } from "@/lib/supabase/user"
 import { Momo } from "@/components/Momo"
 import { MomoFace } from "@/components/MascotAvatar"
 import { isMascot, moodOf } from "@/lib/mascot"
@@ -12,6 +13,8 @@ import { StreakCelebration } from "@/components/StreakCelebration"
 import { csx } from "@/lib/csx"
 import { readQuota } from "@/lib/quota"
 import { syncUserPasses } from "@/lib/pass-settle"
+import { isConfigured } from "@/lib/midtrans"
+import { PLAN_PRICE, discountPrice, prorataCharge } from "@/lib/plans"
 
 export const dynamic = "force-dynamic"
 
@@ -31,29 +34,26 @@ function safeName(url: string | null | undefined, prefix: RegExp): string | null
 
 export default async function ProfilePage() {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) redirect("/login")
   // Activate any settled-but-unnotified Midtrans order before reading the plan.
   await syncUserPasses(user.id)
   // Klaim kampanye UGC milik sendiri (RLS select-own + scope user_id). Kosong kalau tabelnya belum ada.
-  const { data: ugcRows } = await supabase
-    .from("ugc_claims")
-    .select("id, platform, post_url, claimed_tier, status, granted_tier, review_note, created_at")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(10)
+  // Bacaan yang tidak saling bergantung dijalankan bersamaan.
+  const [{ data: ugcRows }, { data: profile }, quota, { count: applied }] = await Promise.all([
+    // Klaim kampanye UGC milik sendiri (RLS select-own + scope user_id).
+    supabase
+      .from("ugc_claims")
+      .select("id, platform, post_url, claimed_tier, status, granted_tier, review_note, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(10),
+    supabase.from("profiles").select("full_name, email, level, xp, streak_count, avatar_url").eq("id", user.id).single(),
+    // AI actions actually available: monthly allowance + purchased top-up actions.
+    readQuota(supabase, user.id),
+    supabase.from("internships").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+  ])
   const ugcClaims = (ugcRows ?? []) as UgcClaimRow[]
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, email, level, xp, streak_count, avatar_url")
-    .eq("id", user.id)
-    .single()
-  // AI actions actually available: monthly allowance + purchased top-up actions.
-  const quota = await readQuota(supabase, user.id)
-  const { count: applied } = await supabase
-    .from("internships").select("id", { count: "exact", head: true }).eq("user_id", user.id)
 
   // CV & interests fetched separately so the page still works if a column is missing.
   let extra: { cv_url: string | null; cv_text: string | null; interests: string | null } | null = null
@@ -80,6 +80,16 @@ export default async function ProfilePage() {
     const { data } = await supabase.from("profiles").select("discount_percent").eq("id", user.id).single()
     discountPercent = Math.min(100, Math.max(0, Math.round(Number((data as any)?.discount_percent ?? 0) || 0)))
   } catch {}
+  // Harga yang ditampilkan di opsi "Tingkatkan paket" Profile: sama persis dengan
+  // createCheckout (diskon akun, selisih prorata Plus ke Pro). Server tetap yang menagih.
+  const upgrade = {
+    checkoutLive: isConfigured(),
+    plus: discountPrice(PLAN_PRICE.plus, discountPercent),
+    pro:
+      plan === "plus" && quota.planEndsAt
+        ? discountPrice(prorataCharge("plus", "pro", quota.planEndsAt), discountPercent)
+        : discountPrice(PLAN_PRICE.pro, discountPercent),
+  }
 
   const level = profile?.level ?? 1
   const xp = profile?.xp ?? 0
@@ -120,7 +130,7 @@ export default async function ProfilePage() {
             <div className="iq-field"><span className="iq-field__k">Email</span><span className="iq-field__v">{profile?.email || user?.email}</span></div>
             <div className="iq-field"><span className="iq-field__k">Level</span><span className="iq-field__v">{level}</span></div>
           </div>
-          <SubscriptionCard plan={plan} planEndsAt={quota.planEndsAt} discountPercent={discountPercent} credits={quota.credits} dailyLeft={quota.dailyAiLeft} />
+          <SubscriptionCard plan={plan} planEndsAt={quota.planEndsAt} discountPercent={discountPercent} credits={quota.credits} dailyLeft={quota.dailyAiLeft} upgrade={upgrade} />
           <UgcCampaignCard claims={ugcClaims} />
           <ProfileExtras hasCv={hasCv} cvName={cvName} interests={extra?.interests ?? null} hasPortfolio={hasPortfolio} portfolioName={portfolioName} avatarUrl={profile?.avatar_url ?? null} plan={plan} />
           <div className="iq-card iq-card__pad iq-mobile-only">

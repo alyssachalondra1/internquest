@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Icon } from "@/components/Icons"
 import { AiErrorState } from "@/components/AiErrorState"
 import { csx } from "@/lib/csx"
+import { LoadingTips } from "@/components/LoadingTips"
 
 type Rec = { type: string; title: string; detail: string }
 
@@ -118,6 +119,7 @@ export function MatchCard({
           <button className="iq-btn iq-btn--blue iq-btn--block iq-btn--sm mt-4" onClick={run} disabled={loading}>
             <Icon name="ic-ai" className="ic ic-16" /> {loading ? "Analyzing…" : score === null ? "Check match & tips" : "Recalculate"}
           </button>
+          <LoadingTips active={loading} compact />
         </>
       )}
     </div>

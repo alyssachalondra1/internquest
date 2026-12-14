@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { getAuthUser } from "@/lib/supabase/user"
 import { HeroMascot } from "@/components/HeroMascot"
 import { MascotLottie } from "@/components/MascotLottie"
 import { MomoFace } from "@/components/MascotAvatar"
@@ -25,9 +26,7 @@ export const dynamic = "force-dynamic"
 
 export default async function DashboardPage() {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   // Layout and page render in parallel, so this page must guard too, not rely on AppLayout's redirect.
   if (!user) redirect("/login")
 
@@ -113,11 +112,6 @@ export default async function DashboardPage() {
               <b>{closingSoon.company_name}</b> closes {closingDays === 0 ? "today" : `in ${closingDays} day${closingDays === 1 ? "" : "s"}`}.{" "}
               <Link href={"/internships/" + closingSoon.id}>Check your CV match score before you send it</Link>
               {quota.plan === "free" ? " (1 AI action)." : "."}
-            </p>
-          )}
-          {quota.plan === "free" && (
-            <p className="mt-2 iq-justify">
-              Mau Sloe Plus gratis? <Link href="/profile#campaign">Posting soal Sloe di TikTok, IG, atau X</Link>, tembus 2.000 views, dapat 1 bulan Plus.
             </p>
           )}
         </div>

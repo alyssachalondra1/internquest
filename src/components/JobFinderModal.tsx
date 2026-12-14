@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icons"
 import { csx } from "@/lib/csx"
 import { searchJobs, importFoundJobs } from "@/app/actions/jobs"
 import { COMPANY_TYPES, FIELDS, LEVELS, type CompanyType, type FoundJob } from "@/lib/jobfind"
+import { LoadingTips } from "@/components/LoadingTips"
 
 /* AI Job Finder (BETA): pick filters, search the live web, then keep only what
    you want. Built from the same modal and form classes the rest of the app uses,
@@ -216,6 +217,7 @@ export function JobFinderModal({ open, onClose }: { open: boolean; onClose: () =
           <button className="iq-btn iq-btn--primary iq-btn--block" onClick={run} disabled={busy}>
             <Icon name="ic-ai" className="ic ic-18" /> {busy ? "Searching live openings..." : "Find openings"}
           </button>
+          <LoadingTips active={busy} compact />
 
           {error && (
             <p style={csx("color:var(--red-text);margin-top:12px;font-size:13px")}>{error}</p>

@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
+import { getAuthUser } from "@/lib/supabase/user"
 import { CompanyLogo } from "@/components/CompanyLogo"
 import { HeroMascot } from "@/components/HeroMascot"
 import { Icon } from "@/components/Icons"
@@ -28,9 +29,7 @@ const STEP_BY_STATUS: Record<string, number> = {
 export default async function DetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) redirect("/login")
 
   // Fetch the internship, profile CV flag, and checklist in parallel so opening
