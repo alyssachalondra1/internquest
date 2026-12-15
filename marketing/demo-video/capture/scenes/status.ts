@@ -11,8 +11,8 @@ const scene: Scene = {
     await a.pause(800)
     await a.scroll(a.mobile ? 500 : 300, 1200)
     await a.scroll(-(a.mobile ? 500 : 300), 900)
-    // Interview tab, then the Gojek card.
-    await a.press(page.locator(".iq-tab").filter({ hasText: a.T("Interview") }).first(), 900)
+    // All tab (the list only has Active and All), then the Gojek card at Interview.
+    await a.press(page.locator(".iq-tab").filter({ hasText: a.T("All") }).first(), 900)
     await a.press(page.locator(".iq-icard").filter({ hasText: "Gojek" }).first(), 300)
     await page.waitForURL(/\/internships\//, { timeout: 60000, waitUntil: "domcontentloaded" })
     await page.waitForLoadState("networkidle").catch(() => {})

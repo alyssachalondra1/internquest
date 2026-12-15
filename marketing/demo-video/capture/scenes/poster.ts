@@ -14,7 +14,7 @@ const scene: Scene = {
     await a.press(page.locator(".iq-method").first(), 100)
     await (await chooser).setFiles(path.join(import.meta.dirname, "..", "assets", "poster.png"))
     // AI reads the poster: shown fast.
-    await a.fast(() => page.getByText(T("Confirm the details")).first().waitFor({ timeout: 120000 }))
+    await a.fast(() => page.getByText(new RegExp(T("Review & Save") + "|" + T("Confirm the details"))).first().waitFor({ timeout: 120000 }))
     await a.pause(1500)
     await a.scroll(a.mobile ? 520 : 300, 1200, ".iq-modal")
     await a.pause(800)
