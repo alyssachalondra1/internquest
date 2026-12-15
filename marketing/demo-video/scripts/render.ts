@@ -29,8 +29,13 @@ const only = (arg("only") || "").split(",").map((s) => s.trim()).filter(Boolean)
 const variants = (arg("variants") || "combo,phone,laptop,raw").split(",").map((s) => s.trim())
 const bg = arg("bg") || "pastel"
 const pointer = arg("pointer") !== "off"
-/* Parallel frames. Lower it (--concurrency 1) if the machine runs out of memory. */
-const concurrency = Number(arg("concurrency")) || null
+/* Parallel frames. Every frame pulls two full-resolution videos (about 12 MB and 24 MB a
+   frame), so few threads with a big frame cache is faster and steadier than many. */
+const concurrency = Number(arg("concurrency")) || 2
+/* Remotion's video frame cache. Too small and frames are dropped before they are used:
+   "No frame found at position". Half the free memory, between 1.5 and 6 GB. */
+const GB = 1024 ** 3
+const cacheBytes = Math.round(Math.min(6 * GB, Math.max(1.5 * GB, os.freemem() * 0.5)))
 const frameRange = arg("frames") ? (arg("frames")!.split("-").map(Number) as [number, number]) : null
 
 if (!process.argv.includes("--all") && only.length === 0) {
@@ -59,7 +64,7 @@ async function main() {
   })
   if (todo.length === 0) return
 
-  console.log("Bundling…")
+  console.log("Bundling… (" + concurrency + " threads, frame cache " + (cacheBytes / GB).toFixed(1) + " GB)")
   // Copy public/ to a temp folder with plain file copies. Inside OneDrive, files that are
   // not kept on the device look like symbolic links to Node, and Remotion's own copy
   // then fails on Windows with EPERM.
@@ -91,7 +96,7 @@ async function main() {
         browserExecutable,
         concurrency,
         frameRange,
-        offthreadVideoCacheSizeInBytes: 512 * 1024 * 1024,
+        offthreadVideoCacheSizeInBytes: cacheBytes,
         ...(j.alpha
           ? { codec: "prores" as const, proResProfile: "4444" as const, imageFormat: "png" as const, pixelFormat: "yuva444p10le" as const }
           : { codec: "h264" as const, crf: 17, imageFormat: "jpeg" as const, jpegQuality: 95 }),
