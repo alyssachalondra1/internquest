@@ -3,6 +3,7 @@ import path from "node:path"
 import { spawnSync } from "node:child_process"
 import type { CDPSession, Page } from "playwright"
 import type { DeviceId, FeatureId, FootageMeta } from "../src/features"
+import { X264_ARGS } from "./ffmpeg"
 
 /* High-resolution recording through the Chrome DevTools screencast. Playwright's own
    video is capped near the CSS viewport size; the screencast sends frames at the
@@ -138,10 +139,7 @@ export class Recorder {
         "-vf", `scale=${W}:${H}:flags=lanczos,format=yuv420p`,
         "-fps_mode", "cfr",
         "-r", String(FPS),
-        "-c:v", "libx264",
-        "-preset", "medium",
-        "-crf", "16",
-        "-movflags", "+faststart",
+        ...X264_ARGS,
         mp4,
       ],
       { stdio: "inherit", shell: process.platform === "win32" },

@@ -11,7 +11,8 @@
     "studio": "remotion studio src/index.ts",
     "render": "tsx scripts/render.ts",
     "render:all": "tsx scripts/render.ts --all",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "fix-footage": "tsx scripts/fix-footage.ts"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.550",

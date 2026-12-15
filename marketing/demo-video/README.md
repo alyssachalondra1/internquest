@@ -40,6 +40,8 @@ Lalu pastikan ada file `.env` atau `demo.secret` di folder ini (format sama, con
    npm run render -- --only groups --concurrency 1     kalau laptop kehabisan RAM
    ```
 
+Kalau render gagal dengan pesan `No frame found at position`, jalankan `npm run fix-footage` lalu render lagi. Ini memperbaiki rekaman lama tanpa perlu merekam ulang.
+
 ## Hasil per fitur (`out/<fitur>/`)
 
 | File | Ukuran | Kegunaan |
