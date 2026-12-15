@@ -125,7 +125,7 @@ const FAQ = [
   },
   {
     q: "How do I join a job group?",
-    a: "Sign in, open Groups, and type the code, for example SLOEFT. Free accounts can join 3 groups and save 10 group jobs to their tracker every day.",
+    a: "Sign in, open Groups, and type the code, for example SLOEFT. The official codes are for job seekers in Indonesia, so every opening in them is located in Indonesia. Free accounts can join 3 groups and save 10 group jobs to their tracker every day.",
   },
   {
     q: "What is the difference between Free, Plus and Pro?",
@@ -263,11 +263,16 @@ export default async function Landing() {
       <section className="slp-sec" id="grup" data-bg="#e6f1ff" data-bg-dark="#131a2c">
         <div className="slp-wrap slp-split">
           <div data-rv>
-            <span className="slp-tag slp-tag--blue">New</span>
+            <span className="slp-tag slp-tag--blue">New · Indonesia</span>
             <h2>Job groups for your major. Just enter a code.</h2>
             <p>
-              The Sloe team collects entry-level openings from LinkedIn into one group per faculty, plus one for internships.
-              Search and filter by major, city or company type, then save the ones you like to your tracker. Free to join.
+              The Sloe team collects entry-level openings in Indonesia from LinkedIn into one group per faculty, plus one for
+              internships. Search and filter by major, city or company type, then save the ones you like to your tracker.
+              Free to join.
+            </p>
+            <p className="slp-note">
+              These codes are for job seekers in Indonesia: every opening is located in Indonesia. Outside Indonesia? Create
+              your own group and share its code with friends.
             </p>
             <p className="slp-note">Free accounts can join 3 groups and save 10 group jobs to their tracker every day.</p>
           </div>

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Icon } from "@/components/Icons"
 import { CompanyLogo } from "@/components/CompanyLogo"
+import { OFFICIAL_OWNER_ID } from "@/lib/official-groups"
 import { GroupAddModal } from "@/components/GroupAddModal"
 import { csx } from "@/lib/csx"
 import { accentAt, deadlineChip, externalHref, fmtRange, fmtShort, guessDomain } from "@/lib/helpers"
@@ -171,13 +172,22 @@ export function GroupDetailClient({
             <div>
               <h2 style={csx("margin:0")}>{group.name}</h2>
               <p className="muted" style={csx("margin:2px 0 0;font-size:13px")}>
-                {memberCap != null ? `${members.length}/${memberCap}` : members.length} members · {internships.length} shared jobs
+                {t("{members} members · {jobs} shared jobs", {
+                  members: memberCap != null ? `${members.length}/${memberCap}` : members.length,
+                  jobs: internships.length,
+                })}
               </p>
+              {group.owner_id === OFFICIAL_OWNER_ID && (
+                <p className="iq-official-note">
+                  <Icon name="ic-pin" className="ic ic-16" />
+                  {t("Official Sloe group: openings located in Indonesia, for job seekers in Indonesia.")}
+                </p>
+              )}
             </div>
           </div>
           <div className="row" style={csx("gap:8px")}>
             <button className="iq-code-badge" onClick={copyCode} title={t("Copy join code")}>
-              <Icon name="ic-copy" className="ic ic-16" /> {copied ? "Copied!" : group.join_code}
+              <Icon name="ic-copy" className="ic ic-16" /> {copied ? t("Copied!") : group.join_code}
             </button>
             {isOwner ? (
               <button className="iq-btn iq-btn--ghost iq-btn--sm" onClick={doDelete} disabled={pending}>{t("Delete group")}</button>

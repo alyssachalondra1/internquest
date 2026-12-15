@@ -691,8 +691,11 @@ export const ID: Record<string, string> = {
     "Cek skor kecocokan CV sebelum melamar. Kata kunci yang kurang bisa langsung kamu tambahkan ke CV.",
   "Upload your CV once in Profile. Match scores, cover letters and HR emails all read from it.":
     "Unggah CV sekali di Profil. Skor kecocokan, surat lamaran, dan email HR semuanya membaca CV itu.",
-  "Join an official job group with SLOEFT, SLOEFEB, SLOEFH or SLOEMAGANG from the Groups menu.":
-    "Gabung grup loker resmi dengan kode SLOEFT, SLOEFEB, SLOEFH, atau SLOEMAGANG di menu Grup.",
+  "Job hunting in Indonesia? Join an official job group with SLOEFT, SLOEFEB, SLOEFH or SLOEMAGANG from the Groups menu.":
+    "Cari kerja di Indonesia? Gabung grup loker resmi dengan kode SLOEFT, SLOEFEB, SLOEFH, atau SLOEMAGANG di menu Grup.",
+  "{members} members · {jobs} shared jobs": "{members} anggota · {jobs} lowongan bersama",
+  "Official Sloe group: openings located in Indonesia, for job seekers in Indonesia.":
+    "Grup resmi Sloe: lowongan berlokasi di Indonesia, untuk pencari kerja di Indonesia.",
   "In a group, search by role or company and filter by major, city or company type before saving to your tracker.":
     "Di grup, cari per posisi atau perusahaan dan saring per jurusan, kota, atau jenis perusahaan sebelum menyimpan ke tracker.",
   "Move a job to Applied once you send it. You earn XP and keep your streak alive.":

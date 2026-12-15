@@ -5,7 +5,7 @@ export const SLOE_TIPS: string[] = [
   "Set a closing date on every job. Anything closing within 3 days shows up first on your dashboard.",
   "Check your CV match score before you apply. You can add the missing keywords to your CV right away.",
   "Upload your CV once in Profile. Match scores, cover letters and HR emails all read from it.",
-  "Join an official job group with SLOEFT, SLOEFEB, SLOEFH or SLOEMAGANG from the Groups menu.",
+  "Job hunting in Indonesia? Join an official job group with SLOEFT, SLOEFEB, SLOEFH or SLOEMAGANG from the Groups menu.",
   "In a group, search by role or company and filter by major, city or company type before saving to your tracker.",
   "Move a job to Applied once you send it. You earn XP and keep your streak alive.",
   "Open Sloe every day to keep your streak. The 7 Day Streak badge is waiting.",
