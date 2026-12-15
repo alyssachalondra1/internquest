@@ -3,11 +3,17 @@
 import { useState } from "react"
 import { csx } from "@/lib/csx"
 
-/* Auto-fetches a company logo (Clearbit → Google favicon → colored monogram fallback). */
+/* Company logo with Momo as the fallback.
+   One request per company at most: Google's favicon service for the known or guessed
+   domain. When it has nothing it still answers with a 16 px grey globe (status 200),
+   so a tiny image counts as "no logo" too. A domain that failed is remembered for
+   the rest of the visit, so lists do not ask again. Momo is a 5 KB local file. */
+const MOMO = "/momo-logo.webp"
+const failed = new Set<string>()
+
 export function CompanyLogo({
   domain,
   name,
-  brandColor = "#8B8B96",
   large = false,
 }: {
   domain?: string | null
@@ -15,20 +21,30 @@ export function CompanyLogo({
   brandColor?: string
   large?: boolean
 }) {
-  const [step, setStep] = useState(0)
-  const letter = (name || "?").trim().charAt(0).toUpperCase() || "?"
-  let src = ""
-  if (domain && step === 0) src = "https://logo.clearbit.com/" + domain
-  else if (domain && step === 1) src = "https://www.google.com/s2/favicons?domain=" + domain + "&sz=64"
+  const [bad, setBad] = useState(false)
+  const useMomo = !domain || bad || failed.has(domain)
+  const fail = () => {
+    if (domain) failed.add(domain)
+    setBad(true)
+  }
   return (
-    <span className={"iq-logo-box" + (large ? " iq-logo-box--lg" : "")}>
-      {src ? (
+    <span className={"iq-logo-box" + (large ? " iq-logo-box--lg" : "") + (useMomo ? " iq-logo-box--momo" : "")}>
+      {useMomo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={name || ""} style={csx("display:block")} onError={() => setStep((s) => s + 1)} />
+        <img src={MOMO} alt="" aria-hidden="true" style={csx("display:block")} />
       ) : (
-        <span className="iq-mono" style={csx("background:" + brandColor)}>
-          {letter}
-        </span>
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={"https://www.google.com/s2/favicons?domain=" + domain + "&sz=64"}
+          alt={name || ""}
+          loading="lazy"
+          decoding="async"
+          style={csx("display:block")}
+          onError={fail}
+          onLoad={(e) => {
+            if (e.currentTarget.naturalWidth <= 16) fail()
+          }}
+        />
       )}
     </span>
   )

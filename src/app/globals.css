@@ -1631,3 +1631,5 @@ html{background:var(--canvas)}
 .iq-creator__cap{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--surface-2)}
 @media (max-width:560px){.iq-creator__tiers{grid-template-columns:1fr}}
 .iq-glimits{font-size:12px;margin:10px 0 0}
+.iq-logo-box--momo{background:var(--surface-2,#eef1ff)}
+.iq-logo-box--momo img{padding:3px}
