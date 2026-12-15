@@ -1,4 +1,4 @@
-import "dotenv/config"
+import "./env"
 import { ID } from "../../../src/lib/i18n/id"
 
 export const BASE_URL = (process.env.SLOE_BASE_URL || "https://sloe.my.id").replace(/\/$/, "")

@@ -5,3 +5,4 @@ capture/.auth/
 capture/.frames/
 public/footage/*/
 !public/footage/.gitkeep
+demo.secret

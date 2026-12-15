@@ -12,7 +12,7 @@ npm run setup
 
 Perintah ini memasang Playwright, Remotion, dan Chromium untuk merekam. Butuh Node 20 atau lebih baru.
 
-Lalu pastikan ada file `.env` di folder ini (contohnya `.env.example`). Isinya akun demo dan alamat web. File ini tidak ikut ke Git.
+Lalu pastikan ada file `.env` atau `demo.secret` di folder ini (format sama, contohnya `.env.example`). Isinya akun demo dan alamat web. Keduanya tidak ikut ke Git.
 
 ## Alur kerja
 

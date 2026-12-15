@@ -1,7 +1,7 @@
 /* Puts the demo account back to its sample data (scripts/demo-seed.sql).
    Needs SUPABASE_DB_URL: from this folder's .env, or else the Sloe repo's .env.local.
    The value is read, never printed. */
-import "dotenv/config"
+import "../capture/env"
 import fs from "node:fs"
 import path from "node:path"
 import pg from "pg"
