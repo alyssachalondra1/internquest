@@ -14,6 +14,7 @@
    The .mov files keep transparency in Premiere, DaVinci Resolve, Final Cut and
    CapCut desktop. */
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import { bundle } from "@remotion/bundler"
 import { renderMedia, selectComposition } from "@remotion/renderer"
@@ -38,6 +39,17 @@ if (!process.argv.includes("--all") && only.length === 0) {
   process.exit(1)
 }
 
+function copyPlain(src: string, dest: string) {
+  fs.mkdirSync(dest, { recursive: true })
+  for (const name of fs.readdirSync(src)) {
+    if (name.startsWith(".")) continue
+    const from = path.join(src, name)
+    const to = path.join(dest, name)
+    if (fs.statSync(from).isDirectory()) copyPlain(from, to)
+    else fs.copyFileSync(from, to)
+  }
+}
+
 async function main() {
   const footage = path.join(ROOT, "public", "footage")
   const todo = FEATURES.filter((f) => only.length === 0 || only.includes(f.id)).filter((f) => {
@@ -48,7 +60,13 @@ async function main() {
   if (todo.length === 0) return
 
   console.log("Bundling…")
-  const serveUrl = await bundle({ entryPoint: path.join(ROOT, "src", "index.ts") })
+  // Copy public/ to a temp folder with plain file copies. Inside OneDrive, files that are
+  // not kept on the device look like symbolic links to Node, and Remotion's own copy
+  // then fails on Windows with EPERM.
+  const publicDir = path.join(os.tmpdir(), "sloe-demo-public")
+  fs.rmSync(publicDir, { recursive: true, force: true })
+  copyPlain(path.join(ROOT, "public"), publicDir)
+  const serveUrl = await bundle({ entryPoint: path.join(ROOT, "src", "index.ts"), publicDir })
   // Remotion downloads its own headless Chrome; REMOTION_BROWSER points to another one.
   const browserExecutable = process.env.REMOTION_BROWSER || null
 
