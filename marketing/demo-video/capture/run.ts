@@ -66,12 +66,13 @@ async function main() {
       })
       await ctx.addCookies([{ name: "sloe-lang", value: LANG, url: BASE_URL }])
       await ctx.addInitScript(quietScript())
+      ctx.setDefaultNavigationTimeout(90000)
       const page = await ctx.newPage()
       const scene = SCENES[feature]
       const label = feature + " / " + device
       try {
-        await page.goto(BASE_URL + scene.start)
-        await page.waitForLoadState("networkidle").catch(() => {})
+        await page.goto(BASE_URL + scene.start, { waitUntil: "domcontentloaded" })
+        await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {})
         if (page.url().includes("/login")) throw new Error("Not signed in. Run again with --relogin.")
         await page.waitForTimeout(800)
         const rec = new Recorder(page, feature, device, vp, FRAMES)

@@ -9,7 +9,7 @@ const scene: Scene = {
     await a.nav("/groups")
     await a.pause(1000)
     await a.press(page.locator(".iq-icard").filter({ hasText: "SLOEMAGANG" }).first(), 300)
-    await page.waitForURL(/\/groups\//, { timeout: 20000 })
+    await page.waitForURL(/\/groups\//, { timeout: 60000, waitUntil: "domcontentloaded" })
     await page.waitForLoadState("networkidle").catch(() => {})
     await a.pause(1500)
     const q = page.locator(".iq-gsearch input").first()

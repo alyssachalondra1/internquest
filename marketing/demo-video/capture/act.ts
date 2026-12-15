@@ -92,9 +92,9 @@ export function makeAct(page: Page, rec: Recorder, device: DeviceId) {
     const link = scope.locator(`a[href="${href}"]`).first()
     if (await link.isVisible().catch(() => false)) {
       await press(link, 300)
-      await page.waitForURL((u) => u.pathname.startsWith(href), { timeout: 20000 })
+      await page.waitForURL((u) => u.pathname.startsWith(href), { timeout: 60000, waitUntil: "domcontentloaded" })
     } else {
-      await page.goto(BASE_URL + href)
+      await page.goto(BASE_URL + href, { waitUntil: "domcontentloaded" })
     }
     await page.waitForLoadState("networkidle").catch(() => {})
     await pause(900)

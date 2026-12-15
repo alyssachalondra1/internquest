@@ -14,8 +14,9 @@ export async function ensureLogin(browser: Browser, fresh = false) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   await ctx.addCookies([{ name: "sloe-lang", value: LANG, url: BASE_URL }])
   await ctx.addInitScript(quietScript())
+  ctx.setDefaultNavigationTimeout(90000)
   const page = await ctx.newPage()
-  await page.goto(BASE_URL + "/login")
+  await page.goto(BASE_URL + "/login", { waitUntil: "domcontentloaded" })
   const email = page.locator('input[type="email"]').first()
   if (!(await email.isVisible().catch(() => false))) {
     // Some layouts show the providers first; open the email form.
@@ -25,7 +26,7 @@ export async function ensureLogin(browser: Browser, fresh = false) {
   const pw = page.locator('input[type="password"]').first()
   await pw.fill(DEMO_PASSWORD)
   await pw.press("Enter")
-  await page.waitForURL(/\/dashboard/, { timeout: 30000 })
+  await page.waitForURL(/\/dashboard/, { timeout: 60000, waitUntil: "domcontentloaded" })
   await ctx.storageState({ path: AUTH_FILE })
   await ctx.close()
   console.log("Logged in as " + DEMO_EMAIL)

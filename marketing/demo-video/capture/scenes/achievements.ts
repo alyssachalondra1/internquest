@@ -7,7 +7,7 @@ const scene: Scene = {
     if (a.mobile) {
       // Achievements is not in the phone's bottom bar: open it from the profile.
       await a.press(a.page.locator(".iq-topbar__av").first(), 600)
-      await a.page.goto(a.page.url().replace(/\/profile.*/, "/achievements"))
+      await a.page.goto(a.page.url().replace(/\/profile.*/, "/achievements"), { waitUntil: "domcontentloaded" })
     } else {
       await a.nav("/achievements")
     }
