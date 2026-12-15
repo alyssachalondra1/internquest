@@ -340,3 +340,10 @@ Detail dan cara admin: `docs/growth/official-groups-and-ugc.md`.
 - [ ] **T19-4** Tag data dari DB (jurusan, jenis perusahaan grup resmi, tingkat jabatan Job Finder) masih Bahasa Indonesia di mode Inggris. Tanggal (fmtShort) masih singkatan bulan Inggris di mode ID. Bahasa hasil AI belum mengikuti pilihan bahasa.
 - [x] **T19-5** Logo perusahaan: Clearbit dibuang (layanannya sudah mati, satu request sia-sia per kartu). Logo hanya untuk perusahaan di `KNOWN_DOMAINS` (`src/lib/helpers.ts`) lewat favicon Google, globe 16 px dianggap kosong. Selain itu tampil Momo (`public/momo-logo.webp`, 5 KB). Domain yang gagal diingat selama kunjungan.
 
+
+## T20 Aset video demo per fitur (15 Des 2026)
+
+- [x] **T20-1** Akun demo `demo@sloe.my.id` (Nadia Putri, Pro, level 6) dengan 16 lowongan contoh, 3 grup resmi, grup sendiri "Loker Anak TI 2026" (kode DEMOTI). Data bisa dikembalikan dengan `scripts/demo-seed.sql` (idempoten). Akun dikecualikan dari metrik. Password hanya di `.env` laptop.
+- [x] **T20-2** `marketing/demo-video`: Playwright merekam UI asli per fitur (CDP screencast, tunggu AI dipercepat 8×, tap dan kursor dicatat), Remotion menyusun `Combo` 9:16, `Phone` dan `Laptop` transparan (ProRes 4444). Dikecualikan dari tsconfig, eslint, dan Vercel aplikasi utama. Pipeline rekam dan render diuji di container terhadap halaman lokal.
+- [ ] **T20-3** Jalankan `npm run capture` di laptop terhadap produksi, perbaiki penanda tombol yang gagal (lihat `out/capture-errors/`).
+- [ ] **T20-4** Teks/caption Bahasa Indonesia di atas klip (setelah rekaman jadi).

@@ -1,0 +1,103 @@
+/* Renders the recorded features to files you can drop into any editor.
+
+   npm run render:all                          every recorded feature, every variant
+   npm run render -- --only groups,poster      some features
+   npm run render -- --only groups --variants combo
+   npm run render -- --only groups --bg dark   another background for the 9:16 combo
+
+   Per feature, in out/<feature>/:
+     combo-9x16.mp4     1080x1920 laptop + phone on a background, ready for TikTok
+     phone-alpha.mov    1080x1920 phone only, transparent (ProRes 4444)
+     laptop-alpha.mov   1920x1280 laptop only, transparent (ProRes 4444)
+     raw-phone.mp4      the screen recording without a frame (1179x2556)
+     raw-laptop.mp4     the screen recording without a frame (3024x1964)
+   The .mov files keep transparency in Premiere, DaVinci Resolve, Final Cut and
+   CapCut desktop. */
+import fs from "node:fs"
+import path from "node:path"
+import { bundle } from "@remotion/bundler"
+import { renderMedia, selectComposition } from "@remotion/renderer"
+import { FEATURES } from "../src/features"
+
+const ROOT = path.join(import.meta.dirname, "..")
+const arg = (n: string) => {
+  const i = process.argv.indexOf("--" + n)
+  return i >= 0 ? (process.argv[i + 1] ?? "") : null
+}
+const only = (arg("only") || "").split(",").map((s) => s.trim()).filter(Boolean)
+const variants = (arg("variants") || "combo,phone,laptop,raw").split(",").map((s) => s.trim())
+const bg = arg("bg") || "pastel"
+const pointer = arg("pointer") !== "off"
+/* Parallel frames. Lower it (--concurrency 1) if the machine runs out of memory. */
+const concurrency = Number(arg("concurrency")) || null
+const frameRange = arg("frames") ? (arg("frames")!.split("-").map(Number) as [number, number]) : null
+
+if (!process.argv.includes("--all") && only.length === 0) {
+  console.log("Say which features: --only groups,poster   or everything: --all")
+  console.log("Features: " + FEATURES.map((f) => f.id).join(", "))
+  process.exit(1)
+}
+
+async function main() {
+  const footage = path.join(ROOT, "public", "footage")
+  const todo = FEATURES.filter((f) => only.length === 0 || only.includes(f.id)).filter((f) => {
+    const ok = fs.existsSync(path.join(footage, f.id, "phone.json")) || fs.existsSync(path.join(footage, f.id, "laptop.json"))
+    if (!ok) console.log("· " + f.id + ": no footage yet, run npm run capture -- --only " + f.id)
+    return ok
+  })
+  if (todo.length === 0) return
+
+  console.log("Bundling…")
+  const serveUrl = await bundle({ entryPoint: path.join(ROOT, "src", "index.ts") })
+  // Remotion downloads its own headless Chrome; REMOTION_BROWSER points to another one.
+  const browserExecutable = process.env.REMOTION_BROWSER || null
+
+  for (const f of todo) {
+    const dir = path.join(ROOT, "out", f.id)
+    fs.mkdirSync(dir, { recursive: true })
+    const jobs: { id: string; file: string; alpha: boolean; props: Record<string, unknown> }[] = []
+    if (variants.includes("combo")) jobs.push({ id: "Combo-" + f.id, file: "combo-9x16.mp4", alpha: false, props: { bg, pointer } })
+    if (variants.includes("phone")) jobs.push({ id: "Phone-" + f.id, file: "phone-alpha.mov", alpha: true, props: { pointer } })
+    if (variants.includes("laptop")) jobs.push({ id: "Laptop-" + f.id, file: "laptop-alpha.mov", alpha: true, props: { pointer } })
+
+    for (const j of jobs) {
+      const composition = await selectComposition({ serveUrl, id: j.id, inputProps: j.props, browserExecutable })
+      const out = path.join(dir, j.file)
+      process.stdout.write("▶ " + f.id + " · " + j.file + " ")
+      let last = -1
+      await renderMedia({
+        serveUrl,
+        composition,
+        inputProps: j.props,
+        outputLocation: out,
+        browserExecutable,
+        concurrency,
+        frameRange,
+        offthreadVideoCacheSizeInBytes: 512 * 1024 * 1024,
+        ...(j.alpha
+          ? { codec: "prores" as const, proResProfile: "4444" as const, imageFormat: "png" as const, pixelFormat: "yuva444p10le" as const }
+          : { codec: "h264" as const, crf: 17, imageFormat: "jpeg" as const, jpegQuality: 95 }),
+        onProgress: ({ progress }) => {
+          const p = Math.floor(progress * 10)
+          if (p !== last) {
+            last = p
+            process.stdout.write(".")
+          }
+        },
+      })
+      console.log(" done")
+    }
+    if (variants.includes("raw")) {
+      for (const d of ["phone", "laptop"]) {
+        const src = path.join(footage, f.id, d + ".mp4")
+        if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dir, "raw-" + d + ".mp4"))
+      }
+    }
+    console.log("✓ " + f.id + " → " + path.relative(ROOT, dir))
+  }
+}
+
+main().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})

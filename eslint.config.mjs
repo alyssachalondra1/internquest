@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Marketing tools (demo video) have their own package and config.
+    "marketing/**",
   ]),
 ]);
 
