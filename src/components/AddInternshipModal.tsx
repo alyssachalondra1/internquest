@@ -34,9 +34,22 @@ const EMPTY: NewInternship = {
   source_url: null,
 }
 
+// The AI sometimes puts an email address or a bare domain ("bit.ly/x") in the link field,
+// which the form then rejects. Bare domains get https://, anything else moves to the notes.
+function splitLink(raw: unknown): { url: string | null; note: string } {
+  const s = typeof raw === "string" ? raw.trim() : ""
+  if (!s) return { url: null, note: "" }
+  if (/^https?:\/\/\S+$/i.test(s)) return { url: s, note: "" }
+  if (/^[^\s@/]+@[^\s@]+\.[^\s@]+$/.test(s.replace(/^mailto:/i, ""))) return { url: null, note: "Apply via email: " + s.replace(/^mailto:/i, "") }
+  if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(s)) return { url: "https://" + s, note: "" }
+  return { url: null, note: "Apply: " + s }
+}
+
 // Build an internship form object from one AI result + the poster it came from.
 function fromExtracted(d: any, poster_url: string | null): NewInternship {
   const dt = d?.deadline_type || "date"
+  const link = splitLink(d?.source_url)
+  const notes = [d?.notes || "", link.note].filter(Boolean).join("\n")
   return {
     ...EMPTY,
     company_name: d?.company_name || "",
@@ -50,9 +63,9 @@ function fromExtracted(d: any, poster_url: string | null): NewInternship {
     timing_note: d?.timing_note || "",
     start_date: d?.start_date || "",
     duration_months: d?.duration_months || null,
-    notes: d?.notes || "",
+    notes,
     poster_url,
-    source_url: d?.source_url || null,
+    source_url: link.url,
   }
 }
 

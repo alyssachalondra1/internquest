@@ -34,7 +34,7 @@ const RULES = `Rules:
 - Timelines: read each phase separately. Put the REGISTRATION (Pendaftaran/Registrasi) start in open_date and its end in deadline. Do NOT use selection (Seleksi) or announcement (Pengumuman) end dates as the registration deadline.
 - deadline_type: use "date" when a specific closing date is given. Use "urgent" when it says urgent / immediately / segera / dibutuhkan cepat. Use "until_filled" when it says open until filled / rolling / sampai posisi terisi. Use "asap" when it says as soon as possible / secepatnya with no specific date.
 - When deadline_type is not "date", set deadline to "". If the source hints at a rough time (e.g. "around June", "sekitar Juli"), put that short phrase in timing_note; otherwise leave timing_note as "".
-- If the source contains a link to apply or register (a full URL, bit.ly, tinyurl, s.id, Google Form, or an "apply here / register at" link), put it EXACTLY as written into source_url.
+- If the source contains a link to apply or register (a full URL, bit.ly, tinyurl, s.id, Google Form, or an "apply here / register at" link), put it EXACTLY as written into source_url. source_url is only for web links. If people apply by email, leave source_url "" and write "Apply via email: <address>" in notes.
 - Write notes in English. Do not use the em dash character. Do not use the fire emoji.`
 
 const SINGLE_PROMPT = `You are an assistant that extracts internship details from a job poster image, a web page, or a pasted job description.

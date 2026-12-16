@@ -17,11 +17,13 @@ const scene: Scene = {
     await page.waitForURL(/\/ai/, { timeout: 60000, waitUntil: "domcontentloaded" })
     await page.waitForLoadState("networkidle").catch(() => {})
     await a.pause(1200)
-    const type = page.locator("select.iq-select").first()
-    await a.press(type, 300)
-    await type.selectOption("cover_letter").catch(async () => {
-      await type.selectOption({ label: T("Cover Letter") })
-    })
+    // The Type select is the one that has a cover_letter option (the first select on the
+    // page fills the form from a saved job).
+    const type = page.locator("select.iq-select").filter({ has: page.locator('option[value="cover_letter"]') }).first()
+    await a.scrollTo(type, a.mobile ? 260 : 200)
+    await a.press(type, 200)
+    await page.keyboard.press("Escape").catch(() => {})
+    await type.selectOption("cover_letter")
     await a.pause(700)
     const gen = page.locator(".iq-btn--primary.iq-btn--block").first()
     await a.scrollTo(gen, a.mobile ? 420 : 300)

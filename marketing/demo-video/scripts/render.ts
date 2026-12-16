@@ -4,6 +4,7 @@
    npm run render -- --only groups,poster      some features
    npm run render -- --only groups --variants combo
    npm run render -- --only groups --bg dark   another background for the 9:16 combo
+   npm run render -- --only groups --force     render again even if the files exist
 
    Per feature, in out/<feature>/:
      combo-9x16.mp4     1080x1920 laptop + phone on a background, ready for TikTok
@@ -29,6 +30,8 @@ const only = (arg("only") || "").split(",").map((s) => s.trim()).filter(Boolean)
 const variants = (arg("variants") || "combo,phone,laptop,raw").split(",").map((s) => s.trim())
 const bg = arg("bg") || "pastel"
 const pointer = arg("pointer") !== "off"
+const force = process.argv.includes("--force")
+const failed: string[] = []
 /* Parallel frames. Every frame pulls two full-resolution videos (about 12 MB and 24 MB a
    frame), so few threads with a big frame cache is faster and steadier than many. */
 const concurrency = Number(arg("concurrency")) || 2
@@ -84,31 +87,55 @@ async function main() {
     if (variants.includes("laptop")) jobs.push({ id: "Laptop-" + f.id, file: "laptop-alpha.mov", alpha: true, props: { pointer } })
 
     for (const j of jobs) {
-      const composition = await selectComposition({ serveUrl, id: j.id, inputProps: j.props, browserExecutable })
       const out = path.join(dir, j.file)
-      process.stdout.write("▶ " + f.id + " · " + j.file + " ")
-      let last = -1
-      await renderMedia({
-        serveUrl,
-        composition,
-        inputProps: j.props,
-        outputLocation: out,
-        browserExecutable,
-        concurrency,
-        frameRange,
-        offthreadVideoCacheSizeInBytes: cacheBytes,
-        ...(j.alpha
-          ? { codec: "prores" as const, proResProfile: "4444" as const, imageFormat: "png" as const, pixelFormat: "yuva444p10le" as const }
-          : { codec: "h264" as const, crf: 17, imageFormat: "jpeg" as const, jpegQuality: 95 }),
-        onProgress: ({ progress }) => {
-          const p = Math.floor(progress * 10)
-          if (p !== last) {
-            last = p
-            process.stdout.write(".")
-          }
-        },
-      })
-      console.log(" done")
+      if (!force && fs.existsSync(out)) {
+        console.log("· " + f.id + " · " + j.file + " already rendered (--force to redo)")
+        continue
+      }
+      // Render to a temporary name so a crash never leaves a half file that looks finished.
+      const tmp = out + ".part" + path.extname(out)
+      let err: unknown = null
+      for (const attempt of [1, 2]) {
+        // A crashed browser is nearly always out of memory: the second try uses one thread.
+        const threads = attempt === 1 ? concurrency : 1
+        process.stdout.write((attempt === 1 ? "▶ " : "  again with 1 thread: ") + f.id + " · " + j.file + " ")
+        try {
+          const composition = await selectComposition({ serveUrl, id: j.id, inputProps: j.props, browserExecutable })
+          let last = -1
+          await renderMedia({
+            serveUrl,
+            composition,
+            inputProps: j.props,
+            outputLocation: tmp,
+            browserExecutable,
+            concurrency: threads,
+            frameRange,
+            offthreadVideoCacheSizeInBytes: cacheBytes,
+            ...(j.alpha
+              ? { codec: "prores" as const, proResProfile: "4444" as const, imageFormat: "png" as const, pixelFormat: "yuva444p10le" as const }
+              : { codec: "h264" as const, crf: 17, imageFormat: "jpeg" as const, jpegQuality: 95 }),
+            onProgress: ({ progress }) => {
+              const p = Math.floor(progress * 10)
+              if (p !== last) {
+                last = p
+                process.stdout.write(".")
+              }
+            },
+          })
+          fs.renameSync(tmp, out)
+          console.log(" done")
+          err = null
+          break
+        } catch (e) {
+          err = e
+          console.log(" failed")
+          fs.rmSync(tmp, { force: true })
+        }
+      }
+      if (err) {
+        failed.push(f.id + " · " + j.file)
+        console.error("  " + String((err as Error)?.message ?? err).split("\n")[0])
+      }
     }
     if (variants.includes("raw")) {
       for (const d of ["phone", "laptop"]) {
@@ -117,6 +144,11 @@ async function main() {
       }
     }
     console.log("✓ " + f.id + " → " + path.relative(ROOT, dir))
+  }
+  if (failed.length) {
+    console.log("\nNot rendered: " + failed.join(", "))
+    console.log("Close other apps and run the same command again. Finished files are skipped.")
+    process.exitCode = 1
   }
 }
 
