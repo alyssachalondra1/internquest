@@ -345,7 +345,7 @@ Detail dan cara admin: `docs/growth/official-groups-and-ugc.md`.
 
 - [x] **T20-1** Akun demo `demo@sloe.my.id` (Nadia Putri, Pro, level 6) dengan 16 lowongan contoh, 3 grup resmi, grup sendiri "Loker Anak TI 2026" (kode DEMOTI). Data bisa dikembalikan dengan `scripts/demo-seed.sql` (idempoten). Akun dikecualikan dari metrik. Password hanya di `.env` laptop.
 - [x] **T20-2** `marketing/demo-video`: Playwright merekam UI asli per fitur (CDP screencast, tunggu AI dipercepat 8×, tap dan kursor dicatat), Remotion menyusun `Combo` 9:16, `Phone` dan `Laptop` transparan (ProRes 4444). Dikecualikan dari tsconfig, eslint, dan Vercel aplikasi utama. Pipeline rekam dan render diuji di container terhadap halaman lokal.
-- [ ] **T20-3** Jalankan `npm run capture` di laptop terhadap produksi, perbaiki penanda tombol yang gagal (lihat `out/capture-errors/`).
+- [ ] **T20-3** (7 dari 9 fitur sudah direkam, sisa poster dan writer sudah diperbaiki 16 Des) Jalankan `npm run capture` di laptop terhadap produksi, perbaiki penanda tombol yang gagal (lihat `out/capture-errors/`).
 - [ ] **T20-4** Teks/caption Bahasa Indonesia di atas klip (setelah rekaman jadi).
 
 ## T21 Email aplikasi pindah ke Resend milik pemilik (15 Des 2026)
@@ -353,5 +353,6 @@ Detail dan cara admin: `docs/growth/official-groups-and-ugc.md`.
 - [x] **T21-1** Domain `sloe.my.id` diklaim dari akun Resend lama ke akun Resend pemilik (region ap-northeast-1). DKIM baru di Vercel DNS (`resend._domainkey`), CNAME `rsend`, TXT klaim. Zoho tetap untuk inbox (MX, SPF, DKIM `zoho._domainkey`).
 - [x] **T21-2** `RESEND_API_KEY` (sending only, khusus domain sloe.my.id) dan `SEND_EMAIL_HOOK_SECRET` di Vercel production. Form feedback sekarang ikut terkirim (sebelumnya kunci Resend tidak ada di Vercel).
 - [x] **T21-3** Email auth bergaya landing baru: Supabase Send Email hook ke `src/app/api/auth/send-email/route.ts` (tanda tangan Standard Webhooks), template di `src/lib/email/templates.ts`, gambar Momo di `public/email/`. Tautan tetap URL verifikasi Supabase, alur login tidak berubah.
-- [ ] **T21-4** Aktifkan hook di Supabase Dashboard (Authentication > Hooks > Send Email > HTTPS `https://sloe.my.id/api/auth/send-email`, secret sama dengan `SEND_EMAIL_HOOK_SECRET`). Sampai ini aktif, Supabase masih mencoba SMTP lama.
+- [x] **T21-4** (aktif 15 Des, dua link login terkirim lewat hook, status delivered) Aktifkan hook di Supabase Dashboard (Authentication > Hooks > Send Email > HTTPS `https://sloe.my.id/api/auth/send-email`, secret sama dengan `SEND_EMAIL_HOOK_SECRET`). Sampai ini aktif, Supabase masih mencoba SMTP lama.
 - [x] **T21-5** Tugas terjadwal "Laporan email Sloe harian" (07.34 WIB): ringkasan Zoho Mail, pengiriman Resend, pendaftar, push ke HP.
+- [x] **T21-6** Impor poster: alamat email atau domain tanpa https di kolom link tidak lagi memblokir simpan (email pindah ke catatan, domain diberi https://). Prompt ekstraksi ikut diperjelas.
