@@ -21,7 +21,17 @@ const scene: Scene = {
     await a.press(page.locator(".iq-modal .iq-btn--primary").last(), 300)
     await a.fast(() => page.getByText(T("Job added!")).first().waitFor({ timeout: 60000 }))
     await a.pause(1800)
-    await a.press(page.locator(".iq-modal .iq-btn--primary").last(), 300)
+    // Open the saved job. On some phone runs the success card was gone by now, so fall
+    // back to the list and the new card instead of waiting for a button that is not there.
+    const view = page.getByRole("button", { name: T("View internship") }).first()
+    if (await view.isVisible().catch(() => false)) {
+      await a.press(view, 300)
+    } else {
+      await a.nav("/internships")
+      await a.pause(900)
+      await a.press(page.locator(".iq-tab").filter({ hasText: T("All") }).first(), 600)
+      await a.press(page.locator(".iq-icard").filter({ hasText: "Kopi Senja" }).first(), 300)
+    }
     await page.waitForURL(/\/internships\//, { timeout: 60000, waitUntil: "domcontentloaded" })
     await page.waitForLoadState("networkidle").catch(() => {})
     await a.pause(1500)

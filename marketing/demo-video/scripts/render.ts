@@ -82,9 +82,12 @@ async function main() {
     const dir = path.join(ROOT, "out", f.id)
     fs.mkdirSync(dir, { recursive: true })
     const jobs: { id: string; file: string; alpha: boolean; props: Record<string, unknown> }[] = []
-    if (variants.includes("combo")) jobs.push({ id: "Combo-" + f.id, file: "combo-9x16.mp4", alpha: false, props: { bg, pointer } })
-    if (variants.includes("phone")) jobs.push({ id: "Phone-" + f.id, file: "phone-alpha.mov", alpha: true, props: { pointer } })
-    if (variants.includes("laptop")) jobs.push({ id: "Laptop-" + f.id, file: "laptop-alpha.mov", alpha: true, props: { pointer } })
+    const has = (d: string) => fs.existsSync(path.join(footage, f.id, d + ".json"))
+    const missing = (["phone", "laptop"] as const).filter((d) => !has(d))
+    if (missing.length) console.log("· " + f.id + ": no " + missing.join(" or ") + " footage yet, skipping what needs it")
+    if (variants.includes("combo") && !missing.length) jobs.push({ id: "Combo-" + f.id, file: "combo-9x16.mp4", alpha: false, props: { bg, pointer } })
+    if (variants.includes("phone") && has("phone")) jobs.push({ id: "Phone-" + f.id, file: "phone-alpha.mov", alpha: true, props: { pointer } })
+    if (variants.includes("laptop") && has("laptop")) jobs.push({ id: "Laptop-" + f.id, file: "laptop-alpha.mov", alpha: true, props: { pointer } })
 
     for (const j of jobs) {
       const out = path.join(dir, j.file)
