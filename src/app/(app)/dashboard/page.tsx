@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { getAuthUser } from "@/lib/supabase/user"
 import { HeroMascot } from "@/components/HeroMascot"
+import { EmailUpdatesCard } from "@/components/EmailUpdatesCard"
 import { MascotLottie } from "@/components/MascotLottie"
 import { MomoFace } from "@/components/MascotAvatar"
 import { isMascot, moodOf } from "@/lib/mascot"
@@ -44,6 +45,15 @@ export default async function DashboardPage() {
     .select("full_name, level, xp, streak_count, avatar_url")
     .eq("id", user.id)
     .single()
+
+  // Asked once: only while the user has not chosen yet. Kept as its own query so the
+  // dashboard still loads if the email_updates column is missing (migration 0016).
+  const { data: pref, error: prefError } = await supabase
+    .from("profiles")
+    .select("email_updates")
+    .eq("id", user.id)
+    .maybeSingle()
+  const askEmailUpdates = !prefError && pref != null && (pref as { email_updates?: boolean | null }).email_updates == null
 
   // AI actions actually available: monthly allowance + purchased top-up actions.
   const quota = await readQuota(supabase, user.id)
@@ -97,6 +107,8 @@ export default async function DashboardPage() {
         </div>
         <MascotLottie size={168} className="iq-hero__mascot" fallback="/mascot-hero.png" />
       </div>
+
+      {askEmailUpdates && <EmailUpdatesCard />}
 
       <div className="iq-callout mb-6">
         <HeroMascot src="/mascot-insight.png" size={60} />

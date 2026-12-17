@@ -712,6 +712,20 @@ export const ID: Record<string, string> = {
     "Centang checklist dokumen di tiap lowongan supaya tidak ada berkas yang tertinggal saat melamar.",
   "A Sloe cover letter draft is a starting point. Add one real story of your own to make it personal.":
     "Draf surat lamaran dari Sloe adalah titik awal. Tambahkan satu cerita nyata darimu supaya terasa personal.",
+  // Email updates consent (T22)
+  "Email updates": "Email update",
+  "Can I email you now and then?": "Boleh aku kirim email sesekali?",
+  "Hi, I'm Alyssa, the maker of Sloe. Once in a while I'd like to email you to ask how Sloe is working for you and share what's new. A few emails a month at most, and you can stop anytime.": "Hai, aku Alyssa, pembuat Sloe. Sesekali aku ingin mengirim email untuk tanya bagaimana pengalamanmu pakai Sloe dan berbagi fitur baru. Paling banyak beberapa email sebulan, dan kamu bisa berhenti kapan saja.",
+  "Sure, email me": "Boleh, kirim saja",
+  "No thanks": "Tidak, terima kasih",
+  "Thanks! Talk soon.": "Makasih! Sampai ketemu di email.",
+  "Got it, no emails.": "Oke, tidak ada email.",
+  "You can change this anytime in Settings.": "Kamu bisa mengubahnya kapan saja di Pengaturan.",
+  "Could not save that. Please try again.": "Gagal menyimpan. Coba lagi ya.",
+  "Email updates from Alyssa": "Email update dari Alyssa",
+  "Check-ins and what's new at Sloe. A few emails a month at most.": "Tanya kabar dan fitur baru Sloe. Paling banyak beberapa email sebulan.",
+  "On. Thanks!": "Aktif. Makasih!",
+  "Off. You won't get these emails.": "Nonaktif. Kamu tidak akan menerima email ini.",
 }
 
 /* Text with numbers in it. Tried in order when no exact key matches. */

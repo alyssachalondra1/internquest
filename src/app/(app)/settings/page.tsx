@@ -8,6 +8,7 @@ import { csx } from "@/lib/csx"
 import { useLang, useT } from "@/lib/i18n/client"
 import { storeLang, type Lang } from "@/lib/i18n/core"
 import { useRouter } from "next/navigation"
+import { getEmailUpdates, setEmailUpdates } from "@/app/actions/email-prefs"
 
 function Switch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -40,6 +41,24 @@ export default function SettingsPage() {
   )
   const [sound, setSound] = useState(true)
   const [saved, setSaved] = useState(false)
+  const [emailUpdates, setEmailUpdatesState] = useState<boolean | null>(null)
+  const [emailNote, setEmailNote] = useState<string | null>(null)
+
+  useEffect(() => {
+    getEmailUpdates().then(setEmailUpdatesState).catch(() => {})
+  }, [])
+
+  // Saved at once (not with "Save settings"): consent is stored on the server.
+  async function toggleEmailUpdates(v: boolean) {
+    const before = emailUpdates
+    setEmailUpdatesState(v)
+    const r = await setEmailUpdates(v).catch(() => ({ ok: false }))
+    if (r.ok) setEmailNote(v ? t("On. Thanks!") : t("Off. You won't get these emails."))
+    else {
+      setEmailUpdatesState(before)
+      setEmailNote(t("Could not save that. Please try again."))
+    }
+  }
 
   useEffect(() => {
     try {
@@ -83,8 +102,11 @@ export default function SettingsPage() {
               </div>
             ))}
             <div className="iq-set-row">
-              <div className="iq-set-row__t"><b>{t("Email notifications")}</b><span>{t("Coming soon")}</span></div>
-              <Switch on={false} onChange={() => {}} />
+              <div className="iq-set-row__t">
+                <b>{t("Email updates from Alyssa")}</b>
+                <span>{emailNote ?? t("Check-ins and what's new at Sloe. A few emails a month at most.")}</span>
+              </div>
+              <Switch on={emailUpdates === true} onChange={toggleEmailUpdates} />
             </div>
           </div>
 

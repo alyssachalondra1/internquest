@@ -356,3 +356,11 @@ Detail dan cara admin: `docs/growth/official-groups-and-ugc.md`.
 - [x] **T21-4** (aktif 15 Des, dua link login terkirim lewat hook, status delivered) Aktifkan hook di Supabase Dashboard (Authentication > Hooks > Send Email > HTTPS `https://sloe.my.id/api/auth/send-email`, secret sama dengan `SEND_EMAIL_HOOK_SECRET`). Sampai ini aktif, Supabase masih mencoba SMTP lama.
 - [x] **T21-5** Tugas terjadwal "Laporan email Sloe harian" (07.34 WIB): ringkasan Zoho Mail, pengiriman Resend, pendaftar, push ke HP.
 - [x] **T21-6** Impor poster: alamat email atau domain tanpa https di kolom link tidak lagi memblokir simpan (email pindah ke catatan, domain diberi https://). Prompt ekstraksi ikut diperjelas.
+
+## T22 Persetujuan email dan check-in founder (17 Des 2026)
+
+- [x] **T22-1** Migrasi `0016_email_updates_and_profile_lockdown.sql`: kolom `email_updates` dan `email_updates_at`. Diuji di PGlite bersama 0001 sampai 0015 dan dijalankan dua kali.
+- [x] **T22-2** KEAMANAN (ditemukan 17 Des): pengguna login bisa mengubah sendiri `plan`, `ai_credits`, `credits_reset_at`, `xp`, `discount_percent` lewat Supabase langsung, dan `add_xp` bisa dipanggil siapa saja (termasuk tanpa login) untuk akun mana pun. 0016 mencabut hak UPDATE tingkat tabel dan hanya memberi kolom yang memang diubah aplikasi. `add_xp` hanya untuk diri sendiri, 0 sampai 200.
+- [ ] **T22-3** Jalankan 0016 di produksi (diblokir mode otomatis, menunggu persetujuan pemilik), lalu merge ke `main`.
+- [x] **T22-4** Kartu "Boleh aku kirim email sesekali?" di dashboard (sekali, selama belum memilih), toggle "Email update dari Alyssa" di Pengaturan menggantikan switch "Segera hadir", kebijakan privasi diperbarui.
+- [ ] **T22-5** Segmen Resend "Sloe updates" dan broadcast pertama (draf di `docs/growth/founder-checkin-email.md`), kirim setelah ada yang setuju dan pemilik menyetujui teksnya.

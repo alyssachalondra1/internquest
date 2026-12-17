@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <main style={csx("max-width:780px;margin:0 auto;padding:48px 20px;line-height:1.7")}>
       <p><Link href="/">Back to Sloe</Link></p>
       <h1>Privacy Policy</h1>
-      <p className="muted">Last updated: December 14, 2026</p>
+      <p className="muted">Last updated: December 17, 2026</p>
 
       <p>This Privacy Policy explains how Sloe (“Sloe”, “we”, “us”, or “our”) collects, uses, and protects your information when you use our website and app (the “Service”). Sloe helps you find, track, and apply to jobs and roles. By using the Service, you agree to the practices described here.</p>
 
@@ -21,6 +21,7 @@ export default function PrivacyPage() {
         <li><b>AI inputs and outputs:</b> the prompts, details, and CV content you submit for AI writing, and the text the AI returns.</li>
         <li><b>Gamification data:</b> your XP, level, streaks, and achievements.</li>
         <li><b>Technical data:</b> basic log and device information needed to operate and secure the Service.</li>
+        <li><b>Email preference:</b> whether you agreed to receive check-in and update emails, and when you chose.</li>
         <li><b>Signup source:</b> if you arrive through a link that carries campaign tags (for example utm_source=tiktok), we save those tags on your profile once, so we know which channel brought you in.</li>
       </ul>
 
@@ -30,6 +31,8 @@ export default function PrivacyPage() {
         <li>To read job postings you upload or paste and pre-fill their details for you.</li>
         <li>To generate AI writing tailored to the details and CV you provide.</li>
         <li>To operate gamification features such as levels, streaks, and achievements.</li>
+        <li>To send emails about your account, such as sign-in links and password resets.</li>
+        <li>If you agree, to email you now and then with check-ins about how Sloe works for you and news about new features. We only send these when you have said yes in the app, and every one of them has an unsubscribe link. You can also turn them off in Settings at any time. Saying no never affects your account.</li>
         <li>To secure the Service, prevent abuse, and comply with legal obligations.</li>
       </ul>
 
@@ -42,7 +45,7 @@ export default function PrivacyPage() {
         <li><b>Supabase</b> - authentication, database, and file storage.</li>
         <li><b>OpenRouter</b> - routes AI requests to the model that serves them (Google Gemini on paid plans, DeepSeek on the Free plan). It receives the prompt, posting image, and CV content you submit for that request.</li>
         <li><b>Vercel</b> - application hosting and delivery.</li>
-        <li><b>Resend</b> - sending account-related emails (such as sign-in confirmations).</li>
+        <li><b>Resend</b> - sending account-related emails (such as sign-in links) and, only if you agreed, check-in and update emails. For those, Resend receives your name and email address and records if you unsubscribe.</li>
         <li><b>Polar</b> - merchant of record for orders paid in US dollars (cards, Apple Pay and Google Pay). Polar collects and stores the payment details and the billing information needed for tax; those details never reach our servers.</li>
         <li><b>Midtrans (Indonesia)</b> - processes orders paid in Indonesian rupiah through the e-wallet and bank virtual account channels shown at checkout. We only receive the order result, never your payment credentials.</li>
         <li><b>Vercel Web Analytics</b> - counts page views without cookies and without identifying you.</li>
